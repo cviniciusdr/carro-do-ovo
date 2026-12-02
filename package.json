@@ -4,12 +4,12 @@
   "version": "2.0.0",
   "description": "Ovo Frito — Cliente HTTP portátil 100% Local-First com exportação nativa .ovo",
   "author": {
-    "name": "GetDevBR",
-    "email": "vinicius@get.dev.br"
+    "name": "cviniciusdr",
+    "email": "cviniciusdr@users.noreply.github.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/getdevbr/ovo-frito.git"
+    "url": "https://github.com/cviniciusdr/carro-do-ovo.git"
   },
   "main": "main.js",
   "bin": {
