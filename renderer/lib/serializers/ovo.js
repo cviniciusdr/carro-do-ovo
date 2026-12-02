@@ -42,7 +42,14 @@
       preRequestScript: item.preRequestScript || '',
       postResponseScript: item.postResponseScript || '',
       contract: item.contract || null,
-      mockExamples: item.mockExamples || []
+      mockExamples: item.mockExamples || [],
+      learnedSchemaIr:
+        item.learnedSchemaIr && typeof item.learnedSchemaIr === 'object' && !Array.isArray(item.learnedSchemaIr)
+          ? item.learnedSchemaIr
+          : null,
+      scenarios: Array.isArray(item.scenarios) ? item.scenarios : [],
+      pinnedJsonPaths: Array.isArray(item.pinnedJsonPaths) ? item.pinnedJsonPaths : [],
+      sqlTimeTravel: item.sqlTimeTravel && typeof item.sqlTimeTravel === 'object' ? item.sqlTimeTravel : null
     };
     return JSON.stringify(sortKeysDeep(clean), null, 2) + '\n';
   }
@@ -67,7 +74,14 @@
       preRequestScript: obj.preRequestScript || '',
       postResponseScript: obj.postResponseScript || '',
       contract: obj.contract || null,
-      mockExamples: Array.isArray(obj.mockExamples) ? obj.mockExamples : []
+      mockExamples: Array.isArray(obj.mockExamples) ? obj.mockExamples : [],
+      learnedSchemaIr:
+        obj.learnedSchemaIr && typeof obj.learnedSchemaIr === 'object' && !Array.isArray(obj.learnedSchemaIr)
+          ? obj.learnedSchemaIr
+          : null,
+      scenarios: Array.isArray(obj.scenarios) ? obj.scenarios : [],
+      pinnedJsonPaths: Array.isArray(obj.pinnedJsonPaths) ? obj.pinnedJsonPaths : [],
+      sqlTimeTravel: obj.sqlTimeTravel && typeof obj.sqlTimeTravel === 'object' ? obj.sqlTimeTravel : null
     };
   }
 

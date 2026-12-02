@@ -17,6 +17,16 @@ function syncUrlFromParams(tab) {
 }
 
 
+function requestEditorSafeDecodeURIComponent(val) {
+  const s = String(val ?? '');
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+
 function syncParamsFromUrl(tab) {
   if (!tab) return;
   const parts = (tab.url || '').split('?');
@@ -28,10 +38,10 @@ function syncParamsFromUrl(tab) {
   const pairs = query.split('&').filter(Boolean);
   tab.params = pairs.map((pair) => {
     const idx = pair.indexOf('=');
-    if (idx === -1) return { key: decodeURIComponent(pair), value: '', enabled: true };
+    if (idx === -1) return { key: requestEditorSafeDecodeURIComponent(pair), value: '', enabled: true };
     return {
-      key: decodeURIComponent(pair.slice(0, idx)),
-      value: decodeURIComponent(pair.slice(idx + 1)),
+      key: requestEditorSafeDecodeURIComponent(pair.slice(0, idx)),
+      value: requestEditorSafeDecodeURIComponent(pair.slice(idx + 1)),
       enabled: true
     };
   });
@@ -402,7 +412,7 @@ function renderAssertionsTable(tab) {
     const srcInput = document.createElement('input');
     srcInput.type = 'text';
     srcInput.className = 'kv-input';
-    srcInput.placeholder = 'status | timeMs | json.id | dbResult.rows[0].name | dbResult.rowCount | header.content-type';
+    srcInput.placeholder = 'status | timeMs | sizeBytes | timings.ttfbMs | json.id | dbResult.rows[0].name | dbResult.rowCount | header.content-type';
     srcInput.value = row.source || '';
     srcInput.addEventListener('input', () => {
       row.source = srcInput.value;
@@ -411,7 +421,7 @@ function renderAssertionsTable(tab) {
 
     const opSelect = document.createElement('select');
     opSelect.className = 'select-input';
-    ['==', '!=', '<', '<=', '>', 'contains', 'exists'].forEach((op) => {
+    ['==', '!=', '<', '<=', '>', '>=', 'contains', 'exists'].forEach((op) => {
       const opt = document.createElement('option');
       opt.value = op;
       opt.textContent = op;

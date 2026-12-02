@@ -45,6 +45,13 @@ function createBlankTab(overrides = {}) {
     followRedirects: overrides.followRedirects !== false,
     maxRedirects: Number.isFinite(Number(overrides.maxRedirects)) ? Number(overrides.maxRedirects) : 10,
     baselineResponse: overrides.baselineResponse ? structuredClone(overrides.baselineResponse) : null,
+    learnedSchemaIr:
+      overrides.learnedSchemaIr && typeof overrides.learnedSchemaIr === 'object' && !Array.isArray(overrides.learnedSchemaIr)
+        ? structuredClone(overrides.learnedSchemaIr)
+        : null,
+    scenarios: Array.isArray(overrides.scenarios) ? structuredClone(overrides.scenarios) : [],
+    pinnedJsonPaths: Array.isArray(overrides.pinnedJsonPaths) ? structuredClone(overrides.pinnedJsonPaths) : [],
+    sqlTimeTravel: overrides.sqlTimeTravel && typeof overrides.sqlTimeTravel === 'object' ? structuredClone(overrides.sqlTimeTravel) : null,
     ignoreDiffPaths: overrides.ignoreDiffPaths || '',
     assertions: overrides.assertions
       ? structuredClone(overrides.assertions)

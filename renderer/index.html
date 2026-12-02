@@ -848,7 +848,7 @@
           <span>Carregue um arquivo nativo <code>.ovo</code>, comando <code>curl</code>, <code>OpenAPI 3.0</code>, <code>.bru</code> ou Collection Postman:</span>
           <label class="btn-small" style="cursor:pointer;">
             📂 Carregar Arquivo (.ovo / .json / .bru)
-            <input id="importFileInput" type="file" accept=".ovo,.json,.bru,application/json,text/plain" class="hidden" />
+            <input id="importFileInput" type="file" accept=".ovo,.json,.bru,.http,.rest,application/json,text/plain" class="hidden" />
           </label>
         </div>
         <textarea
@@ -889,6 +889,7 @@
               <option value="csharp">C# (HttpClient)</option>
               <option value="php">PHP (cURL)</option>
               <option value="httpie">HTTPie (CLI)</option>
+              <option value="http">VS Code / JetBrains (.http)</option>
             </select>
           </div>
           <div class="chain-actions">
@@ -1451,6 +1452,19 @@
   <script src="lib/http-headers-catalog.js"></script>
   <script src="lib/json-diff.js"></script>
   <script src="lib/workspace-search.js"></script>
+  <script src="lib/bug-report.js"></script>
+  <script src="lib/perf-trend.js"></script>
+  <script src="lib/contract-drift.js"></script>
+  <script src="lib/http-formats.js"></script>
+  <script src="lib/profile-doctor.js"></script>
+  <script src="lib/scenario-matrix.js"></script>
+  <script src="lib/json-tree.js"></script>
+  <script src="lib/auto-paginator.js"></script>
+  <script src="lib/offline-replay.js"></script>
+  <script src="lib/sql-peek.js"></script>
+  <script src="lib/sql-timetravel.js"></script>
+  <script src="lib/security-probes.js"></script>
+  <script src="lib/flow-engine.js"></script>
   <!-- Core modules: ordem load-bearing. state primeiro; layout (init) por último. -->
   <script src="core/state.js"></script>
   <script src="core/profiles.js"></script>
@@ -1502,5 +1516,20 @@
   <script src="features/sidebar-multiselect.js"></script>
   <script src="features/zen-mode.js"></script>
   <script src="features/backup-ui.js"></script>
+  <script src="features/bug-report-ui.js"></script>
+  <script src="features/jwt-studio-ui.js"></script>
+  <script src="features/perf-budget-ui.js"></script>
+  <script src="features/contract-drift-ui.js"></script>
+  <script src="features/profile-doctor-ui.js"></script>
+  <script src="features/race-test-ui.js"></script>
+  <script src="features/scenario-matrix-ui.js"></script>
+  <script src="features/json-tree-ui.js"></script>
+  <script src="features/auto-paginate-ui.js"></script>
+  <script src="features/offline-replay-ui.js"></script>
+  <script src="features/sql-peek-ui.js"></script>
+  <script src="features/sql-timetravel-ui.js"></script>
+  <script src="features/security-fuzzer-ui.js"></script>
+  <script src="features/flow-canvas-ui.js"></script>
+  <script src="features/ssh-tunnel-ui.js"></script>
 </body>
 </html>

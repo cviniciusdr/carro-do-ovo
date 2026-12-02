@@ -125,7 +125,8 @@ function renderSidebarCore() {
         assertions: [{ source: 'status', operator: '==', target: '200', enabled: true }],
         captures: [],
         preRequestScript: '',
-        postResponseScript: ''
+        postResponseScript: '',
+        learnedSchemaIr: null
       };
       col.items.push(newReqItem);
       state.renamingRequestId = newReqItem.id;
@@ -176,6 +177,7 @@ function renderSidebarCore() {
 
     const header = document.createElement('div');
     header.className = 'collection-header';
+    header.dataset.colId = col.id;
     const isCollapsed = !!state.collapsedCollections[col.id];
 
     // Nome da Collection (ou input inline quando está renomeando)
@@ -281,6 +283,7 @@ function renderSidebarCore() {
       renderSidebar();
     }));
     menuPopover.appendChild(makeMenuBtn('download', 'Exportar .ovo', 'Exportar Collection no formato nativo .ovo (Ovo Frito)', () => exportCollectionAsOvo(col)));
+    menuPopover.appendChild(makeMenuBtn('download', 'Exportar .http', 'Exportar Collection no formato .http (VS Code / JetBrains)', () => exportCollectionAsDotHttp(col)));
     menuPopover.appendChild(makeMenuBtn('upload', 'Exportar Postman', 'Exportar como Postman Collection v2.1 (.json)', () => exportCollectionAsPostmanV21(col)));
     menuPopover.appendChild(makeMenuBtn('trash', 'Excluir Collection', 'Excluir Collection', async () => {
       if (window.CDO?.trash?.remove) {
@@ -768,6 +771,13 @@ function openRequestInTab(item, collectionId = null) {
     followRedirects: item.followRedirects !== false,
     maxRedirects: Number.isFinite(Number(item.maxRedirects)) ? Number(item.maxRedirects) : 10,
     baselineResponse: item.baselineResponse ? structuredClone(item.baselineResponse) : null,
+    learnedSchemaIr:
+      item.learnedSchemaIr && typeof item.learnedSchemaIr === 'object' && !Array.isArray(item.learnedSchemaIr)
+        ? structuredClone(item.learnedSchemaIr)
+        : null,
+    scenarios: Array.isArray(item.scenarios) ? structuredClone(item.scenarios) : [],
+    pinnedJsonPaths: Array.isArray(item.pinnedJsonPaths) ? structuredClone(item.pinnedJsonPaths) : [],
+    sqlTimeTravel: item.sqlTimeTravel && typeof item.sqlTimeTravel === 'object' ? structuredClone(item.sqlTimeTravel) : null,
     ignoreDiffPaths: item.ignoreDiffPaths || '',
     assertions: item.assertions || [{ source: 'status', operator: '==', target: '200', enabled: true }],
     captures: item.captures || [],
@@ -805,6 +815,13 @@ async function syncTabBackToCollectionItem(tab, { includeHistory = true } = {}) 
   item.followRedirects = tab.followRedirects !== false;
   item.maxRedirects = Number.isFinite(Number(tab.maxRedirects)) ? Number(tab.maxRedirects) : 10;
   item.baselineResponse = tab.baselineResponse ? structuredClone(tab.baselineResponse) : null;
+  item.learnedSchemaIr =
+    tab.learnedSchemaIr && typeof tab.learnedSchemaIr === 'object' && !Array.isArray(tab.learnedSchemaIr)
+      ? structuredClone(tab.learnedSchemaIr)
+      : null;
+  item.scenarios = Array.isArray(tab.scenarios) ? structuredClone(tab.scenarios) : [];
+  item.pinnedJsonPaths = Array.isArray(tab.pinnedJsonPaths) ? structuredClone(tab.pinnedJsonPaths) : [];
+  item.sqlTimeTravel = tab.sqlTimeTravel && typeof tab.sqlTimeTravel === 'object' ? structuredClone(tab.sqlTimeTravel) : null;
   item.ignoreDiffPaths = tab.ignoreDiffPaths || '';
   item.assertions = structuredClone(tab.assertions);
   item.captures = structuredClone(tab.captures);

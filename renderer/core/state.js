@@ -249,6 +249,13 @@ async function saveSessionState() {
     postDbQueries: Array.isArray(t.postDbQueries) ? t.postDbQueries : [],
     preRequestScript: t.preRequestScript || '',
     postResponseScript: t.postResponseScript || '',
+    learnedSchemaIr:
+      t.learnedSchemaIr && typeof t.learnedSchemaIr === 'object' && !Array.isArray(t.learnedSchemaIr)
+        ? t.learnedSchemaIr
+        : null,
+    scenarios: Array.isArray(t.scenarios) ? t.scenarios : [],
+    pinnedJsonPaths: Array.isArray(t.pinnedJsonPaths) ? t.pinnedJsonPaths : [],
+    sqlTimeTravel: t.sqlTimeTravel && typeof t.sqlTimeTravel === 'object' ? t.sqlTimeTravel : null,
     history: Array.isArray(t.history) ? t.history : [],
     response: t.response,
     testResults: t.testResults

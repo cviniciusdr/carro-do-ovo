@@ -295,10 +295,17 @@ function interpolateVariables(str) {
     }
   }
 
-  // 3. Variáveis da linha atual do Data File no Collection Runner (maior precedência)
+  // 3. Variáveis da linha atual do Data File no Collection Runner
   if (state.runnerIterationVars && typeof state.runnerIterationVars === 'object') {
     for (const [rk, rv] of Object.entries(state.runnerIterationVars)) {
       map[rk.trim()] = String(rv ?? '');
+    }
+  }
+
+  // 4. Overrides do Cenário ativo (maior precedência)
+  if (state._activeScenarioOverrides && typeof state._activeScenarioOverrides === 'object') {
+    for (const [sk, sv] of Object.entries(state._activeScenarioOverrides)) {
+      map[sk.trim()] = String(sv ?? '');
     }
   }
 

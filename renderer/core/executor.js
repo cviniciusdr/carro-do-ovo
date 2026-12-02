@@ -19,12 +19,43 @@ function getByPath(obj, pathExpr) {
 }
 
 
+const TIMING_KEYS = new Set(['dnsMs', 'connectMs', 'tlsMs', 'ttfbMs', 'downloadMs']);
+
+function utf8ByteLength(str) {
+  const s = String(str ?? '');
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+  if (typeof Buffer !== 'undefined') return Buffer.byteLength(s, 'utf8');
+  return s.length;
+}
+
+function toFiniteNumber(val) {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+  if (typeof val === 'string') {
+    if (val.trim() === '') return NaN;
+    const num = Number(val);
+    return Number.isFinite(num) ? num : NaN;
+  }
+  return NaN;
+}
+
 function resolveResponseSourceValue(response, parsedJson, sourceExpr, dbContext = null) {
   const s = (sourceExpr || '').trim();
   if (s === 'status') return response?.status;
   if (s === 'timeMs') return response?.timeMs;
-  if (s === 'sizeBytes') return response?.sizeBytes;
+  if (s === 'sizeBytes') {
+    if (!response || typeof response !== 'object') return undefined;
+    const explicit = toFiniteNumber(response.sizeBytes);
+    if (!Number.isNaN(explicit)) return explicit;
+    if (response.body === undefined || response.body === null) return 0;
+    return utf8ByteLength(response.body);
+  }
   if (s === 'body') return response?.body || '';
+  if (s.startsWith('timings.')) {
+    const key = s.slice('timings.'.length);
+    if (!TIMING_KEYS.has(key)) return undefined;
+    const val = response?.timings?.[key];
+    return val === null || val === undefined ? undefined : val;
+  }
   if (s.toLowerCase().startsWith('header.')) {
     const hName = s.slice(7).trim().toLowerCase();
     for (const [k, v] of Object.entries(response?.headers || {})) {
@@ -273,12 +304,15 @@ async function evaluateAssertionsAndCaptures(tab, response) {
       passed = String(actual) === expected;
     } else if (op === '!=') {
       passed = String(actual) !== expected;
-    } else if (op === '<') {
-      passed = Number(actual) < Number(expected);
-    } else if (op === '<=') {
-      passed = Number(actual) <= Number(expected);
-    } else if (op === '>') {
-      passed = Number(actual) > Number(expected);
+    } else if (op === '<' || op === '<=' || op === '>' || op === '>=') {
+      const aNum = toFiniteNumber(actual);
+      const tNum = toFiniteNumber(expected);
+      if (!Number.isNaN(aNum) && !Number.isNaN(tNum)) {
+        if (op === '<') passed = aNum < tNum;
+        else if (op === '<=') passed = aNum <= tNum;
+        else if (op === '>') passed = aNum > tNum;
+        else if (op === '>=') passed = aNum >= tNum;
+      }
     } else if (op === 'contains') {
       passed = String(actual ?? '').toLowerCase().includes(expected.toLowerCase());
     }
@@ -700,7 +734,49 @@ async function executeTabRequestObject(tab) {
     network: resolvedNetwork
   };
   emitAppHook('request:beforeSend', { tab, spec: requestSpec });
-  let response = await IPC.invoke('pm:runtime:request', requestSpec);
+  const activeProf = getActiveProfile();
+  if (activeProf?.sshTunnel?.enabled === true) {
+    await IPC.invoke('pm:ssh:connect', { profile: activeProf }).catch(() => null);
+  }
+  let sqlTimeTravelBefore = null;
+  if (tab.sqlTimeTravel?.enabled && tab.sqlTimeTravel.table && activeProf?.database?.enabled && window.CDO?.sqlTimeTravel) {
+    try {
+      const tt = tab.sqlTimeTravel;
+      const client = String(activeProf.database.client || activeProf.database.type || 'postgres').toLowerCase();
+      const sql = window.CDO.sqlTimeTravel.buildSnapshotSelectSql(client, tt.table, tt.whereSql || '', 51);
+      const params = Array.isArray(tt.whereParams) ? tt.whereParams.map((p) => interpolateVariables(String(p))) : [];
+      const snapRes = await IPC.invoke('pm:db:query', { connection: activeProf.database, query: sql, params });
+      if (snapRes?.ok) {
+        window.CDO.sqlTimeTravel.validateSnapshotLimit(snapRes.rows || []);
+        sqlTimeTravelBefore = snapRes.rows || [];
+      }
+    } catch (ttErr) {
+      window.CDO?.toast?.show?.({ message: ttErr.message || String(ttErr), type: 'warning' });
+    }
+  }
+  let response;
+  if (state.settings?.offlineReplayMode === true && !tab._skipOfflineReplay && window.CDO?.offlineReplay) {
+    const col = tab.collectionId ? state.collections.find((c) => c.id === tab.collectionId) : null;
+    const item = col && tab.collectionItemId && Array.isArray(col.items)
+      ? col.items.find((it) => it.id === tab.collectionItemId)
+      : null;
+    const matched = window.CDO.offlineReplay.matchOfflineResponse(item);
+    response = matched || {
+      ok: false,
+      status: 503,
+      statusText: 'Sem Snapshot Offline',
+      headers: {},
+      body: '',
+      timeMs: 0,
+      sizeBytes: 0,
+      error: {
+        code: 'OFFLINE_SNAPSHOT_MISSING',
+        message: 'Nenhum snapshot offline gravado para esta requisição.'
+      }
+    };
+  } else {
+    response = await IPC.invoke('pm:runtime:request', requestSpec);
+  }
 
   if (
     response &&
@@ -748,6 +824,35 @@ async function executeTabRequestObject(tab) {
     if (tab._preDbOutcomes) {
       tab.testResults.assertions.unshift(...(tab._preDbOutcomes.assertions || []));
       tab.testResults.captures.unshift(...(tab._preDbOutcomes.captures || []));
+    }
+
+    if (sqlTimeTravelBefore !== null && tab.sqlTimeTravel?.enabled && window.CDO?.sqlTimeTravel) {
+      const prof = getActiveProfile();
+      const tt = tab.sqlTimeTravel;
+      const client = String(prof?.database?.client || prof?.database?.type || 'postgres').toLowerCase();
+      try {
+        const afterSql = window.CDO.sqlTimeTravel.buildSnapshotSelectSql(client, tt.table, tt.whereSql || '', 51);
+        const afterParams = Array.isArray(tt.whereParams) ? tt.whereParams.map((p) => interpolateVariables(String(p))) : [];
+        const afterRes = await IPC.invoke('pm:db:query', { connection: prof.database, query: afterSql, params: afterParams });
+        const afterRows = afterRes?.ok ? (afterRes.rows || []) : [];
+        tab.sqlTimeTravelSnapshot = {
+          table: tt.table,
+          pkColumn: tt.pkColumn || 'id',
+          beforeRows: sqlTimeTravelBefore,
+          afterRows,
+          client
+        };
+        if (tt.autoRollbackAfterTest && !prof?.isProduction) {
+          const stmts = window.CDO.sqlTimeTravel.buildRestoreStatements(client, tt.table, tt.pkColumn || 'id', sqlTimeTravelBefore, afterRows);
+          for (const st of stmts) {
+            await IPC.invoke('pm:db:query', { connection: prof.database, query: st.sql, params: st.params });
+          }
+          tab.sqlTimeTravelSnapshot = null;
+        }
+        window.CDO?.sqlTimeTravelUi?.renderRollbackButton?.(tab);
+      } catch {
+        // ignore snapshot post errors
+      }
     }
   }
 

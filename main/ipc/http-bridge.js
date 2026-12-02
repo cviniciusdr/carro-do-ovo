@@ -2,6 +2,10 @@
 
 const { runUserScript, runUserScriptAsync } = require('../script-sandbox');
 const { loadAllStores } = require('./storage');
+const { handleJwtSign, handleJwtVerify } = require('./jwt');
+const { handleRaceRun } = require('./race');
+const { handleFuzzerStart, handleFuzzerStop } = require('./fuzzer');
+const { handleSshConnect, handleSshDisconnect, handleSshStatus, handleSshTest } = require('./ssh');
 
 /**
  * Dispatch dos canais IPC suportados no modo web (server-fallback.js).
@@ -103,6 +107,36 @@ async function dispatchWebIpc(ctx, channel, payload) {
   if (channel === 'pm:backup:restore') {
     const { restoreBackup } = require('../services/backup');
     try { return restoreBackup({ storage, dataDir: ctx.dataDir, vault, rawInput: payload?.raw, mode: payload?.mode, restoreVault: payload?.restoreVault }); } catch (err) { return { ok: false, error: { code: 'BACKUP_RESTORE_FAILED', message: err.message } }; }
+  }
+  if (channel === 'pm:jwt:sign') {
+    return await handleJwtSign(payload, vault);
+  }
+  if (channel === 'pm:jwt:verify') {
+    return await handleJwtVerify(payload, vault);
+  }
+  if (channel === 'pm:race:run') {
+    return await handleRaceRun(payload, vault);
+  }
+  if (channel === 'pm:db:introspectTables') {
+    return await ctx.dbEngine.introspectSchema(payload || {});
+  }
+  if (channel === 'pm:fuzzer:start') {
+    return await handleFuzzerStart(payload, ctx.securityFuzzer);
+  }
+  if (channel === 'pm:fuzzer:stop') {
+    return await handleFuzzerStop(payload, ctx.securityFuzzer);
+  }
+  if (channel === 'pm:ssh:connect') {
+    return await handleSshConnect(ctx.sshTunnel, payload);
+  }
+  if (channel === 'pm:ssh:disconnect') {
+    return await handleSshDisconnect(ctx.sshTunnel, payload);
+  }
+  if (channel === 'pm:ssh:status') {
+    return await handleSshStatus(ctx.sshTunnel, payload);
+  }
+  if (channel === 'pm:ssh:test') {
+    return await handleSshTest(ctx.sshTunnel, payload);
   }
 
   return null;

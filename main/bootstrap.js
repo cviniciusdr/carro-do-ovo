@@ -15,6 +15,8 @@ const { createSyncDirs } = require('./services/sync-dirs');
 const { createGitSync } = require('./services/git-sync');
 const { createGitRunner } = require('./services/git-runner');
 const { createDbEngine } = require('./db-engine');
+const { createSecurityFuzzerService } = require('./services/security-fuzzer');
+const { createSshTunnelService } = require('./services/ssh-tunnel');
 
 /**
  * Composition root compartilhado por main.js (Electron) e server-fallback.js (web).
@@ -39,6 +41,8 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
   syncDirs.loadFromStorage();
   const gitRunner = createGitRunner({ baseDir: dataDir });
   const gitSync = createGitSync({ storage, vault, folderSync, syncDirs, gitRunner, dataDir, broadcast });
+  const securityFuzzer = createSecurityFuzzerService({ httpEngine, broadcast });
+  const sshTunnel = createSshTunnelService({ vault, broadcast });
 
   serviceManager.register('mock', mockServer);
   serviceManager.register('load', { stop: () => loadRunner.stopAll(), status: () => loadRunner.status() });
@@ -48,6 +52,8 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
   serviceManager.register('vault', { stop: () => vault.lock(), status: () => vault.status() });
   serviceManager.register('db', { stop: () => dbEngine.closeAll(), status: () => ({ ok: true }) });
   serviceManager.register('gitsync', { stop: () => gitSync.stop(), status: () => ({ ok: true, repos: gitSync.listRepos().length }) });
+  serviceManager.register('fuzzer', securityFuzzer);
+  serviceManager.register('ssh', sshTunnel);
 
   mockServer.on('log', (entry) => broadcast('pm:mock:log', entry));
   folderSync.on('changed', (payload) => broadcast('pm:sync:changed', payload));
@@ -71,6 +77,8 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
     syncDirs,
     gitRunner,
     gitSync,
+    securityFuzzer,
+    sshTunnel,
     broadcast
   };
 }

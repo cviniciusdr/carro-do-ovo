@@ -100,7 +100,8 @@
     { id: 'env.switch', title: 'Trocar Profile', category: 'Geral', defaultKeys: 'Ctrl+E', run: switchEnv },
     { id: 'palette.open', title: 'Command Palette', category: 'Geral', defaultKeys: 'Ctrl+K', run: () => app()?.openCommandPalette?.() },
     { id: 'shortcuts.help', title: 'Folha de atalhos', category: 'Geral', defaultKeys: 'Ctrl+/', run: () => showShortcutsHelp() },
-    { id: 'layout.toggleSidebar', title: 'Alternar sidebar', category: 'Geral', defaultKeys: 'Ctrl+B', run: toggleSidebar }
+    { id: 'layout.toggleSidebar', title: 'Alternar sidebar', category: 'Geral', defaultKeys: 'Ctrl+B', run: toggleSidebar },
+    { id: 'response.bugReport', title: '🐞 Reportar Bug (Bug Report Pack)', category: 'Resposta', defaultKeys: 'Ctrl+Shift+B' }
   ];
 
   for (let n = 1; n <= 9; n++) {
@@ -120,6 +121,7 @@
   );
 
   COMMANDS.forEach((def) => {
+    if (typeof def.run !== 'function') return;
     try {
       reg.register({
         id: def.id,
@@ -160,6 +162,10 @@
     const binding = effectiveBindings()[id] || '';
     const hasCtrl = /ctrl/i.test(binding) || (app()?.isElectron !== false && e.metaKey && /mac/i.test(navigator.platform || ''));
     if (isEditableTarget(e.target) && !hasCtrl) return;
+    if (typeof reg.get === 'function' && !reg.get(id)) {
+      console.warn('shortcut command not registered:', id);
+      return;
+    }
     try {
       reg.execute(id);
       e.preventDefault();

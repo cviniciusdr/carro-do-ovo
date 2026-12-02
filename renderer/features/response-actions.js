@@ -86,6 +86,16 @@
       { label: '✅ Criar Assertion (== valor atual)', run: () => addAssertionForPath(jsonPath, value) },
       { label: '📋 Copiar referência {{@Req.json...}}', run: () => copyChainRef(jsonPath) }
     ];
+    const activeProfile = app()?.getActiveProfile?.();
+    if (activeProfile?.database?.enabled === true && window.CDO?.sqlPeekUi?.openDrawer) {
+      const leafKey = String(jsonPath || '').split('.').pop().replace(/\[\d+\]/g, '');
+      if (leafKey && value !== undefined && (typeof value !== 'object' || value === null)) {
+        actions.push({
+          label: `🗄️ Consultar no Banco (${leafKey} = ${value})`,
+          run: () => window.CDO.sqlPeekUi.openDrawer({ key: leafKey, value, path: jsonPath })
+        });
+      }
+    }
     actions.forEach((act) => {
       const btn = document.createElement('button');
       btn.type = 'button';
