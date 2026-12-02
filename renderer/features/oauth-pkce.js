@@ -53,7 +53,7 @@
         if (statusEl()) statusEl().textContent = 'Preencha Authorization URL, Token URL e Client ID para PKCE.';
         return;
       }
-      if (statusEl()) statusEl().textContent = 'Aguardando autorização no navegador...';
+      if (statusEl()) statusEl().textContent = 'Aguardando autorização no navegador…';
       const res = await a.ipc.invoke('pm:oauth:pkce:start', {
         authorizationUrl: a.interpolateVariables(tab.auth.authorizationUrl || ''),
         tokenUrl: a.interpolateVariables(tab.auth.tokenUrl || ''),

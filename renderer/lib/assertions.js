@@ -10,6 +10,24 @@
   'use strict';
 
   const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const TIMING_KEYS = new Set(['dnsMs', 'connectMs', 'tlsMs', 'ttfbMs', 'downloadMs']);
+
+  function utf8ByteLength(str) {
+    const s = String(str ?? '');
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+    if (typeof Buffer !== 'undefined') return Buffer.byteLength(s, 'utf8');
+    return s.length;
+  }
+
+  function toFiniteNumber(val) {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+    if (typeof val === 'string') {
+      if (val.trim() === '') return NaN;
+      const num = Number(val);
+      return Number.isFinite(num) ? num : NaN;
+    }
+    return NaN;
+  }
 
   function getByPath(obj, pathExpr) {
     if (!obj || !pathExpr) return undefined;
@@ -27,7 +45,20 @@
     const src = String(sourceExpr || '').trim();
     if (src === 'status') return response?.status;
     if (src === 'timeMs') return response?.timeMs;
+    if (src === 'sizeBytes') {
+      if (!response || typeof response !== 'object') return undefined;
+      const explicit = toFiniteNumber(response.sizeBytes);
+      if (!Number.isNaN(explicit)) return explicit;
+      if (response.body === undefined || response.body === null) return 0;
+      return utf8ByteLength(response.body);
+    }
     if (src === 'body') return response?.body;
+    if (src.startsWith('timings.')) {
+      const key = src.slice('timings.'.length);
+      if (!TIMING_KEYS.has(key)) return undefined;
+      const val = response?.timings?.[key];
+      return val === null || val === undefined ? undefined : val;
+    }
     if (src.startsWith('header.')) {
       const hName = src.slice('header.'.length).toLowerCase();
       const headers = response?.headers || {};
@@ -71,12 +102,30 @@
         case 'exists':
           passed = actual !== undefined && actual !== null && actual !== '';
           break;
-        case '>':
-          passed = Number(actual) > Number(target);
+        case '>': {
+          const a = toFiniteNumber(actual);
+          const t = toFiniteNumber(target);
+          passed = !Number.isNaN(a) && !Number.isNaN(t) && a > t;
           break;
-        case '<':
-          passed = Number(actual) < Number(target);
+        }
+        case '>=': {
+          const a = toFiniteNumber(actual);
+          const t = toFiniteNumber(target);
+          passed = !Number.isNaN(a) && !Number.isNaN(t) && a >= t;
           break;
+        }
+        case '<': {
+          const a = toFiniteNumber(actual);
+          const t = toFiniteNumber(target);
+          passed = !Number.isNaN(a) && !Number.isNaN(t) && a < t;
+          break;
+        }
+        case '<=': {
+          const a = toFiniteNumber(actual);
+          const t = toFiniteNumber(target);
+          passed = !Number.isNaN(a) && !Number.isNaN(t) && a <= t;
+          break;
+        }
         default:
           passed = false;
       }

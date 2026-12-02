@@ -9,19 +9,19 @@
     const actions = document.getElementById('toolsMenuSlot') || document.querySelector('.request-header-actions');
     if (!actions || document.getElementById('btnOpenSseModal')) return;
     const btn = document.createElement('button');
-    btn.id = 'btnOpenSseModal'; btn.type = 'button'; btn.className = 'btn-secondary'; btn.textContent = '📡 SSE'; btn.title = 'Inspetor Server-Sent Events (text/event-stream)';
+    btn.id = 'btnOpenSseModal'; btn.type = 'button'; btn.className = 'btn-secondary'; btn.innerHTML = `${window.CDO?.icons?.svg?.('zap', 14) || ''} SSE`; btn.title = 'Inspetor Server-Sent Events (text/event-stream)';
     actions.appendChild(btn);
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="sseModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>📡 Server-Sent Events Inspector</h3><button id="btnCloseSseModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>Server-Sent Events Inspector</h3><button id="btnCloseSseModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button></div>
         <div class="modal-body">
-          <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
-            <input id="sseUrlInput" class="text-input" style="flex:1;min-width:260px;" placeholder="https://.../events" />
-            <button id="btnSseStart" class="btn-send" style="height:32px;">▶ Start Stream</button>
-            <button id="btnSseStop" class="btn-small btn-danger-ghost">■ Stop</button>
+          <div class="pane-header s-wrap-wrap s-gap-xs">
+            <input id="sseUrlInput" class="text-input s-flex-1 s-minw-260" placeholder="https://.../events" />
+            <button id="btnSseStart" class="btn-send s-h-32">Start Stream</button>
+            <button id="btnSseStop" class="btn-small btn-danger-ghost">Stop</button>
           </div>
-          <div id="sseEventsList" class="res-header-row" style="flex-direction:column;align-items:stretch;margin-top:8px;max-height:360px;overflow:auto;"></div>
+          <div id="sseEventsList" class="res-header-row s-dir-column s-ai-stretch s-mt-xs s-maxh-360 s-ov-auto"></div>
         </div>
       </div></div>`);
 
@@ -32,7 +32,7 @@
     function addEvent(text) {
       const row = document.createElement('div');
       row.className = 'res-header-row';
-      row.innerHTML = `<code style="white-space:pre-wrap;word-break:break-word;">${window.CDO.escape.escapeHtml(String(text))}</code>`;
+      row.innerHTML = `<code class="s-ws-pre-wrap s-wb-break-word">${window.CDO.escape.escapeHtml(String(text))}</code>`;
       list.appendChild(row);
       list.scrollTop = list.scrollHeight;
     }

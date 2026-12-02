@@ -32,6 +32,10 @@
       return;
     }
 
+    // Sem corpo para buscar: não troca o desenho dos estados vazio, loading e erro.
+    const state = document.getElementById('res-tab-body')?.dataset.state;
+    if (state && state !== 'full') return;
+
     const { html, count } = ts().highlight(bodyText(), q, 'res-search-hit');
     bodyPre.innerHTML = html;
     bodyPre.classList.add('res-search-active');
@@ -58,14 +62,6 @@
   }
 
   function init() {
-    const st = document.createElement('style');
-    st.textContent = `
-      #responseBodyPre mark.res-search-hit{background:#7c2d12;color:#fff;border-radius:2px;padding:0 1px}
-      #responseBodyPre mark.res-search-current{background:#f59e0b;color:#000;outline:1px solid #fbbf24}
-      #responseBodyPre.res-search-active{white-space:pre-wrap;word-break:break-word}
-    `;
-    document.head.appendChild(st);
-
     document.getElementById('resBodySearchInput')?.addEventListener('input', (e) => {
       app().state.responseBodySearch = e.target.value;
       apply();

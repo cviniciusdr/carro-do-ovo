@@ -53,12 +53,12 @@ function applyLayoutState(layout) {
   if (sidebar) {
     if (layout.sidebarCollapsed) {
       sidebar.classList.add('collapsed');
-      if (btnSidebar) btnSidebar.textContent = '⬜ Menu';
+      if (btnSidebar) btnSidebar.textContent = 'Menu';
     } else {
       sidebar.classList.remove('collapsed');
       const w = Math.max(180, Math.min(680, Number(layout.sidebarWidth) || 325));
       sidebar.style.width = `${w}px`;
-      if (btnSidebar) btnSidebar.textContent = layout.sidebarPosition === 'right' ? '◨ Menu' : '◧ Menu';
+      if (btnSidebar) btnSidebar.textContent = layout.sidebarPosition === 'right' ? 'Menu' : 'Menu';
     }
   }
 
@@ -77,14 +77,14 @@ function applyLayoutState(layout) {
       splitContainer.classList.add(dir === 'horizontal-reverse' ? 'split-horizontal-reverse' : 'split-horizontal');
       reqPane.style.width = `${pct}%`;
       reqPane.style.height = '100%';
-      if (btnSplit) btnSplit.textContent = dir === 'horizontal-reverse' ? '⬅ Layout' : '⬌ Layout';
+      if (btnSplit) btnSplit.textContent = dir === 'horizontal-reverse' ? 'Layout' : 'Layout';
     } else {
       if (dir === 'vertical-reverse') {
         splitContainer.classList.add('split-vertical-reverse');
       }
       reqPane.style.height = `${pct}%`;
       reqPane.style.width = '100%';
-      if (btnSplit) btnSplit.textContent = dir === 'vertical-reverse' ? '⬆ Layout' : '⬍ Layout';
+      if (btnSplit) btnSplit.textContent = dir === 'vertical-reverse' ? 'Layout' : 'Layout';
     }
   }
 
@@ -1086,15 +1086,15 @@ async function init() {
       badge.classList.remove('hidden');
       if (diffMs <= 0) {
         badge.className = 'badge';
-        badge.style.color = '#ef4444';
-        badge.textContent = '⏱ Token expirado';
+        badge.style.color = 'var(--status-err)';
+        badge.textContent = 'Token expirado';
       } else {
         const totalSec = Math.floor(diffMs / 1000);
         const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
         const ss = String(totalSec % 60).padStart(2, '0');
         badge.className = 'badge';
-        badge.style.color = diffMs < 60000 ? '#ef4444' : '';
-        badge.textContent = `⏱ expira em ${mm}:${ss}${st.hasRefreshToken ? ' ↻' : ''}`;
+        badge.style.color = diffMs < 60000 ? 'var(--status-err)' : '';
+        badge.textContent = `expira em ${mm}:${ss}${st.hasRefreshToken ? ' ↻' : ''}`;
       }
     } catch {
       badge.classList.add('hidden');
@@ -1388,7 +1388,7 @@ async function init() {
     if (!profile) return;
     const mode = e.target.value;
     profile.borderColor = mode === 'custom'
-      ? (document.getElementById('profileModalBorderColorInput')?.value || '#ef4444')
+      ? (document.getElementById('profileModalBorderColorInput')?.value || 'var(--status-err)')
       : '';
     syncProfileModalControls(profile);
     if (profile.id === state.settings.activeProfileId) {
@@ -1537,7 +1537,7 @@ async function init() {
     readEnvModalDbConfigInto(profile);
     const badge = document.getElementById('envDbTestStatusBadge');
     if (badge) {
-      badge.textContent = '⏳ Testando conexão...';
+      badge.textContent = 'Testando conexão...';
       badge.style.color = 'var(--text-secondary)';
     }
     try {
@@ -1545,17 +1545,17 @@ async function init() {
       const res = await IPC.invoke('pm:db:testConnection', { connection: conn, timeoutMs: 8000 });
       if (badge) {
         if (res && res.ok) {
-          badge.textContent = `✅ Conectado (${res.durationMs || 0}ms)`;
-          badge.style.color = '#4ade80';
+          badge.textContent = `✓ Conectado (${res.durationMs || 0}ms)`;
+          badge.style.color = 'var(--status-ok)';
         } else {
-          badge.textContent = `❌ ${res?.error || 'Falha na conexão'}`;
-          badge.style.color = '#f87171';
+          badge.textContent = `✕ ${res?.error || 'Falha na conexão'}`;
+          badge.style.color = 'var(--status-err)';
         }
       }
     } catch (err) {
       if (badge) {
-        badge.textContent = `❌ ${err.message || err}`;
-        badge.style.color = '#f87171';
+        badge.textContent = `✕ ${err.message || err}`;
+        badge.style.color = 'var(--status-err)';
       }
     }
   });
@@ -1656,7 +1656,7 @@ async function init() {
           const parsed = JSON.parse(raw);
           runnerDatasetRows = Array.isArray(parsed) ? parsed : [parsed];
         }
-        if (badge) badge.textContent = `📎 ${f.name} (${runnerDatasetRows.length} iterações)`;
+        if (badge) badge.textContent = `${f.name} (${runnerDatasetRows.length} iterações)`;
       } catch {
         runnerDatasetRows = [];
         if (badge) badge.textContent = 'Arquivo inválido';
@@ -1957,6 +1957,10 @@ async function init() {
       postDbQueries: Array.isArray(tab.postDbQueries) ? structuredClone(tab.postDbQueries) : [],
       preRequestScript: tab.preRequestScript || '',
       postResponseScript: tab.postResponseScript || '',
+      learnedSchemaIr:
+        tab.learnedSchemaIr && typeof tab.learnedSchemaIr === 'object' && !Array.isArray(tab.learnedSchemaIr)
+          ? structuredClone(tab.learnedSchemaIr)
+          : null,
       history: Array.isArray(tab.history) ? structuredClone(tab.history) : []
     });
     tab.collectionId = targetCol.id;
@@ -1971,7 +1975,9 @@ async function init() {
 
   // Modal Importar (.ovo / cURL / OpenAPI / Postman v2.1 / Bruno .bru)
   document.getElementById('btnOpenImportModal').addEventListener('click', () => {
-    document.getElementById('importTextarea').value = '';
+    const ta = document.getElementById('importTextarea');
+    ta.value = '';
+    delete ta.dataset.importFileName;
     document.getElementById('importModal').classList.remove('hidden');
   });
 
@@ -1984,16 +1990,21 @@ async function init() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      document.getElementById('importTextarea').value = String(reader.result || '');
+      const ta = document.getElementById('importTextarea');
+      ta.value = String(reader.result || '');
+      ta.dataset.importFileName = file.name || '';
     };
     reader.readAsText(file);
   });
 
   document.getElementById('btnConfirmImport').addEventListener('click', async () => {
-    const raw = document.getElementById('importTextarea').value.trim();
+    const ta = document.getElementById('importTextarea');
+    const raw = ta.value.trim();
+    const rawFileName = ta.dataset.importFileName || '';
+    delete ta.dataset.importFileName;
     if (!raw) return;
 
-    // 0. Arquivo Nativo .ovo (Ovo Frito: Request, Collection ou Workspace Completo)
+    // 0. Arquivo Nativo .ovo (Ovo Frito: Request, Collection, Workspace ou Repro Pack)
     const ovoParsed = parseOvoFile(raw);
     if (ovoParsed) {
       if (ovoParsed.kind === 'workspace') {
@@ -2013,6 +2024,18 @@ async function init() {
         document.getElementById('importModal').classList.add('hidden');
         document.getElementById('statusMessage').textContent = `Workspace nativo .ovo importado (${ovoParsed.collections.length} Collections e ${importedProfiles.length} Profiles)!`;
         renderAll();
+        return;
+      }
+      if (ovoParsed.kind === 'repro-pack') {
+        state.tabs.push(ovoParsed.tab);
+        state.activeTabId = ovoParsed.tab.id;
+        await saveSessionState();
+        document.getElementById('importModal').classList.add('hidden');
+        const msg = 'Pacote de bug carregado — clique em Send para reexecutar';
+        document.getElementById('statusMessage').textContent = msg;
+        window.CDO?.toast?.show?.({ message: msg, type: 'info' });
+        renderAll();
+        emitAppHook('tab:activated', { tabId: ovoParsed.tab.id });
         return;
       }
       if (ovoParsed.kind === 'request') {
@@ -2061,34 +2084,69 @@ async function init() {
     }
 
     // 3. OpenAPI 3.0 / Swagger 2.0 JSON, Postman v2.1 ou Collection JSON
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed.openapi || parsed.swagger || parsed.paths) {
-        const col = convertOpenApiToCarteiro(parsed);
-        state.collections.push(col);
-        await persistStore('collections');
-        document.getElementById('importModal').classList.add('hidden');
-        document.getElementById('statusMessage').textContent = `Especificação OpenAPI "${col.name}" (${col.items.length} endpoints) importada!`;
-        renderAll();
-      } else if (Array.isArray(parsed.item) || parsed.info?.schema?.includes('getpostman')) {
-        const col = convertPostmanCollectionToCarteiro(parsed);
-        state.collections.push(col);
-        await persistStore('collections');
-        document.getElementById('importModal').classList.add('hidden');
-        document.getElementById('statusMessage').textContent = `Collection Postman "${col.name}" (${col.items.length} requisições) importada!`;
-        renderAll();
-      } else if (Array.isArray(parsed.items) && parsed.name) {
-        state.collections.push({ ...parsed, id: uid('col') });
-        await persistStore('collections');
-        document.getElementById('importModal').classList.add('hidden');
-        document.getElementById('statusMessage').textContent = `Collection "${parsed.name}" importada!`;
-        renderAll();
-      } else {
+    if (raw.startsWith('{') || raw.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.openapi || parsed.swagger || parsed.paths) {
+          const col = convertOpenApiToCarteiro(parsed);
+          state.collections.push(col);
+          await persistStore('collections');
+          document.getElementById('importModal').classList.add('hidden');
+          document.getElementById('statusMessage').textContent = `Especificação OpenAPI "${col.name}" (${col.items.length} endpoints) importada!`;
+          renderAll();
+          return;
+        }
+        if (Array.isArray(parsed.item) || parsed.info?.schema?.includes('getpostman')) {
+          const col = convertPostmanCollectionToCarteiro(parsed);
+          state.collections.push(col);
+          await persistStore('collections');
+          document.getElementById('importModal').classList.add('hidden');
+          document.getElementById('statusMessage').textContent = `Collection Postman "${col.name}" (${col.items.length} requisições) importada!`;
+          renderAll();
+          return;
+        }
+        if (Array.isArray(parsed.items) && parsed.name) {
+          state.collections.push({ ...parsed, id: uid('col') });
+          await persistStore('collections');
+          document.getElementById('importModal').classList.add('hidden');
+          document.getElementById('statusMessage').textContent = `Collection "${parsed.name}" importada!`;
+          renderAll();
+          return;
+        }
         document.getElementById('statusMessage').textContent = 'Formato JSON não reconhecido.';
+        return;
+      } catch {
+        // segue para parsers de texto HTTP ou fallback de erro
       }
-    } catch {
-      document.getElementById('statusMessage').textContent = 'Entrada inválida: informe arquivo .ovo, cURL, .bru (Bruno), OpenAPI 3.0 ou JSON Postman v2.1.';
     }
+
+    // 4. Formatos HTTP universais (fetch, PowerShell, HTTP cru RFC 7230, .http / .rest)
+    const derivedName = rawFileName ? rawFileName.replace(/\.(http|rest|txt)$/i, '') : '';
+    const httpImported = typeof parseHttpFormatImport === 'function'
+      ? parseHttpFormatImport(raw, { collectionName: derivedName })
+      : null;
+    if (httpImported) {
+      if (httpImported.kind === 'request' && httpImported.tab) {
+        state.tabs.push(httpImported.tab);
+        state.activeTabId = httpImported.tab.id;
+        await saveSessionState();
+        document.getElementById('importModal').classList.add('hidden');
+        document.getElementById('statusMessage').textContent = `Requisição (${httpImported.format}) "${httpImported.tab.name}" importada em nova aba!`;
+        renderAll();
+        emitAppHook('tab:activated', { tabId: httpImported.tab.id });
+        return;
+      }
+      if (httpImported.kind === 'collection' && httpImported.collection) {
+        state.collections.push(httpImported.collection);
+        await persistStore('collections');
+        document.getElementById('importModal').classList.add('hidden');
+        document.getElementById('statusMessage').textContent = `Collection "${httpImported.collection.name}" (${httpImported.collection.items.length} requisições, ${httpImported.collection.variables.length} variáveis) importada!`;
+        renderAll();
+        return;
+      }
+    }
+
+    document.getElementById('statusMessage').textContent = 'Entrada inválida: informe arquivo .ovo, cURL, fetch, PowerShell, HTTP cru, .http/.rest, .bru (Bruno), OpenAPI 3.0 ou JSON Postman v2.1.';
   });
 
   // Modal Codegen + Exportador .ovo e .bru

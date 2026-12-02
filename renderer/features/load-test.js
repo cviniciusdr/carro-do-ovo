@@ -115,29 +115,29 @@
       <div id="loadTestModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>⚡ Teste de Carga Local — Requisição Ativa</h3>
-            <button id="btnCloseLoadTestModal" class="btn-icon">✕</button>
+            <h3>Teste de Carga Local — Requisição Ativa</h3>
+            <button id="btnCloseLoadTestModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
             <div class="env-profile-config-card">
-              <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
+              <div class="pane-header s-wrap-wrap s-gap-xs">
                 <label>Iterações:</label>
-                <input id="loadIterationsInput" type="number" class="text-input" style="width:90px;" value="50" min="1" max="1000000" />
+                <input id="loadIterationsInput" type="number" class="text-input s-w-90" value="50" min="1" max="1000000" />
                 <label>Ou duração (ms, máx 300000):</label>
-                <input id="loadDurationInput" type="number" class="text-input" style="width:110px;" value="0" min="0" max="300000" />
+                <input id="loadDurationInput" type="number" class="text-input s-w-110" value="0" min="0" max="300000" />
                 <label>Concorrência:</label>
-                <input id="loadConcurrencyInput" type="number" class="text-input" style="width:80px;" value="5" min="1" max="200" />
-                <button id="btnLoadStart" class="btn-send" style="height:32px;">▶ Iniciar</button>
-                <button id="btnLoadStop" class="btn-small btn-danger-ghost">■ Parar</button>
+                <input id="loadConcurrencyInput" type="number" class="text-input s-w-80" value="5" min="1" max="200" />
+                <button id="btnLoadStart" class="btn-send s-h-32">Iniciar</button>
+                <button id="btnLoadStop" class="btn-small btn-danger-ghost">Parar</button>
               </div>
-              <div style="font-size:12px; color:var(--text-secondary); margin-top:6px;">
+              <div class="s-fs-xs s-c-secondary s-mt-xs">
                 Use apenas em ambientes que você controla. Scripts <code>pm.*</code> não rodam no modo carga; assertions declarativas são avaliadas.
               </div>
             </div>
-            <div id="loadProgressBox" class="chain-box" style="margin-top:8px;">
+            <div id="loadProgressBox" class="chain-box s-mt-xs">
               <div class="chain-box-title">Progresso</div>
               <div id="loadProgressText" class="badge">Aguardando execução</div>
-              <pre id="loadResultPre" class="response-pre" style="min-height:120px; margin-top:8px;"></pre>
+              <pre id="loadResultPre" class="response-pre s-minh-120 s-mt-xs"></pre>
             </div>
           </div>
         </div>

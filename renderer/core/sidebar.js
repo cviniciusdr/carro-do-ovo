@@ -19,7 +19,7 @@ function renderSidebarCore() {
       const row = document.createElement('div');
       row.className = 'tree-item';
       row.style.cursor = 'pointer';
-      row.innerHTML = `<span class="method-badge method-${item.method || 'GET'}">${item.method || 'GET'}</span> <span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${icon} ${escapeHtml(item.name || item.url || '')}</span>`;
+      row.innerHTML = `<span class="method-badge method-${item.method || 'GET'}">${item.method || 'GET'}</span> <span class="s-fs-xs s-ov-hidden s-to-ellipsis s-ws-nowrap">${icon} ${escapeHtml(item.name || item.url || '')}</span>`;
       row.addEventListener('click', () => openRequestInTab(item, collectionId));
       return row;
     };
@@ -31,7 +31,7 @@ function renderSidebarCore() {
         sec.className = 'collection-group';
         const head = document.createElement('div');
         head.className = 'collection-header';
-        head.innerHTML = `<span style="font-size:11px;font-weight:600;color:var(--text-secondary);padding:4px 2px;">${title}</span>`;
+        head.innerHTML = `<span class="s-fs-2xs s-fw-600 s-c-secondary s-p-2xs-3xs">${title}</span>`;
         sec.appendChild(head);
         const wrap = document.createElement('div');
         ids.slice(0, 10).forEach((id) => {
@@ -41,8 +41,8 @@ function renderSidebarCore() {
         sec.appendChild(wrap);
         return sec;
       };
-      if (favIds.length) colList.appendChild(mkSection('⭐ Favoritos', favIds, '★'));
-      if (recIds.length) colList.appendChild(mkSection('🕘 Recentes', recIds, '•'));
+      if (favIds.length) colList.appendChild(mkSection('Favoritos', favIds, window.CDO?.icons?.svg?.('star', 12) || '★'));
+      if (recIds.length) colList.appendChild(mkSection('Recentes', recIds, '•'));
     }
   }
 
@@ -50,16 +50,16 @@ function renderSidebarCore() {
   if (!filterTerm && (!state.collections || state.collections.length === 0)) {
     const welcome = document.createElement('div');
     welcome.className = 'empty-hint';
-    welcome.style.cssText = 'padding:18px 10px;text-align:center;';
+    welcome.classList.add('s-p-md-xs', 's-ta-center');
     welcome.innerHTML = `
-      <div style="font-size:22px;margin-bottom:6px;">🍳 Bem-vindo ao Ovo Frito</div>
-      <div style="margin-bottom:10px;">Cliente HTTP local-first. Comece rápido:</div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+      <div class="s-fs-xl s-mb-xs">Bem-vindo ao Ovo Frito</div>
+      <div class="s-mb-xs">Cliente HTTP local-first. Comece rápido:</div>
+      <div class="s-d-flex s-dir-column s-gap-xs s-ai-center">
         <button class="btn-small" id="onboardNewCollection">+ Criar Collection</button>
-        <button class="btn-small" id="onboardImport">📥 Importar (.ovo, cURL, OpenAPI)</button>
+        <button class="btn-small" id="onboardImport">Importar (.ovo, cURL, OpenAPI)</button>
         <button class="btn-small" id="onboardBlankTab">＋ Nova aba em branco</button>
       </div>
-      <div style="margin-top:10px;font-size:11px;opacity:.7;">Dica: pressione Ctrl+K para a paleta de comandos.</div>`;
+      <div class="s-mt-xs s-fs-2xs s-op-7">Dica: pressione Ctrl+K para a paleta de comandos.</div>`;
     colList.appendChild(welcome);
     welcome.querySelector('#onboardNewCollection')?.addEventListener('click', () => document.getElementById('btnNewCollection')?.click());
     welcome.querySelector('#onboardImport')?.addEventListener('click', () => document.getElementById('btnOpenImportModal')?.click());
@@ -125,7 +125,8 @@ function renderSidebarCore() {
         assertions: [{ source: 'status', operator: '==', target: '200', enabled: true }],
         captures: [],
         preRequestScript: '',
-        postResponseScript: ''
+        postResponseScript: '',
+        learnedSchemaIr: null
       };
       col.items.push(newReqItem);
       state.renamingRequestId = newReqItem.id;
@@ -176,6 +177,7 @@ function renderSidebarCore() {
 
     const header = document.createElement('div');
     header.className = 'collection-header';
+    header.dataset.colId = col.id;
     const isCollapsed = !!state.collapsedCollections[col.id];
 
     // Nome da Collection (ou input inline quando está renomeando)
@@ -211,7 +213,8 @@ function renderSidebarCore() {
       titleSpan.style.textOverflow = 'ellipsis';
       titleSpan.style.whiteSpace = 'nowrap';
       titleSpan.title = 'Clique para expandir/recolher • Duplo-clique para renomear';
-      titleSpan.textContent = `${isCollapsed ? '📁' : '📂'} ${col.name}`;
+      titleSpan.textContent = col.name;
+      titleSpan.insertAdjacentHTML?.('afterbegin', window.CDO?.icons?.svg?.(isCollapsed ? 'chevron-right' : 'chevron-down', 12) || '');
       titleSpan.addEventListener('click', () => {
         state.collapsedCollections[col.id] = !state.collapsedCollections[col.id];
         renderSidebar();
@@ -258,7 +261,7 @@ function renderSidebarCore() {
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'btn-add-req-inline';
-    moreBtn.textContent = '⋯';
+    moreBtn.innerHTML = window.CDO?.icons?.svg?.('more') || '⋯';
     moreBtn.title = `Mais ações para ${col.name}`;
     moreBtn.setAttribute('aria-label', `Mais ações para ${col.name}`);
 
@@ -281,6 +284,7 @@ function renderSidebarCore() {
       renderSidebar();
     }));
     menuPopover.appendChild(makeMenuBtn('download', 'Exportar .ovo', 'Exportar Collection no formato nativo .ovo (Ovo Frito)', () => exportCollectionAsOvo(col)));
+    menuPopover.appendChild(makeMenuBtn('download', 'Exportar .http', 'Exportar Collection no formato .http (VS Code / JetBrains)', () => exportCollectionAsDotHttp(col)));
     menuPopover.appendChild(makeMenuBtn('upload', 'Exportar Postman', 'Exportar como Postman Collection v2.1 (.json)', () => exportCollectionAsPostmanV21(col)));
     menuPopover.appendChild(makeMenuBtn('trash', 'Excluir Collection', 'Excluir Collection', async () => {
       if (window.CDO?.trash?.remove) {
@@ -375,7 +379,8 @@ function renderSidebarCore() {
 
       const expReqOvoBtn = document.createElement('button');
       expReqOvoBtn.className = 'tree-item-delete';
-      expReqOvoBtn.textContent = '🥚';
+      expReqOvoBtn.innerHTML = window.CDO?.icons?.svg?.('download', 13) || '.ovo';
+      expReqOvoBtn.setAttribute('aria-label', 'Exportar como .ovo');
       expReqOvoBtn.title = 'Exportar esta Requisição como .ovo';
       expReqOvoBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -384,7 +389,8 @@ function renderSidebarCore() {
 
       const renReqBtn = document.createElement('button');
       renReqBtn.className = 'tree-item-delete';
-      renReqBtn.textContent = '✏️';
+      renReqBtn.innerHTML = window.CDO?.icons?.svg?.('edit', 13) || '✎';
+      renReqBtn.setAttribute('aria-label', 'Renomear Requisição');
       renReqBtn.title = 'Renomear Requisição';
       renReqBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -394,7 +400,8 @@ function renderSidebarCore() {
 
       const dupBtn = document.createElement('button');
       dupBtn.className = 'tree-item-delete';
-      dupBtn.textContent = '⧉';
+      dupBtn.innerHTML = window.CDO?.icons?.svg?.('copy', 13) || '⧉';
+      dupBtn.setAttribute('aria-label', 'Duplicar');
       dupBtn.title = 'Duplicar Requisição';
       dupBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -409,7 +416,9 @@ function renderSidebarCore() {
       const favBtn = document.createElement('button');
       favBtn.className = 'tree-item-delete';
       const isFav = window.CDO?.favorites?.isFavorite?.(item.id);
-      favBtn.textContent = isFav ? '★' : '☆';
+      favBtn.innerHTML = window.CDO?.icons?.svg?.('star', 13) || ((isFav ? '★' : '☆'));
+      favBtn.classList.toggle('is-fav', Boolean(isFav));
+      favBtn.setAttribute('aria-label', isFav ? 'Remover dos favoritos' : 'Favoritar');
       favBtn.title = isFav ? 'Remover dos Favoritos' : 'Favoritar';
       favBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -418,7 +427,8 @@ function renderSidebarCore() {
 
       const delBtn = document.createElement('button');
       delBtn.className = 'tree-item-delete';
-      delBtn.textContent = '✕';
+      delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+      delBtn.setAttribute('aria-label', 'Remover');
       delBtn.title = 'Remover da Collection';
       delBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -502,7 +512,9 @@ function renderSidebarCore() {
         const fTitle = document.createElement('span');
         fTitle.className = 'folder-title';
         fTitle.title = `${folderPath} • Clique para expandir/recolher • Duplo-clique para renomear`;
-        fTitle.textContent = `${isFolderCollapsed ? '📁' : '📂'} ${folderNode.name}`;
+        fTitle.textContent = folderNode.name;
+      fTitle.insertAdjacentHTML('afterbegin', window.CDO?.icons?.svg?.(isFolderCollapsed ? 'folder' : 'folder-open', 13) || '');
+        fTitle.insertAdjacentHTML?.('afterbegin', window.CDO?.icons?.svg?.(isFolderCollapsed ? 'chevron-right' : 'chevron-down', 12) || '');
         fTitle.addEventListener('click', () => {
           state.collapsedFolders[folderKey] = !state.collapsedFolders[folderKey];
           renderSidebar();
@@ -530,7 +542,7 @@ function renderSidebarCore() {
 
       const addSubFolderBtn = document.createElement('button');
       addSubFolderBtn.className = 'tree-item-delete';
-      addSubFolderBtn.innerHTML = window.CDO?.icons?.svg?.('folder-plus', 13) || '📁+';
+      addSubFolderBtn.innerHTML = window.CDO?.icons?.svg?.('folder-plus', 13) || '+';
       addSubFolderBtn.title = `Criar subpasta dentro de "${folderPath}"`;
       addSubFolderBtn.setAttribute('aria-label', `Criar subpasta em ${folderPath}`);
       addSubFolderBtn.addEventListener('click', async (e) => {
@@ -540,7 +552,7 @@ function renderSidebarCore() {
 
       const renFolderBtn = document.createElement('button');
       renFolderBtn.className = 'tree-item-delete';
-      renFolderBtn.textContent = '✏️';
+      renFolderBtn.innerHTML = window.CDO?.icons?.svg?.('edit', 13) || '✎';
       renFolderBtn.title = `Renomear pasta "${folderPath}"`;
       renFolderBtn.setAttribute('aria-label', `Renomear pasta ${folderPath}`);
       renFolderBtn.addEventListener('click', (e) => {
@@ -551,7 +563,7 @@ function renderSidebarCore() {
 
       const delFolderBtn = document.createElement('button');
       delFolderBtn.className = 'tree-item-delete';
-      delFolderBtn.textContent = '🗑';
+      delFolderBtn.innerHTML = window.CDO?.icons?.svg?.('trash', 13) || '✕';
       delFolderBtn.title = `Excluir pasta "${folderPath}"`;
       delFolderBtn.setAttribute('aria-label', `Excluir pasta ${folderPath}`);
       delFolderBtn.addEventListener('click', async (e) => {
@@ -652,7 +664,7 @@ function renderSidebarCore() {
       });
 
       const icon = document.createElement('span');
-      icon.textContent = profile.id === state.settings.activeProfileId ? meta.icon : '⚪';
+      icon.textContent = profile.id === state.settings.activeProfileId ? meta.icon : '○';
       row.appendChild(icon);
 
       if (profile.isProduction) {
@@ -681,7 +693,7 @@ function renderSidebarCore() {
 
     if (histBanner) {
       histBanner.textContent = activeTab
-        ? `📌 ${activeTab.name || activeTab.url || 'Sem título'}`
+        ? `★ ${activeTab.name || activeTab.url || 'Sem título'}`
         : 'Nenhuma requisição selecionada';
     }
 
@@ -712,7 +724,8 @@ function renderSidebarCore() {
 
         const delBtn = document.createElement('button');
         delBtn.className = 'tree-item-delete';
-        delBtn.textContent = '✕';
+        delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+        delBtn.setAttribute('aria-label', 'Remover');
         delBtn.title = 'Remover do histórico desta requisição';
         delBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
@@ -768,6 +781,13 @@ function openRequestInTab(item, collectionId = null) {
     followRedirects: item.followRedirects !== false,
     maxRedirects: Number.isFinite(Number(item.maxRedirects)) ? Number(item.maxRedirects) : 10,
     baselineResponse: item.baselineResponse ? structuredClone(item.baselineResponse) : null,
+    learnedSchemaIr:
+      item.learnedSchemaIr && typeof item.learnedSchemaIr === 'object' && !Array.isArray(item.learnedSchemaIr)
+        ? structuredClone(item.learnedSchemaIr)
+        : null,
+    scenarios: Array.isArray(item.scenarios) ? structuredClone(item.scenarios) : [],
+    pinnedJsonPaths: Array.isArray(item.pinnedJsonPaths) ? structuredClone(item.pinnedJsonPaths) : [],
+    sqlTimeTravel: item.sqlTimeTravel && typeof item.sqlTimeTravel === 'object' ? structuredClone(item.sqlTimeTravel) : null,
     ignoreDiffPaths: item.ignoreDiffPaths || '',
     assertions: item.assertions || [{ source: 'status', operator: '==', target: '200', enabled: true }],
     captures: item.captures || [],
@@ -805,6 +825,13 @@ async function syncTabBackToCollectionItem(tab, { includeHistory = true } = {}) 
   item.followRedirects = tab.followRedirects !== false;
   item.maxRedirects = Number.isFinite(Number(tab.maxRedirects)) ? Number(tab.maxRedirects) : 10;
   item.baselineResponse = tab.baselineResponse ? structuredClone(tab.baselineResponse) : null;
+  item.learnedSchemaIr =
+    tab.learnedSchemaIr && typeof tab.learnedSchemaIr === 'object' && !Array.isArray(tab.learnedSchemaIr)
+      ? structuredClone(tab.learnedSchemaIr)
+      : null;
+  item.scenarios = Array.isArray(tab.scenarios) ? structuredClone(tab.scenarios) : [];
+  item.pinnedJsonPaths = Array.isArray(tab.pinnedJsonPaths) ? structuredClone(tab.pinnedJsonPaths) : [];
+  item.sqlTimeTravel = tab.sqlTimeTravel && typeof tab.sqlTimeTravel === 'object' ? structuredClone(tab.sqlTimeTravel) : null;
   item.ignoreDiffPaths = tab.ignoreDiffPaths || '';
   item.assertions = structuredClone(tab.assertions);
   item.captures = structuredClone(tab.captures);

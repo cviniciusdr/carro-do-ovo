@@ -16,7 +16,7 @@
     const mediaWrap = document.createElement('div');
     mediaWrap.id = 'responseMediaWrap';
     mediaWrap.className = 'hidden';
-    mediaWrap.style.cssText = 'flex:1; overflow:auto; border:1px solid var(--border-color); border-radius:6px; padding:10px; background:var(--bg-secondary); display:flex; flex-direction:column; gap:8px;';
+    mediaWrap.classList.add('res-media-wrap');
     tabBody.appendChild(mediaWrap);
 
     let activeObjectUrl = null;
@@ -54,7 +54,7 @@
         const img = document.createElement('img');
         img.src = activeObjectUrl;
         img.alt = 'Resposta de imagem';
-        img.style.cssText = 'max-width:100%; max-height:420px; object-fit:contain; align-self:flex-start;';
+        img.classList.add('s-maxw-100', 's-maxh-420', 's-object-fit-contain', 's-align-self-flex-start');
         mediaWrap.appendChild(img);
         pre.classList.add('hidden');
         mediaWrap.classList.remove('hidden');
@@ -67,7 +67,8 @@
         activeObjectUrl = URL.createObjectURL(blob);
         const iframe = document.createElement('iframe');
         iframe.src = activeObjectUrl;
-        iframe.style.cssText = 'width:100%; height:440px; border:none; background:#fff;';
+        iframe.classList.add('s-w-100', 's-h-440', 's-bd-none');
+        iframe.style.background = '#fff';
         mediaWrap.appendChild(iframe);
         pre.classList.add('hidden');
         mediaWrap.classList.remove('hidden');
@@ -76,7 +77,7 @@
 
       if (ct === 'text/html') {
         const bar = document.createElement('div');
-        bar.style.cssText = 'display:flex; gap:8px; align-items:center;';
+        bar.classList.add('s-d-flex', 's-gap-xs', 's-ai-center');
         const badge = document.createElement('span');
         badge.className = 'badge';
         badge.textContent = 'HTML Preview (sandboxed, scripts bloqueados)';
@@ -88,7 +89,8 @@
         const iframe = document.createElement('iframe');
         iframe.setAttribute('sandbox', '');
         iframe.srcdoc = res.body || '';
-        iframe.style.cssText = 'width:100%; height:400px; border:1px solid var(--border-color); background:#fff;';
+        iframe.classList.add('s-w-100', 's-h-400', 's-bd-1-solid-border-color');
+        iframe.style.background = '#fff';
         toggleBtn.addEventListener('click', () => {
           showingRaw = !showingRaw;
           if (showingRaw) {

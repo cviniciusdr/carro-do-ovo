@@ -17,6 +17,16 @@ function syncUrlFromParams(tab) {
 }
 
 
+function requestEditorSafeDecodeURIComponent(val) {
+  const s = String(val ?? '');
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+
 function syncParamsFromUrl(tab) {
   if (!tab) return;
   const parts = (tab.url || '').split('?');
@@ -28,10 +38,10 @@ function syncParamsFromUrl(tab) {
   const pairs = query.split('&').filter(Boolean);
   tab.params = pairs.map((pair) => {
     const idx = pair.indexOf('=');
-    if (idx === -1) return { key: decodeURIComponent(pair), value: '', enabled: true };
+    if (idx === -1) return { key: requestEditorSafeDecodeURIComponent(pair), value: '', enabled: true };
     return {
-      key: decodeURIComponent(pair.slice(0, idx)),
-      value: decodeURIComponent(pair.slice(idx + 1)),
+      key: requestEditorSafeDecodeURIComponent(pair.slice(0, idx)),
+      value: requestEditorSafeDecodeURIComponent(pair.slice(idx + 1)),
       enabled: true
     };
   });
@@ -170,7 +180,8 @@ function renderKeyValueTable(containerId, rows, onChange, placeholders = { key: 
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.title = 'Remover linha';
     delBtn.addEventListener('click', () => {
       const before = kvSnapshot(rows);
@@ -189,7 +200,7 @@ function renderKeyValueTable(containerId, rows, onChange, placeholders = { key: 
 }
 
 
-/* Tabela de Variáveis do Profile (com suporte a 🔒 Secret) */
+/* Tabela de Variáveis do Profile (com suporte a Secret) */
 function renderEnvVarsTable(rows) {
   const container = document.getElementById('envVarsTable');
   container.innerHTML = '';
@@ -233,7 +244,7 @@ function renderEnvVarsTable(rows) {
     });
 
     const secretLabel = document.createElement('label');
-    secretLabel.style.fontSize = '11px';
+    secretLabel.style.fontSize = 'var(--text-2xs)';
     secretLabel.style.display = 'inline-flex';
     secretLabel.style.alignItems = 'center';
     secretLabel.style.gap = '4px';
@@ -246,11 +257,12 @@ function renderEnvVarsTable(rows) {
       valInput.type = row.secret ? 'password' : 'text';
     });
     secretLabel.appendChild(secretChk);
-    secretLabel.appendChild(document.createTextNode('🔒 Secret'));
+    secretLabel.appendChild(document.createTextNode('Secret'));
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       rows.splice(index, 1);
       renderEnvVarsTable(rows);
@@ -324,7 +336,7 @@ function renderMultipartTable(tab) {
       fileLabel.className = 'btn-small w-full';
       fileLabel.style.display = 'inline-block';
       fileLabel.style.cursor = 'pointer';
-      fileLabel.textContent = row.fileName ? `📎 ${row.fileName}` : '📂 Escolher Arquivo Local...';
+      fileLabel.textContent = row.fileName ? `${row.fileName}` : 'Escolher Arquivo Local...';
       const fileInput = document.createElement('input');
       fileInput.type = 'file';
       fileInput.className = 'hidden';
@@ -358,7 +370,8 @@ function renderMultipartTable(tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       tab.body.formdata.splice(index, 1);
       renderMultipartTable(tab);
@@ -402,7 +415,7 @@ function renderAssertionsTable(tab) {
     const srcInput = document.createElement('input');
     srcInput.type = 'text';
     srcInput.className = 'kv-input';
-    srcInput.placeholder = 'status | timeMs | json.id | dbResult.rows[0].name | dbResult.rowCount | header.content-type';
+    srcInput.placeholder = 'status | timeMs | sizeBytes | timings.ttfbMs | json.id | dbResult.rows[0].name | dbResult.rowCount | header.content-type';
     srcInput.value = row.source || '';
     srcInput.addEventListener('input', () => {
       row.source = srcInput.value;
@@ -411,7 +424,7 @@ function renderAssertionsTable(tab) {
 
     const opSelect = document.createElement('select');
     opSelect.className = 'select-input';
-    ['==', '!=', '<', '<=', '>', 'contains', 'exists'].forEach((op) => {
+    ['==', '!=', '<', '<=', '>', '>=', 'contains', 'exists'].forEach((op) => {
       const opt = document.createElement('option');
       opt.value = op;
       opt.textContent = op;
@@ -433,7 +446,8 @@ function renderAssertionsTable(tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       tab.assertions.splice(index, 1);
       renderAssertionsTable(tab);
@@ -468,11 +482,10 @@ function renderDbQueriesTable(containerId, rows, phase, tab) {
 
   rows.forEach((row, index) => {
     const card = document.createElement('div');
-    card.style.cssText =
-      'border:1px solid var(--border-color); border-radius:6px; padding:8px; margin-bottom:8px; background:rgba(15,23,42,0.35); display:flex; flex-direction:column; gap:6px;';
+    card.classList.add('sql-assert-card');
 
     const topRow = document.createElement('div');
-    topRow.style.cssText = 'display:grid; grid-template-columns:22px 1fr 1fr 28px; gap:6px; align-items:center;';
+    topRow.classList.add('sql-assert-row');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -505,7 +518,8 @@ function renderDbQueriesTable(containerId, rows, phase, tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       rows.splice(index, 1);
       renderDbQueriesTable(containerId, rows, phase, tab);
@@ -520,7 +534,7 @@ function renderDbQueriesTable(containerId, rows, phase, tab) {
     const sqlTextarea = document.createElement('textarea');
     sqlTextarea.className = 'code-textarea';
     sqlTextarea.rows = 2;
-    sqlTextarea.style.cssText = 'min-height:48px; font-family:var(--font-mono, monospace); font-size:12px;';
+    sqlTextarea.classList.add('s-minh-48', 's-ff-font-mono', 's-fs-xs');
     sqlTextarea.placeholder =
       phase === 'prerequest'
         ? 'SELECT id, email FROM users WHERE status = $1 LIMIT 1'
@@ -629,18 +643,18 @@ function renderJwtInspector(tab) {
       const mins = Math.ceil(diffSec / 60);
       statusBadge.className = 'test-badge-pass';
       statusBadge.textContent = mins > 120
-        ? `✅ JWT Válido (expira em ${Math.round(mins / 60)}h)`
-        : `✅ JWT Válido (expira em ${mins} min)`;
+        ? `✓ JWT Válido (expira em ${Math.round(mins / 60)}h)`
+        : `✓ JWT Válido (expira em ${mins} min)`;
     } else {
       const minsAgo = Math.ceil(Math.abs(diffSec) / 60);
       statusBadge.className = 'test-badge-fail';
       statusBadge.textContent = minsAgo > 120
-        ? `⚠️ JWT Expirado há ${Math.round(minsAgo / 60)}h`
-        : `⚠️ JWT Expirado há ${minsAgo} min`;
+        ? `JWT Expirado há ${Math.round(minsAgo / 60)}h`
+        : `JWT Expirado há ${minsAgo} min`;
     }
   } else {
     statusBadge.className = 'badge';
-    statusBadge.textContent = 'ℹ️ JWT decodificado (sem claim exp)';
+    statusBadge.textContent = 'JWT decodificado (sem claim exp)';
   }
 }
 
@@ -826,6 +840,8 @@ function renderActiveRequest() {
   const btnSend = document.getElementById('btnSend');
   btnSend.disabled = !!tab.loading;
   btnSend.textContent = tab.loading ? 'Sending...' : 'Send';
+  // O rótulo acima apaga o aviso de Produção: reaplica.
+  if (!tab.loading) window.CDO?.prodGuard?.refreshProdGuard?.();
 
   renderActiveBadges(tab);
 
@@ -861,12 +877,12 @@ function renderActiveRequest() {
     const col = tab.collectionId ? state.collections.find((c) => c.id === tab.collectionId) : null;
     if (inheritSummary) {
       if (!col) {
-        inheritSummary.textContent = '⚠️ Salve esta requisição em uma Collection primeiro para herdar a autenticação da Collection.';
+        inheritSummary.textContent = 'Salve esta requisição em uma Collection primeiro para herdar a autenticação da Collection.';
       } else if (!col.auth || !col.auth.type || col.auth.type === 'none') {
-        inheritSummary.textContent = `ℹ️ A Collection "${col.name}" está com No Auth. Clique ao lado para configurar o Auth padrão da Collection.`;
+        inheritSummary.textContent = `A Collection "${col.name}" está com No Auth. Clique ao lado para configurar o Auth padrão da Collection.`;
       } else {
         const typeLabels = { bearer: 'Bearer Token', basic: 'Basic Auth', apikey: `API Key (${col.auth.keyName || 'X-API-Key'})` };
-        inheritSummary.textContent = `✅ Herdando ${typeLabels[col.auth.type] || col.auth.type} da Collection "${col.name}".`;
+        inheritSummary.textContent = `✓ Herdando ${typeLabels[col.auth.type] || col.auth.type} da Collection "${col.name}".`;
       }
     }
   }
@@ -1019,7 +1035,7 @@ function getAvailableChainSources(currentTabId) {
   if (state.sessions?.responseCache?.__last?.response) {
     sources.push({
       ref: 'last',
-      label: `⚡ Última executada (${state.sessions.responseCache.__last.name || 'Sessão'})`,
+      label: `Última executada (${state.sessions.responseCache.__last.name || 'Sessão'})`,
       response: state.sessions.responseCache.__last.response
     });
   }
@@ -1030,7 +1046,7 @@ function getAvailableChainSources(currentTabId) {
       seenNames.add(name.toLowerCase());
       sources.push({
         ref: name,
-        label: `📑 Aba: ${name} (${t.method})`,
+        label: `Aba: ${name} (${t.method})`,
         response: t.response
       });
     }
@@ -1043,7 +1059,7 @@ function getAvailableChainSources(currentTabId) {
       seenNames.add(k.toLowerCase());
       sources.push({
         ref: k,
-        label: `💾 Sessão salva: ${entry.name || k} (${entry.method || 'HTTP'})`,
+        label: `Sessão salva: ${entry.name || k} (${entry.method || 'HTTP'})`,
         response: entry.response
       });
     }
@@ -1055,7 +1071,7 @@ function getAvailableChainSources(currentTabId) {
       seenNames.add(name.toLowerCase());
       sources.push({
         ref: name,
-        label: `📑 Aba (sem execução ainda): ${name}`,
+        label: `Aba (sem execução ainda): ${name}`,
         response: null
       });
     }

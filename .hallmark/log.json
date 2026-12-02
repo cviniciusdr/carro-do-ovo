@@ -1,0 +1,41 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "dark warm neutral/system sans/yolk",
+  "nav": "kept",
+  "footer": "kept status bar",
+  "signature": "the request bar",
+  "sections": [
+   "top bar",
+   "sidebar",
+   "request",
+   "response",
+   "modals"
+  ],
+  "prompt": "desktop HTTP client workbench",
+  "date": "2026-12-02"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "dark warm neutral/system sans/yolk",
+  "nav": "kept",
+  "footer": "kept status bar",
+  "signature": "the request bar",
+  "sections": [
+   "top bar",
+   "sidebar",
+   "request",
+   "response"
+  ],
+  "prompt": "desktop HTTP client workbench",
+  "date": "2026-12-02"
+ }
+]

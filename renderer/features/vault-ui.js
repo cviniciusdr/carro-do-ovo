@@ -14,27 +14,27 @@
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="vaultModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>🗝 Cofre Local AES-256-GCM</h3><button id="btnCloseVaultModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>Cofre Local AES-256-GCM</h3><button id="btnCloseVaultModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button></div>
         <div class="modal-body">
-          <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
-            <input id="vaultPasswordInput" type="password" class="text-input" style="max-width:260px;" placeholder="Senha mestra" />
-            <button id="btnVaultUnlock" class="btn-send" style="height:32px;">🔓 Desbloquear</button>
-            <button id="btnVaultLock" class="btn-small btn-danger-ghost">🔒 Bloquear</button>
-            <span id="vaultStatus" style="font-size:12px;color:var(--text-secondary);"></span>
+          <div class="pane-header s-wrap-wrap s-gap-xs">
+            <input id="vaultPasswordInput" type="password" class="text-input s-maxw-260" placeholder="Senha mestra" />
+            <button id="btnVaultUnlock" class="btn-send s-h-32">Desbloquear</button>
+            <button id="btnVaultLock" class="btn-small btn-danger-ghost">Bloquear</button>
+            <span class="s-fs-xs s-c-secondary" id="vaultStatus"></span>
           </div>
-          <div class="chain-grid" style="margin-top:10px;">
+          <div class="chain-grid s-mt-xs">
             <input id="vaultKeyInput" class="text-input" spellcheck="false" placeholder="Chave (ex: api_secret)" />
-            <div style="display:flex;gap:4px;align-items:center;">
+            <div class="s-d-flex s-gap-2xs s-ai-center">
               <input id="vaultValueInput" type="password" class="text-input" spellcheck="false" placeholder="Valor secreto" />
-              <button id="btnVaultToggleVis" type="button" class="btn-icon" title="Mostrar/Ocultar valor">👁</button>
+              <button id="btnVaultToggleVis" type="button" class="btn-icon" title="Mostrar/Ocultar valor" aria-label="Mostrar ou ocultar valor">${window.CDO?.icons?.svg?.('eye') || ''}</button>
             </div>
           </div>
-          <div class="chain-actions" style="margin-top:6px;">
-            <button id="btnVaultSet" class="btn-small">💾 Salvar</button>
-            <button id="btnVaultGet" class="btn-small">📥 Buscar</button>
-            <button id="btnVaultDelete" class="btn-small btn-danger-ghost">🗑 Excluir</button>
+          <div class="chain-actions s-mt-xs">
+            <button id="btnVaultSet" class="btn-small">Salvar</button>
+            <button id="btnVaultGet" class="btn-small">Buscar</button>
+            <button id="btnVaultDelete" class="btn-small btn-danger-ghost">Excluir</button>
           </div>
-          <pre id="vaultOutputPre" class="response-pre" style="min-height:180px;margin-top:8px;"></pre>
+          <pre id="vaultOutputPre" class="response-pre s-minh-180 s-mt-xs"></pre>
         </div>
       </div></div>`);
 

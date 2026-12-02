@@ -28,7 +28,7 @@
     if (!anchor) return null;
     panel = document.createElement('div');
     panel.id = 'errorHintPanel';
-    panel.style.cssText = 'display:none;margin:0 0 8px;padding:10px 12px;border-radius:8px;border:1px solid #e67e55;background:rgba(230,126,85,.08);font-size:13px';
+    panel.classList.add('error-hint-panel');
     anchor.parentNode.insertBefore(panel, anchor);
     return panel;
   }
@@ -44,7 +44,7 @@
     if (!p) return;
     const tab = window.CDO.app?.getActiveTab?.();
     const res = tab?.response;
-    if (!res) { p.style.display = 'none'; p.innerHTML = ''; return; }
+    if (!res || tab.loading) { p.style.display = 'none'; p.innerHTML = ''; return; }
 
     const code = res.ok === false ? errorCodeOf(res) : null;
     const hint = hints.getHint({
@@ -57,16 +57,16 @@
 
     p.innerHTML = '';
     const title = document.createElement('div');
-    title.style.cssText = 'font-weight:600;margin-bottom:2px';
+    title.classList.add('s-fw-600', 's-mb-3xs');
     title.textContent = hint.title;
     p.appendChild(title);
     const msg = document.createElement('div');
-    msg.style.cssText = 'color:var(--text-secondary);margin-bottom:6px';
+    msg.classList.add('s-c-secondary', 's-mb-xs');
     msg.textContent = hint.message;
     p.appendChild(msg);
 
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    row.classList.add('s-d-flex', 's-gap-xs', 's-wrap-wrap', 's-ai-center');
     (hint.actions || []).forEach((a) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -89,7 +89,7 @@
       det.appendChild(sum);
       const pre = document.createElement('pre');
       pre.className = 'response-pre';
-      pre.style.cssText = 'max-height:160px;overflow:auto;font-size:11px;margin-top:4px';
+      pre.classList.add('s-maxh-160', 's-ov-auto', 's-fs-2xs', 's-mt-2xs');
       pre.textContent = JSON.stringify({ code, error: res.error, status: res.status, statusText: res.statusText, timeMs: res.timeMs }, null, 2);
       det.appendChild(pre);
       p.appendChild(det);
@@ -97,9 +97,11 @@
     p.style.display = 'block';
   }
 
-  const bus = window.CDO?.hookBus;
+  // Este script roda antes do init que cria o bus: sem criar aqui, nada era assinado e o painel nunca aparecia.
+  window.CDO.hookBus = window.CDO.hookBus || window.CDO.hooks?.createHookBus?.();
+  const bus = window.CDO.hookBus;
   if (bus?.on) {
-    ['request:completed', 'tab:activated', 'app:ready'].forEach((evt) => {
+    ['request:completed', 'response:rendered', 'tab:activated', 'app:ready'].forEach((evt) => {
       bus.on(evt, () => setTimeout(update, 0));
     });
   }

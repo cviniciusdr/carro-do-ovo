@@ -6,34 +6,11 @@
 
   const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-  function ensureStyles() {
-    if (document.getElementById('uiDialogStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'uiDialogStyles';
-    style.textContent = `
-      .ui-dialog-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:var(--z-dialog,1000);display:flex;align-items:center;justify-content:center}
-      .ui-dialog{background:var(--popover,#121216);color:var(--popover-foreground,#fafafa);border:1px solid var(--border,#27272a);border-radius:10px;padding:20px;max-width:460px;width:90%;box-shadow:0 16px 40px rgba(0,0,0,.45)}
-      .ui-dialog h2{margin:0 0 8px;font-size:16px}
-      .ui-dialog p{margin:0 0 8px;font-size:13px;white-space:pre-wrap}
-      .ui-dialog .ui-dialog-details{font-size:11px;color:var(--text-secondary,#a1a1aa);margin:0 0 12px;white-space:pre-wrap;max-height:160px;overflow:auto}
-      .ui-dialog .ui-dialog-input{width:100%;margin-top:8px;padding:7px 10px;border-radius:6px;border:1px solid var(--border,#27272a);background:var(--bg-secondary,#0c0c0f);color:var(--text-primary,#fafafa);font-size:13px;outline:none}
-      .ui-dialog .ui-dialog-input:focus{border-color:var(--blue-btn,#2563eb)}
-      .ui-dialog .ui-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-      .ui-dialog button{padding:6px 14px;border-radius:6px;border:1px solid var(--border,#27272a);background:var(--bg-tertiary,#18181b);color:var(--text-primary,#fafafa);cursor:pointer;font-size:13px}
-      .ui-dialog button:hover{background:var(--bg-elevated,#27272a)}
-      .ui-dialog button.ui-dialog-confirm{background:var(--blue-btn,#2563eb);border-color:var(--blue-btn,#2563eb);color:#fff}
-      .ui-dialog button.ui-dialog-confirm:hover{background:var(--blue-btn-hover,#1d4ed8)}
-      .ui-dialog button.ui-dialog-danger{background:var(--destructive,#dc2626);border-color:var(--destructive,#dc2626);color:#fff}
-    `;
-    document.head.appendChild(style);
-  }
-
   function focusables(root) {
     return Array.from(root.querySelectorAll(FOCUSABLE)).filter((el) => !el.disabled && el.offsetParent !== null);
   }
 
   function confirm({ title = 'Confirmar', message = '', confirmLabel = 'Confirmar', danger = false, details = '' } = {}) {
-    ensureStyles();
     return new Promise((resolve) => {
       lastFocused = document.activeElement;
 
@@ -109,7 +86,6 @@
   }
 
   function prompt({ title = 'Informar valor', message = '', defaultValue = '', placeholder = '', confirmLabel = 'OK' } = {}) {
-    ensureStyles();
     return new Promise((resolve) => {
       lastFocused = document.activeElement;
       const ov = document.createElement('div');

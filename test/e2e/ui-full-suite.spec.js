@@ -144,18 +144,25 @@ test('ui-full-suite: menus, toolbox, sidebar, editor, response e config', async 
     await page.dblclick('#sidebarResizer');
     await expect(page.locator('#appSidebar')).not.toHaveClass(/collapsed/);
     await page.fill('#sidebarSearchInput', '');
+    await page.waitForTimeout(250);
 
     // ===== 6b. Pastas na Collection (Criar, Renomear, Excluir) =====
-    await page.click('.btn-add-folder-inline >> nth=0');
-    await expect(page.locator('.folder-row .inline-rename-input')).toBeVisible();
-    await page.fill('.folder-row .inline-rename-input', 'Autenticacao');
-    await page.press('.folder-row .inline-rename-input', 'Enter');
+    const firstColHeader = page.locator('.collection-header').first();
+    await firstColHeader.locator('button[title^="Mais ações"]').click();
+    await firstColHeader.getByRole('button', { name: 'Nova Pasta' }).click();
+    const createFolderInput = page.locator('.folder-row .inline-rename-input').first();
+    await expect(createFolderInput).toBeVisible();
+    await expect(createFolderInput).toBeFocused();
+    await createFolderInput.fill('Autenticacao');
+    await createFolderInput.press('Enter');
     await expect(page.locator('.folder-row[data-folder-path="Autenticacao"]')).toBeVisible();
 
     await page.click('.folder-row[data-folder-path="Autenticacao"] [aria-label="Renomear pasta Autenticacao"]');
-    await expect(page.locator('.folder-row .inline-rename-input')).toBeVisible();
-    await page.fill('.folder-row .inline-rename-input', 'Seguranca');
-    await page.press('.folder-row .inline-rename-input', 'Enter');
+    const renameFolderInput = page.locator('.folder-row .inline-rename-input').first();
+    await expect(renameFolderInput).toBeVisible();
+    await expect(renameFolderInput).toBeFocused();
+    await renameFolderInput.fill('Seguranca');
+    await renameFolderInput.press('Enter');
     await expect(page.locator('.folder-row[data-folder-path="Seguranca"]')).toBeVisible();
 
     await page.click('.folder-row[data-folder-path="Seguranca"] [aria-label="Excluir pasta Seguranca"]');
@@ -193,6 +200,9 @@ test('ui-full-suite: menus, toolbox, sidebar, editor, response e config', async 
     await page.click('#btnAddAssertion');
 
     // Send
+    await page.evaluate(() => {
+      if (window.CDO?.app?.state?.settings) window.CDO.app.state.settings.showTimingDetails = true;
+    });
     await page.click('#btnSend');
     await expect(page.locator('#responseMeta')).toContainText('200', { timeout: 15000 });
     await expect(page.locator('[data-waterfall]')).toBeVisible({ timeout: 5000 });

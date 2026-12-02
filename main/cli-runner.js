@@ -14,6 +14,8 @@ const ovoSerializer = require('../renderer/lib/serializers/ovo');
 const { interpolateString, getByPath } = require('../renderer/lib/interpolate');
 const { GENERATOR_MAP } = require('../renderer/lib/generators-br');
 const { evaluateAssertions, resolveResponseSourceValue } = require('../renderer/lib/assertions');
+const { applyScenarioToTabClone } = require('../renderer/lib/scenario-matrix');
+const flowEngine = require('../renderer/lib/flow-engine');
 
 function isOvoFile(filePath) {
   return path.extname(filePath).toLowerCase() === '.ovo';
@@ -36,7 +38,12 @@ function normalizeRequest(raw) {
     preDbQueries: Array.isArray(r.preDbQueries) ? r.preDbQueries : [],
     postDbQueries: Array.isArray(r.postDbQueries) ? r.postDbQueries : [],
     preRequestScript: r.preRequestScript || '',
-    postResponseScript: r.postResponseScript || ''
+    postResponseScript: r.postResponseScript || '',
+    learnedSchemaIr:
+      r.learnedSchemaIr && typeof r.learnedSchemaIr === 'object' && !Array.isArray(r.learnedSchemaIr)
+        ? r.learnedSchemaIr
+        : null,
+    scenarios: Array.isArray(r.scenarios) ? r.scenarios : []
   };
 }
 
@@ -47,6 +54,7 @@ function parseOvoDocument(rawText) {
   } catch {
     parsed = null;
   }
+  if (parsed?.kind === 'ovo-frito-flow') return { type: 'flow', flow: parsed };
   if (parsed?.type === 'request' && parsed.request) return { type: 'request', request: normalizeRequest(parsed.request) };
   if (parsed?.type === 'collection' && parsed.collection) return { type: 'collection', collection: parsed.collection };
   return { type: 'request', request: ovoSerializer.parseRequest(rawText) };
@@ -60,6 +68,21 @@ function loadRequests(targetPath) {
       throw new Error('O CLI aceita apenas arquivos .ovo ou pastas com collection.ovo + requests .ovo.');
     }
     const doc = parseOvoDocument(fs.readFileSync(resolved, 'utf8'));
+    if (doc.type === 'flow') {
+      const dir = path.dirname(resolved);
+      const siblingRequests = [];
+      const colFiles = fs.readdirSync(dir, { withFileTypes: true })
+        .filter((d) => d.isFile() && isOvoFile(d.name) && d.name !== 'collection.ovo' && !d.name.endsWith('.flow.ovo'))
+        .map((d) => path.join(dir, d.name));
+      for (const f of colFiles) {
+        try {
+          const sib = parseOvoDocument(fs.readFileSync(f, 'utf8'));
+          if (sib.type === 'request') siblingRequests.push(sib.request);
+          else if (sib.type === 'collection') siblingRequests.push(...(sib.collection?.items || []).map(normalizeRequest));
+        } catch {}
+      }
+      return { requests: siblingRequests, collection: null, flow: doc.flow };
+    }
     if (doc.type === 'collection') {
       const items = Array.isArray(doc.collection?.items) ? doc.collection.items.map(normalizeRequest) : [];
       return { requests: items, collection: { variables: doc.collection?.variables || [] } };
@@ -322,11 +345,34 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
     }
   }
 
+  function expandScenarioItems(requests) {
+    const out = [];
+    for (const item of requests || []) {
+      if (item && !item.__loadError && Array.isArray(item.scenarios)) {
+        const enabledScenarios = item.scenarios.filter((s) => s && s.enabled !== false);
+        if (enabledScenarios.length > 0) {
+          for (const scn of enabledScenarios) {
+            const { tabClone, overrides, scenarioName } = applyScenarioToTabClone(item, scn);
+            tabClone.name = `${item.name || item.url || 'Request'} › ${scenarioName}`;
+            tabClone.__scenarioOverrides = overrides;
+            tabClone.__scenarioHasExpectedStatus = scn.expectedStatus !== undefined && scn.expectedStatus !== null && String(scn.expectedStatus).trim() !== '';
+            out.push(tabClone);
+          }
+          continue;
+        }
+      }
+      out.push(item);
+    }
+    return out;
+  }
+
   async function runRequests(requests, { vars = {}, database: runDb = null, stopOnFailure = false } = {}) {
     const runtimeVars = { ...variables, ...vars };
     const activeDb = runDb || database;
     const results = [];
-    for (const item of requests || []) {
+    const expanded = expandScenarioItems(requests);
+    for (const item of expanded) {
+      const itemVars = item.__scenarioOverrides ? { ...runtimeVars, ...item.__scenarioOverrides } : runtimeVars;
       if (item.__loadError) {
         results.push({ name: item.name, ok: false, error: item.__loadError, status: 0, assertions: [] });
         if (stopOnFailure) break;
@@ -379,7 +425,7 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
         continue;
       }
 
-      const spec = buildSpec(item, runtimeVars);
+      const spec = buildSpec(item, itemVars);
       const response = await httpEngine.executeHttpRequest(spec);
       let parsed = null;
       try {
@@ -453,12 +499,15 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
         });
       }
       const allPassed = response.ok && !postError && assertions.every((a) => a.passed);
+      const statusInRange = item.__scenarioHasExpectedStatus
+        ? true
+        : (response.status >= 200 && response.status < 400);
       const record = {
         name: item.name || item.url,
         method: spec.method,
         url: spec.url,
         status: response.status,
-        ok: Boolean(response.ok && response.status >= 200 && response.status < 400 && allPassed),
+        ok: Boolean(response.ok && statusInRange && allPassed),
         timeMs: response.timeMs,
         error: response.error || postError || null,
         assertions,
@@ -472,8 +521,66 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
     return results;
   }
 
+  async function runFlow(flowDoc, { requests = [], vars = {}, database: runDb = null } = {}) {
+    const runtimeVars = { ...variables, ...vars };
+    const activeDb = runDb || database;
+    const reqMap = new Map();
+    for (const r of requests || []) {
+      if (r && r.id) reqMap.set(r.id, r);
+      if (r && r.name) reqMap.set(r.name, r);
+    }
+    if (Array.isArray(flowDoc?.requests)) {
+      for (const r of flowDoc.requests) {
+        const nr = normalizeRequest(r);
+        if (nr.id) reqMap.set(nr.id, nr);
+        if (nr.name) reqMap.set(nr.name, nr);
+      }
+    }
+
+    const flowRes = await flowEngine.executeFlow(flowDoc, {
+      initialVariables: runtimeVars,
+      runRequest: async (node, localVars = {}) => {
+        const requestId = typeof node === 'string' ? node : (node?.requestId || node?.id);
+        const item = reqMap.get(requestId);
+        if (!item) throw new Error(`Request não encontrada no fluxo: ${requestId}`);
+        const mergedVars = { ...runtimeVars, ...localVars };
+        const spec = buildSpec(item, mergedVars);
+        const response = await httpEngine.executeHttpRequest(spec);
+        let json = null;
+        try { json = JSON.parse(response.body || ''); } catch {}
+        const assertions = evaluateAssertions(item.assertions || [], response, json, {});
+        const ok = Boolean(response.ok && assertions.every((a) => a.passed));
+        return { ...response, json, ok, assertions, method: spec.method, url: spec.url };
+      },
+      runSql: async ({ query, params = [] } = {}) => {
+        if (!activeDb) return { ok: false, error: 'Database não configurado', rows: [], rowCount: 0 };
+        return await dbEngine.executeQuery({ connection: activeDb, query, params, timeoutMs });
+      },
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms))
+    });
+
+    const stepResults = (flowRes.results || [])
+      .filter((r) => r.type === 'request' || r.type === 'sql_assert')
+      .map((r) => ({
+        name: r.label || r.nodeId,
+        method: r.type === 'sql_assert' ? 'SQL' : (r.output?.method || 'REQ'),
+        url: r.output?.url || '',
+        status: r.output?.status || 0,
+        ok: r.status === 'passed',
+        timeMs: r.output?.timeMs || 0,
+        error: r.error || null,
+        assertions: r.output?.assertions || []
+      }));
+    return { ...flowRes, results: stepResults };
+  }
+
   async function runFile(targetPath, options = {}) {
-    const { requests, collection } = loadRequests(targetPath);
+    const loaded = loadRequests(targetPath);
+    if (loaded.flow) {
+      const flowOut = await runFlow(loaded.flow, { ...options, requests: loaded.requests });
+      return flowOut.results;
+    }
+    const { requests, collection } = loaded;
     const collectionVars = {};
     for (const v of collection?.variables || []) {
       if (v && v.enabled !== false && v.key && !v.secret) collectionVars[v.key] = v.value ?? '';
@@ -484,6 +591,7 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
   return {
     runFile,
     runRequests,
+    runFlow,
     loadRequests,
     interpolate,
     storage,
@@ -508,5 +616,6 @@ function toJUnit(results, suiteName = 'ovo-frito') {
 module.exports = {
   createCliRunner,
   loadRequests,
+  normalizeRequest,
   toJUnit
 };

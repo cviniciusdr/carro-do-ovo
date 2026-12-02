@@ -51,7 +51,17 @@ const INVOKE_CHANNELS = [
   'pm:git:clearCredentials',
   'pm:backup:export',
   'pm:backup:preview',
-  'pm:backup:restore'
+  'pm:backup:restore',
+  'pm:jwt:sign',
+  'pm:jwt:verify',
+  'pm:race:run',
+  'pm:db:introspectTables',
+  'pm:fuzzer:start',
+  'pm:fuzzer:stop',
+  'pm:ssh:connect',
+  'pm:ssh:disconnect',
+  'pm:ssh:status',
+  'pm:ssh:test'
 ];
 
 const SEND_CHANNELS = [];
@@ -69,7 +79,10 @@ const SUBSCRIBE_CHANNELS = [
   'pm:oauth:token:refreshed',
   'pm:git:progress',
   'pm:git:conflict',
-  'pm:git:synced'
+  'pm:git:synced',
+  'pm:fuzzer:progress',
+  'pm:fuzzer:done',
+  'pm:ssh:changed'
 ];
 
 module.exports = { INVOKE_CHANNELS, SEND_CHANNELS, SUBSCRIBE_CHANNELS };

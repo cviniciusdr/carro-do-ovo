@@ -45,6 +45,13 @@ function createBlankTab(overrides = {}) {
     followRedirects: overrides.followRedirects !== false,
     maxRedirects: Number.isFinite(Number(overrides.maxRedirects)) ? Number(overrides.maxRedirects) : 10,
     baselineResponse: overrides.baselineResponse ? structuredClone(overrides.baselineResponse) : null,
+    learnedSchemaIr:
+      overrides.learnedSchemaIr && typeof overrides.learnedSchemaIr === 'object' && !Array.isArray(overrides.learnedSchemaIr)
+        ? structuredClone(overrides.learnedSchemaIr)
+        : null,
+    scenarios: Array.isArray(overrides.scenarios) ? structuredClone(overrides.scenarios) : [],
+    pinnedJsonPaths: Array.isArray(overrides.pinnedJsonPaths) ? structuredClone(overrides.pinnedJsonPaths) : [],
+    sqlTimeTravel: overrides.sqlTimeTravel && typeof overrides.sqlTimeTravel === 'object' ? structuredClone(overrides.sqlTimeTravel) : null,
     ignoreDiffPaths: overrides.ignoreDiffPaths || '',
     assertions: overrides.assertions
       ? structuredClone(overrides.assertions)
@@ -91,7 +98,7 @@ function openTabsContextMenu(tabId, clientX = null, clientY = null) {
     titleEl.textContent = `Aba: ${targetTab.name || targetTab.url || 'Sem título'}`;
   }
   if (pinBtn && targetTab) {
-    pinBtn.textContent = targetTab.pinned ? '📌 Desafixar esta aba' : '📌 Fixar esta aba';
+    pinBtn.textContent = targetTab.pinned ? 'Desafixar esta aba' : 'Fixar esta aba';
   }
 
   menu.classList.remove('hidden');
@@ -188,7 +195,7 @@ function renderTabsBar() {
       el.style.borderBottom = '2px solid var(--accent)';
     }
     el.title = tab.pinned
-      ? '📌 Aba fixada • Clique com botão direito para desafixar ou duplicar'
+      ? 'Aba fixada • Clique com botão direito para desafixar ou duplicar'
       : 'Clique para focar • Botão direito para fixar, duplicar ou fechar abas';
     el.addEventListener('click', () => {
       state.activeTabId = tab.id;
@@ -207,7 +214,7 @@ function renderTabsBar() {
 
     const title = document.createElement('span');
     title.className = 'req-tab-title';
-    const pinPrefix = tab.pinned ? '📌 ' : '';
+    const pinPrefix = tab.pinned ? '★ ' : '';
     const dirtyPrefix = isTabDirty(tab) ? '● ' : '';
     title.textContent = `${pinPrefix}${dirtyPrefix}${tab.name || tab.url || 'Sem título'}`;
 
@@ -217,7 +224,8 @@ function renderTabsBar() {
     if (!tab.pinned && state.tabs.length > 1) {
       const closeBtn = document.createElement('button');
       closeBtn.className = 'req-tab-close';
-      closeBtn.textContent = '✕';
+      closeBtn.innerHTML = window.CDO?.icons?.svg?.('x', 12) || '';
+      closeBtn.setAttribute('aria-label', 'Fechar aba');
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         closeTab(tab.id);
@@ -233,7 +241,7 @@ function closeTab(tabId) {
   const idx = state.tabs.findIndex((t) => t.id === tabId);
   if (idx === -1) return;
   if (state.tabs[idx].pinned) {
-    document.getElementById('statusMessage').textContent = '📌 Esta aba está fixada. Clique com o botão direito na aba para desafixá-la antes de fechar.';
+    document.getElementById('statusMessage').textContent = 'Esta aba está fixada. Clique com o botão direito na aba para desafixá-la antes de fechar.';
     return;
   }
   state.tabs.splice(idx, 1);
@@ -274,10 +282,10 @@ function updateUrlInterpolatedPreview(tab = getActiveTab()) {
     const unresolvedMatch = resolved.match(/\{\{[^}]+\}\}/);
     const vaultBadge = hasVaultRefs ? ' <span class="badge">vault</span>' : '';
     txt.innerHTML = unresolvedMatch
-      ? `🔗 Preview URL: <span style="color:var(--text-primary);">${escapeHtml(resolved)}</span>${vaultBadge} <span style="color:#ef4444; margin-left:6px;">(⚠️ Variável ${escapeHtml(unresolvedMatch[0])} não definida no Profile/Collection)</span>`
-      : `🔗 Preview URL: <span style="color:#10b981;">${escapeHtml(resolved)}</span>${vaultBadge}`;
+      ? `Preview URL: <span class="s-c-primary">${escapeHtml(resolved)}</span>${vaultBadge} <span class="s-c-err s-ml-xs">(Variável ${escapeHtml(unresolvedMatch[0])} não definida no Profile/Collection)</span>`
+      : `Preview URL: <span class="s-c-ok">${escapeHtml(resolved)}</span>${vaultBadge}`;
   } else {
-    txt.textContent = `🔗 URL: ${rawUrl}`;
+    txt.textContent = `URL: ${rawUrl}`;
   }
 
   if (lockEl) {
@@ -309,8 +317,8 @@ function renderVarAutocompletePopover(filterTerm = '') {
     item.className = 'tree-item';
     item.style.justifyContent = 'space-between';
     item.innerHTML = `
-      <span><strong style="color:var(--accent); font-family:var(--font-mono);">{{${escapeHtml(v.key)}}}</strong> <span style="font-size:11px; color:var(--text-secondary);">= ${escapeHtml(v.value || '(vazio)')}</span></span>
-      <span class="badge" style="white-space:nowrap; flex-shrink:0;">${escapeHtml(v.scope)}</span>
+      <span><strong class="s-c-accent s-ff-font-mono">{{${escapeHtml(v.key)}}}</strong> <span class="s-fs-2xs s-c-secondary">= ${escapeHtml(v.value || '(vazio)')}</span></span>
+      <span class="badge s-ws-nowrap s-shrink-0">${escapeHtml(v.scope)}</span>
     `;
     item.addEventListener('click', () => {
       const tab = getActiveTab();

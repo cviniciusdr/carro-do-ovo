@@ -48,11 +48,11 @@ function renderRequestHistoryPane(tab) {
     });
     items.sort((a, b) => String(b.entry.timestamp || '').localeCompare(String(a.entry.timestamp || '')));
     if (badgeResHistory) badgeResHistory.textContent = items.length ? `(${items.length} global)` : '';
-    if (titleSpan) titleSpan.textContent = `🕒 Histórico Global — ${items.length} execuções em ${state.tabs.length} abas`;
+    if (titleSpan) titleSpan.textContent = `Histórico Global — ${items.length} execuções em ${state.tabs.length} abas`;
   } else {
     items = hist.map((e, idx) => ({ entry: e, idx, ownerTab: tab })).filter((it) => matchEntry(it.entry));
     if (badgeResHistory) badgeResHistory.textContent = hist.length > 0 ? `(${hist.length})` : '';
-    if (titleSpan) titleSpan.textContent = `🕒 Histórico Individual de "${tab.name || tab.url || 'Requisição'}" (${hist.length} execuções)`;
+    if (titleSpan) titleSpan.textContent = `Histórico Individual de "${tab.name || tab.url || 'Requisição'}" (${hist.length} execuções)`;
   }
 
   listEl.innerHTML = '';
@@ -71,16 +71,16 @@ function renderRequestHistoryPane(tab) {
     const infoSpan = document.createElement('span');
     infoSpan.style.flex = '1';
     infoSpan.innerHTML = `
-      ${globalMode ? `<span style="color:var(--accent);font-size:11px;margin-right:6px;">${escapeHtml(ownerTab?.name || ownerTab?.url || 'aba')}</span>` : ''}
+      ${globalMode ? `<span class="s-c-accent s-fs-2xs s-mr-xs">${escapeHtml(ownerTab?.name || ownerTab?.url || 'aba')}</span>` : ''}
       <span class="${statusBadgeClass}">${escapeHtml(statusLabel)}</span>
-      <span class="method-badge method-${escapeHtml(entry.method || 'GET')}" style="margin-left:6px;">${escapeHtml(entry.method || 'GET')}</span>
+      <span class="method-badge method-${escapeHtml(entry.method || 'GET')} s-ml-xs">${escapeHtml(entry.method || 'GET')}</span>
       <strong>${escapeHtml(entry.resolvedUrl || entry.url || '')}</strong>
-      <span style="color: var(--text-secondary); margin-left: 8px;">⏱ ${entry.timeMs || 0} ms • ${formatBytes(entry.sizeBytes || 0)} • 🕒 ${escapeHtml(formatHistoryTimestamp(entry.timestamp))}</span>
+      <span class="s-c-secondary s-ml-xs">${entry.timeMs || 0} ms • ${formatBytes(entry.sizeBytes || 0)} • ${escapeHtml(formatHistoryTimestamp(entry.timestamp))}</span>
     `;
 
     const viewResBtn = document.createElement('button');
     viewResBtn.className = 'btn-small';
-    viewResBtn.textContent = '👁 Ver Resposta';
+    viewResBtn.textContent = 'Ver Resposta';
     viewResBtn.title = 'Carregar a resposta desta execução no visualizador';
     viewResBtn.addEventListener('click', () => {
       if (entry.response) {
@@ -98,7 +98,7 @@ function renderRequestHistoryPane(tab) {
 
     const restoreBtn = document.createElement('button');
     restoreBtn.className = 'btn-small';
-    restoreBtn.textContent = '↺ Restaurar Req + Resp';
+    restoreBtn.textContent = 'Restaurar Req + Resp';
     restoreBtn.title = 'Restaurar URL, Params, Headers, Body e Resposta desta execução';
     restoreBtn.addEventListener('click', async () => {
       ownerTab.method = entry.method || ownerTab.method;
@@ -117,7 +117,8 @@ function renderRequestHistoryPane(tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.title = 'Remover esta execução do histórico desta requisição';
     delBtn.addEventListener('click', async () => {
       ownerTab.history.splice(idx, 1);
@@ -128,7 +129,7 @@ function renderRequestHistoryPane(tab) {
 
     const diffBtn = document.createElement('button');
     diffBtn.className = 'btn-small';
-    diffBtn.textContent = '🔀 Diff c/ Atual';
+    diffBtn.textContent = 'Diff c/ Atual';
     diffBtn.title = 'Comparar o JSON/Body desta execução histórica com a resposta atual da requisição';
     diffBtn.addEventListener('click', () => {
       openHistoryDiffModal(ownerTab, entry);
@@ -165,7 +166,7 @@ function openHistoryDiffModal(tab, histEntry) {
 
   metaBar.innerHTML = `
     <span><strong>Histórico (${escapeHtml(formatHistoryTimestamp(histEntry.timestamp))}):</strong> Status ${escapeHtml(oldRes.status ?? histEntry.status ?? 0)} (${escapeHtml(oldRes.timeMs ?? histEntry.timeMs ?? 0)} ms)</span>
-    <span>⇄</span>
+    <span>${window.CDO?.icons?.svg?.('swap') || 'vs'}</span>
     <span><strong>Resposta Atual:</strong> Status ${escapeHtml(curRes.status ?? 0)} (${escapeHtml(curRes.timeMs ?? 0)} ms)</span>
   `;
 
@@ -185,15 +186,15 @@ function openHistoryDiffModal(tab, histEntry) {
     } else {
       if (oLine !== undefined) {
         const delDiv = document.createElement('div');
-        delDiv.style.backgroundColor = 'rgba(239, 68, 68, 0.14)';
-        delDiv.style.color = 'var(--diff-del-text, #f87171)';
+        delDiv.style.backgroundColor = 'color-mix(in oklab, var(--status-err) 14%, transparent)';
+        delDiv.style.color = 'var(--diff-del-text)';
         delDiv.textContent = `- ${oLine}`;
         diffPre.appendChild(delDiv);
       }
       if (nLine !== undefined) {
         const addDiv = document.createElement('div');
-        addDiv.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
-        addDiv.style.color = 'var(--diff-add-text, #34d399)';
+        addDiv.style.backgroundColor = 'color-mix(in oklab, var(--status-ok) 14%, transparent)';
+        addDiv.style.color = 'var(--diff-add-text)';
         addDiv.textContent = `+ ${nLine}`;
         diffPre.appendChild(addDiv);
       }
@@ -201,6 +202,26 @@ function openHistoryDiffModal(tab, histEntry) {
   }
 
   modal.classList.remove('hidden');
+}
+
+
+/* Estados do corpo (RD-57). O texto continua em #responseBodyPre: copiar e testes leem textContent. */
+const RESPONSE_EMPTY_HTML = [
+  '<strong class="res-state-title">Nenhuma resposta ainda</strong>',
+  '<span>Status, tempo, tamanho e corpo da resposta aparecem aqui.</span>',
+  '<span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> envia a requisição.</span>'
+].join('\n');
+
+const RESPONSE_LOADING_HTML =
+  '<span class="sr-only">Aguardando resposta do servidor…</span>' +
+  '<span class="res-skeleton-line" aria-hidden="true"></span>'.repeat(8);
+
+
+function setResponseState(name) {
+  const pane = document.getElementById('res-tab-body');
+  if (!pane) return;
+  pane.dataset.state = name;
+  if (name !== 'full') document.getElementById('resJsonWarn')?.classList.add('hidden');
 }
 
 
@@ -219,8 +240,9 @@ function renderResponseCore(tab) {
   renderRequestHistoryPane(tab);
 
   if (tab.loading) {
-    metaContainer.innerHTML = `<span class="meta-pill meta-warn"><span class="loading-spinner" aria-hidden="true"></span>Executando requisição...</span>`;
-    bodyPre.textContent = 'Aguardando resposta do servidor...';
+    metaContainer.innerHTML = `<span class="meta-pill meta-warn"><span class="loading-spinner" aria-hidden="true"></span>Executando requisição…</span>`;
+    setResponseState('loading');
+    bodyPre.innerHTML = RESPONSE_LOADING_HTML;
     headersGrid.innerHTML = '';
     cookiesGrid.innerHTML = '';
     badgeResHeaders.textContent = '';
@@ -232,7 +254,8 @@ function renderResponseCore(tab) {
   const res = tab.response;
   if (!res) {
     metaContainer.innerHTML = `<span class="meta-placeholder">Envie uma requisição para inspecionar a resposta</span>`;
-    bodyPre.textContent = 'Aguardando envio da requisição...';
+    setResponseState('empty');
+    bodyPre.innerHTML = RESPONSE_EMPTY_HTML;
     headersGrid.innerHTML = '';
     cookiesGrid.innerHTML = '';
     badgeResHeaders.textContent = '';
@@ -242,8 +265,9 @@ function renderResponseCore(tab) {
     return;
   }
 
-  if (!res.ok && res.status === 0) {
+  if (!res.ok && (res.status === 0 || res.error?.code === 'OFFLINE_SNAPSHOT_MISSING')) {
     metaContainer.innerHTML = `<span class="meta-pill meta-err">Erro: ${escapeHtml(res.statusText || 'Falha de Rede')}</span><span>${escapeHtml(res.timeMs || 0)} ms</span>`;
+    setResponseState('error');
     bodyPre.textContent = (res.error && (res.error.message || res.error)) || 'Erro desconhecido ao executar a requisição.';
     headersGrid.innerHTML = '';
     cookiesGrid.innerHTML = '';
@@ -256,7 +280,7 @@ function renderResponseCore(tab) {
   const statusClass = res.status >= 200 && res.status < 300 ? 'meta-ok' : res.status >= 400 ? 'meta-err' : 'meta-warn';
   const hops = Array.isArray(res.redirectHops) ? res.redirectHops : [];
   const hopsHtml = hops.length > 0
-    ? ` <button type="button" id="btnInspectRedirectHops" class="meta-pill meta-warn" style="cursor:pointer;border:none;" title="Clique para inspecionar os saltos de redirect">↪ ${hops.length} redirect(s)</button>`
+    ? ` <button type="button" id="btnInspectRedirectHops" class="meta-pill meta-warn s-cur-pointer s-bd-none" title="Clique para inspecionar os saltos de redirect">${hops.length} redirect(s)</button>`
     : '';
   metaContainer.innerHTML = `
     <span>Status: <strong class="meta-pill ${statusClass}">${escapeHtml(res.status)} ${escapeHtml(res.statusText || '')}</strong></span>
@@ -276,6 +300,8 @@ function renderResponseCore(tab) {
       });
     });
   }
+
+  setResponseState('full');
 
   // Body Pretty vs Raw + Filtro JSONPath / Busca Rápida
   const filterExpr = (state.responseJsonFilter || '').trim();
@@ -402,7 +428,7 @@ function renderResponseCore(tab) {
         item.innerHTML = `
           <span class="${badgeCls}">${escapeHtml(l.level)}</span>
           <span class="badge">${escapeHtml(l.phase)} • ${escapeHtml(l.timestamp)}</span>
-          <code style="flex:1; word-break:break-all;">${escapeHtml(l.message)}</code>
+          <code class="s-flex-1 s-wb-break-all">${escapeHtml(l.message)}</code>
         `;
         consoleListEl.appendChild(item);
       });

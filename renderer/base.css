@@ -1,0 +1,44 @@
+/* Hallmark · piso: foco, overflow, disabled, [hidden], movimento, ligaduras.
+   Linkado antes de styles.css. Os tokens vêm de tokens.css (importado por styles.css). */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus) !important;
+  outline-offset: -2px;
+}
+
+/* Regra de styles.css que empate em especificidade (0,1,1) precisa repetir este estado */
+button:disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+  background-color: var(--bg-tertiary);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Mono sem ligaduras: a URL e o highlight de {{vars}} precisam alinhar caractere a caractere */
+input,
+textarea,
+select,
+pre,
+code,
+.url-highlight-layer {
+  font-variant-ligatures: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

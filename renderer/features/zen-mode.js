@@ -3,22 +3,7 @@
 
   let zenActive = false;
 
-  function ensureStyles() {
-    if (document.getElementById('zenModeStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'zenModeStyles';
-    style.textContent = `
-      body.zen-mode .topbar,
-      body.zen-mode #appSidebar,
-      body.zen-mode #sidebarResizer,
-      body.zen-mode .tabs-bar,
-      body.zen-mode .statusbar { display: none !important; }
-    `;
-    document.head.appendChild(style);
-  }
-
   function toggleZenMode(force) {
-    ensureStyles();
     zenActive = typeof force === 'boolean' ? force : !zenActive;
     document.body.classList.toggle('zen-mode', zenActive);
     window.CDO?.toast?.show?.({

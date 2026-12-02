@@ -69,13 +69,13 @@ function createProfile(name = '') {
 
 function getProfileMeta(profile) {
   if (!profile) {
-    return { label: '', icon: '⚪', borderColor: '', hasContour: false };
+    return { label: '', icon: '○', borderColor: '', hasContour: false };
   }
   ensureProfileStructure(profile);
   const color = profile.borderColor || '';
   return {
     label: profile.name || '',
-    icon: color ? '🎨' : '🏷️',
+    icon: '●',
     borderColor: color,
     hasContour: Boolean(color)
   };
@@ -118,7 +118,7 @@ function applyActiveProfileContour() {
         const m = getProfileMeta(p);
         const opt = document.createElement('option');
         opt.value = p.id;
-        opt.textContent = `${m.borderColor ? '🎨' : '🏷️'} ${p.name}`;
+        opt.textContent = p.name;
         quickSelect.appendChild(opt);
       });
     }
@@ -149,7 +149,7 @@ function applyActiveProfileContour() {
       badge.classList.remove('hidden');
       badge.style.backgroundColor = meta.borderColor;
       badge.style.borderColor = meta.borderColor;
-      badge.textContent = `${meta.icon} ${meta.label || 'Profile'}`;
+      badge.textContent = `${meta.label || 'Profile'}`;
       badge.title = `Profile "${meta.label}" (${meta.borderColor})`;
     }
   } else {
@@ -242,7 +242,7 @@ function getAllAvailableVariables(tab = getActiveTab()) {
     }
   }
 
-  // 3. Variáveis dinâmicas nativas (Faker Offline + Geradores BR 🇧🇷)
+  // 3. Variáveis dinâmicas nativas (Faker Offline + Geradores BR BR)
   [
     { key: '$uuid', value: 'UUID v4 aleatório', scope: 'Dinâmica' },
     { key: '$guid', value: 'UUID v4 aleatório', scope: 'Dinâmica' },
@@ -251,12 +251,12 @@ function getAllAvailableVariables(tab = getActiveTab()) {
     { key: '$randomInt', value: 'Inteiro aleatório 0..999', scope: 'Dinâmica' },
     { key: '$randomEmail', value: 'E-mail aleatório (@exemplo.com.br)', scope: 'Dinâmica' },
     { key: '$randomName', value: 'Nome completo aleatório', scope: 'Dinâmica' },
-    { key: '$randomCPF', value: 'CPF válido com dígito verificador (11 dígitos)', scope: 'Dinâmica 🇧🇷' },
-    { key: '$randomCNPJ', value: 'CNPJ válido com dígito verificador (14 dígitos)', scope: 'Dinâmica 🇧🇷' },
-    { key: '$randomCelular', value: 'Celular brasileiro (DDD + 9xxxxxxxx)', scope: 'Dinâmica 🇧🇷' },
+    { key: '$randomCPF', value: 'CPF válido com dígito verificador (11 dígitos)', scope: 'Dinâmica BR' },
+    { key: '$randomCNPJ', value: 'CNPJ válido com dígito verificador (14 dígitos)', scope: 'Dinâmica BR' },
+    { key: '$randomCelular', value: 'Celular brasileiro (DDD + 9xxxxxxxx)', scope: 'Dinâmica BR' },
     ...(window.CDO?.generatorsBr?.REGISTRY || [])
       .filter((g) => !['$uuid', '$guid', '$randomEmail', '$randomName', '$randomCPF', '$randomCNPJ', '$randomCelular'].includes(g.token))
-      .map((g) => ({ key: g.token, value: g.label, scope: 'Dinâmica 🇧🇷' }))
+      .map((g) => ({ key: g.token, value: g.label, scope: 'Dinâmica BR' }))
   ].forEach((d) => list.push({ ...d, rawValue: d.value }));
 
   return list;
@@ -295,10 +295,17 @@ function interpolateVariables(str) {
     }
   }
 
-  // 3. Variáveis da linha atual do Data File no Collection Runner (maior precedência)
+  // 3. Variáveis da linha atual do Data File no Collection Runner
   if (state.runnerIterationVars && typeof state.runnerIterationVars === 'object') {
     for (const [rk, rv] of Object.entries(state.runnerIterationVars)) {
       map[rk.trim()] = String(rv ?? '');
+    }
+  }
+
+  // 4. Overrides do Cenário ativo (maior precedência)
+  if (state._activeScenarioOverrides && typeof state._activeScenarioOverrides === 'object') {
+    for (const [sk, sv] of Object.entries(state._activeScenarioOverrides)) {
+      map[sk.trim()] = String(sv ?? '');
     }
   }
 

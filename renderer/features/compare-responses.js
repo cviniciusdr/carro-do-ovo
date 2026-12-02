@@ -26,13 +26,13 @@
     const dlg = document.createElement('div');
     dlg.className = 'ui-dialog';
     dlg.setAttribute('role', 'dialog');
-    dlg.innerHTML = '<h2>⇄ Comparar Respostas</h2><p>Escolha a aba cuja resposta será comparada com a resposta atual:</p>';
+    dlg.innerHTML = '<h2>Comparar Respostas</h2><p>Escolha a aba cuja resposta será comparada com a resposta atual:</p>';
     const list = document.createElement('div');
-    list.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;';
+    list.classList.add('s-d-flex', 's-dir-column', 's-gap-xs', 's-maxh-300', 's-ov-auto');
     tabs.forEach((t) => {
       const b = document.createElement('button');
       b.className = 'btn-small';
-      b.style.cssText = 'text-align:left;';
+      b.classList.add('s-ta-left');
       b.textContent = `${t.name || t.url || 'aba'} — ${t.response?.status ?? '?'} (${t.method || 'GET'})`;
       b.addEventListener('click', () => {
         ov.remove();
@@ -67,7 +67,7 @@
       try {
         reg.register({
           id: 'response.compareTabs',
-          title: '⇄ Comparar Resposta com outra Aba',
+          title: 'Comparar Resposta com outra Aba',
           category: 'Resposta',
           sub: 'Diff lado a lado do corpo JSON',
           run: openPicker

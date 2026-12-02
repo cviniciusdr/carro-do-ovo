@@ -7,7 +7,7 @@ function getDefaultCollections() {
   return [
     {
       id: 'col_sample_1',
-      name: 'JSONPlaceholder API',
+      name: 'API de Exemplo',
       items: [
         {
           id: 'req_sample_1',

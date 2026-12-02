@@ -273,6 +273,58 @@ function createDbEngine({ dataDir } = {}) {
     };
   }
 
+  async function introspectSchema({ connection = {}, timeoutMs = 8000 } = {}) {
+    const clientType = String(connection?.client || connection?.type || 'postgres').toLowerCase();
+    try {
+      if (clientType === 'sqlite' || clientType === 'sqlite3') {
+        const listRes = await executeQuery({
+          connection,
+          query: "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+          params: [],
+          timeoutMs
+        });
+        if (!listRes.ok) {
+          return { ok: false, error: listRes.error || 'Falha ao listar tabelas SQLite.', tables: [] };
+        }
+        const tables = [];
+        for (const row of listRes.rows || []) {
+          const tbl = String(row.name || '').trim();
+          if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(tbl)) continue;
+          const infoRes = await executeQuery({
+            connection,
+            query: `PRAGMA table_info("${tbl}")`,
+            params: [],
+            timeoutMs
+          });
+          const columns = (infoRes.rows || []).map((c) => String(c.name || '')).filter(Boolean);
+          tables.push({ name: tbl, columns });
+        }
+        return { ok: true, tables };
+      }
+
+      const sql = clientType === 'mysql' || clientType === 'mysql2'
+        ? 'SELECT table_name AS table_name, column_name AS column_name FROM information_schema.columns WHERE table_schema = DATABASE() ORDER BY table_name, ordinal_position'
+        : "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' ORDER BY table_name, ordinal_position";
+
+      const res = await executeQuery({ connection, query: sql, params: [], timeoutMs });
+      if (!res.ok) {
+        return { ok: false, error: res.error || 'Falha ao introspeccionar schema.', tables: [] };
+      }
+      const map = new Map();
+      for (const r of res.rows || []) {
+        const t = String(r.table_name || r.TABLE_NAME || '').trim();
+        const c = String(r.column_name || r.COLUMN_NAME || '').trim();
+        if (!t || !c) continue;
+        if (!map.has(t)) map.set(t, []);
+        map.get(t).push(c);
+      }
+      const tables = Array.from(map.entries()).map(([name, columns]) => ({ name, columns }));
+      return { ok: true, tables };
+    } catch (err) {
+      return { ok: false, error: err?.message || String(err), tables: [] };
+    }
+  }
+
   function closeAll() {
     for (const db of sqliteMemoryCache.values()) {
       try {
@@ -285,6 +337,7 @@ function createDbEngine({ dataDir } = {}) {
   return {
     executeQuery,
     testConnection,
+    introspectSchema,
     closeAll,
     normalizePositionalSql
   };

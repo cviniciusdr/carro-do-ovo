@@ -16,7 +16,7 @@ function syncProfileModalControls(profile) {
   const delBtn = document.getElementById('btnDeleteProfile');
 
   if (modalTitle) {
-    modalTitle.textContent = `🏷️ Profile "${profile.name || 'Sem nome'}" — Variáveis & Configurações`;
+    modalTitle.textContent = `Profile "${profile.name || 'Sem nome'}" — Variáveis & Configurações`;
   }
   if (delBtn) {
     delBtn.classList.toggle('hidden', state.profiles.length <= 1);
@@ -48,17 +48,17 @@ function syncProfileModalControls(profile) {
       previewBanner.style.borderColor = c;
       previewBanner.style.boxShadow = `0 0 12px -2px ${c}`;
       previewBanner.style.color = 'var(--text-primary)';
-      previewBanner.textContent = `${meta.icon} ${activeContextLabel} — A requisição ficará contornada com a cor ${c.toUpperCase()}`;
+      previewBanner.textContent = `${activeContextLabel} — A requisição ficará contornada com a cor ${c.toUpperCase()}`;
     } else {
       previewBanner.style.borderColor = 'var(--border-color)';
       previewBanner.style.boxShadow = 'none';
       previewBanner.style.color = 'var(--text-secondary)';
-      previewBanner.textContent = `${meta.icon} ${activeContextLabel} — Sem contorno customizado na requisição`;
+      previewBanner.textContent = `${activeContextLabel} — Sem contorno customizado na requisição`;
     }
   }
 
   if (varsHeader) {
-    varsHeader.textContent = `Variáveis do Profile "${profile.name || ''}" (marque 🔒 Secret para ocultar valores sensíveis)`;
+    varsHeader.textContent = `Variáveis do Profile “${profile.name || ''}”`;
   }
 
   const dbCfg = profile.database || {
@@ -152,7 +152,8 @@ function renderCookieJarModal() {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       state.cookies.splice(idx, 1);
       renderCookieJarModal();
@@ -210,12 +211,12 @@ function renderNetworkStatusIndicators() {
   const statusEl = document.getElementById('statusNetworkSummary');
   const proxyActive = Boolean(net.proxy?.enabled && String(net.proxy?.host || '').trim());
   const mtlsActive = Boolean(net.mtls?.enabled && net.mtls?.certBase64);
-  const sslLabel = net.ignoreCertErrors ? '🔓 SSL Ignorado' : '🔒 SSL Estrito';
-  const mtlsLabel = mtlsActive ? ` • 🪪 mTLS (${net.mtls.fileName})` : '';
-  const proxyLabel = proxyActive ? `🌐 Proxy ${net.proxy.host}:${net.proxy.port || 8080}` : 'Sem Proxy';
+  const sslLabel = net.ignoreCertErrors ? 'SSL Ignorado' : 'SSL Estrito';
+  const mtlsLabel = mtlsActive ? ` • mTLS (${net.mtls.fileName})` : '';
+  const proxyLabel = proxyActive ? `Proxy ${net.proxy.host}:${net.proxy.port || 8080}` : 'Sem Proxy';
 
   if (topBtn) {
-    topBtn.textContent = proxyActive ? '⚙ Configurações (🌐 Proxy)' : '⚙ Configurações';
+    topBtn.textContent = proxyActive ? 'Configurações (Proxy)' : 'Configurações';
     topBtn.style.borderColor = proxyActive || mtlsActive ? 'var(--accent)' : '';
     topBtn.title = `Configurações • ${sslLabel}${mtlsLabel} • ${proxyLabel}`;
   }
@@ -298,7 +299,7 @@ function openCollectionConfigModal(col) {
     col.auth = { type: 'none', token: '', username: '', password: '', keyName: 'X-API-Key', keyValue: '', addTo: 'header' };
   }
 
-  document.getElementById('collectionConfigModalTitle').textContent = `📁 Configurar Collection — ${col.name}`;
+  document.getElementById('collectionConfigModalTitle').textContent = `Configurar Collection — ${col.name}`;
 
   const colAuthType = col.auth.type || 'none';
   const selType = document.getElementById('colAuthTypeSelect');
@@ -374,7 +375,7 @@ function openCollectionConfigModal(col) {
         fRow.className = 'kv-row';
         fRow.style.gridTemplateColumns = '24px 1fr auto auto';
         const iconEl = document.createElement('span');
-        iconEl.textContent = '📁';
+        iconEl.innerHTML = window.CDO?.icons?.svg?.('folder', 13) || '';
         const fIn = document.createElement('input');
         fIn.type = 'text';
         fIn.className = 'kv-input';
@@ -406,7 +407,8 @@ function openCollectionConfigModal(col) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'btn-small btn-danger-ghost';
-        delBtn.textContent = '🗑';
+        delBtn.innerHTML = window.CDO?.icons?.svg?.('trash', 13) || 'Excluir';
+        delBtn.setAttribute('aria-label', `Excluir pasta ${folderPath}`);
         delBtn.title = `Excluir pasta "${folderPath}"`;
         delBtn.addEventListener('click', () => {
           if (treeLib?.deleteFolder) {
@@ -446,7 +448,7 @@ function openCollectionConfigModal(col) {
         badge.className = `method-badge method-${it.method || 'GET'}`;
         badge.textContent = it.method || 'GET';
         const nameEl = document.createElement('span');
-        nameEl.style.fontSize = '12px';
+        nameEl.style.fontSize = 'var(--text-xs)';
         nameEl.style.overflow = 'hidden';
         nameEl.style.textOverflow = 'ellipsis';
         nameEl.style.whiteSpace = 'nowrap';
@@ -507,7 +509,7 @@ function getCommandPaletteActions(query = '') {
     const meta = getProfileMeta(profile);
     actions.push({
       category: 'Profile',
-      label: `${meta.borderColor ? '🎨' : '🏷️'} Ativar Profile: ${profile.name}`,
+      label: `Ativar Profile: ${profile.name}`,
       sub: `${(profile.variables || []).length} variáveis${meta.borderColor ? ` • Contorno ${meta.borderColor}` : ''}`,
       run: async () => {
         state.settings.activeProfileId = profile.id;
@@ -591,7 +593,7 @@ function renderCommandPaletteList(query = '') {
     row.innerHTML = `
       <div>
         <strong>${escapeHtml(item.label)}</strong>
-        <span style="color:var(--text-secondary); font-size:11px; margin-left:8px;">${escapeHtml(item.sub || '')}</span>
+        <span class="s-c-secondary s-fs-2xs s-ml-xs">${escapeHtml(item.sub || '')}</span>
       </div>
       <span class="badge">${escapeHtml(item.category)}</span>
     `;
@@ -713,7 +715,7 @@ function initDevToolboxModal() {
   const renderTs = () => {
     if (!tsInput || !tsResult) return;
     const raw = tsInput.value.trim();
-    if (!raw) { tsResult.textContent = 'Informe um timestamp ou clique em "Agora"'; return; }
+    if (!raw) { tsResult.textContent = 'Informe um timestamp ou clique em “Agora”'; return; }
     const num = Number(raw);
     let date = null;
     if (Number.isFinite(num)) {
@@ -737,7 +739,7 @@ function initDevToolboxModal() {
 function compareContextOptions() {
   return (state.profiles || []).map((p) => ({
     value: p.id,
-    label: `${getProfileMeta(p).borderColor ? '🎨' : '🏷️'} ${p.name} — ${(p.variables || []).length} vars`
+    label: `${p.name} — ${(p.variables || []).length} vars`
   }));
 }
 
@@ -793,8 +795,8 @@ async function runCompareAB() {
     if (metaBar) {
       metaBar.innerHTML = `
         <span><strong>A:</strong> ${escapeHtml(resA?.status ?? 'ERR')} · ${escapeHtml(resA?.timeMs ?? '?')}ms · ${escapeHtml(selA.selectedOptions[0]?.textContent)}</span>
-        <span style="margin-left:12px;"><strong>B:</strong> ${escapeHtml(resB?.status ?? 'ERR')} · ${escapeHtml(resB?.timeMs ?? '?')}ms · ${escapeHtml(selB.selectedOptions[0]?.textContent)}</span>
-        <span style="margin-left:12px;"><strong>Diff:</strong> ${diffLines.length === 0 ? 'idêntico' : `${diffLines.length} diferença(s)`}</span>`;
+        <span class="s-ml-sm"><strong>B:</strong> ${escapeHtml(resB?.status ?? 'ERR')} · ${escapeHtml(resB?.timeMs ?? '?')}ms · ${escapeHtml(selB.selectedOptions[0]?.textContent)}</span>
+        <span class="s-ml-sm"><strong>Diff:</strong> ${diffLines.length === 0 ? 'idêntico' : `${diffLines.length} diferença(s)`}</span>`;
     }
     if (outPre) {
       outPre.textContent = diffLines.length
@@ -853,21 +855,21 @@ function initCompareProfileModal() {
   const defs = [
     {
       id: 'action.proxyConfig',
-      title: '🛡️ Configurar Proxy HTTP/HTTPS e Certificado SSL/TLS',
+      title: 'Configurar Proxy HTTP/HTTPS e Certificado SSL/TLS',
       category: 'Rede / Segurança',
       sub: 'Abrir modal de Rede, Proxy e rejectUnauthorized',
       run: safe(() => openNetworkModal())
     },
     {
       id: 'action.exportOvo',
-      title: '🥚 Exportar Requisição Ativa como arquivo .ovo',
+      title: 'Exportar Requisição Ativa como arquivo .ovo',
       category: 'Exportação Nativa',
       sub: 'Formato nativo Ovo Frito',
       run: safe(() => exportRequestAsOvo(getActiveTab()))
     },
     {
       id: 'layout.horizontal',
-      title: '⬌ Disposição Lado a Lado (Request à Esquerda / Response à Direita)',
+      title: 'Disposição Lado a Lado (Request à Esquerda / Response à Direita)',
       category: 'Disposição das Janelas',
       sub: 'Layout Horizontal',
       run: safe(() => {
@@ -878,7 +880,7 @@ function initCompareProfileModal() {
     },
     {
       id: 'layout.vertical',
-      title: '⬍ Disposição Empilhada (Request em Cima / Response em Baixo)',
+      title: 'Disposição Empilhada (Request em Cima / Response em Baixo)',
       category: 'Disposição das Janelas',
       sub: 'Layout Vertical',
       run: safe(() => {
@@ -889,7 +891,7 @@ function initCompareProfileModal() {
     },
     {
       id: 'theme.toggle',
-      title: '☀ / 🌙 Alternar Tema Dark / Light',
+      title: 'Alternar Tema Dark / Light',
       category: 'Aparência',
       sub: 'Trocar esquema de cores',
       run: safe(async () => {

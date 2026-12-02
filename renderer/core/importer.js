@@ -133,7 +133,7 @@ function parseCurlCommand(rawText) {
  * US-12A: Conversor Bruno (.bru) <-> Carteiro (100% Local Git-Native)
  * ============================================================================ */
 function parseBruFile(bruText) {
-  if (!/\b(meta|get|post|put|patch|delete|head|options)\s*\{/i.test(bruText)) return null;
+  if (!/(?:^|\n)\s*(meta|get|post|put|patch|delete|head|options)\s*\{(?!\{)/i.test(bruText)) return null;
 
   function extractBlock(nameRegex) {
     const re = new RegExp(`(?:^|\\n)\\s*(${nameRegex})\\s*\\{([\\s\\S]*?)\\n\\}`, 'i');
@@ -218,21 +218,148 @@ function parseBruFile(bruText) {
 function parseOvoFile(rawText) {
   try {
     const parsed = JSON.parse(rawText);
+    const normSchemaIr = (val) =>
+      val && typeof val === 'object' && !Array.isArray(val) ? structuredClone(val) : null;
+    const safeUid = (prefix) =>
+      typeof uid === 'function' ? uid(prefix) : `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
     if (
       parsed &&
       (parsed.format?.startsWith('ovo-frito') ||
         parsed.format?.startsWith('carro-do-ovo') || // legado
         parsed.type === 'request' ||
         parsed.type === 'collection' ||
-        parsed.type === 'workspace')
+        parsed.type === 'workspace' ||
+        parsed.type === 'repro-pack')
     ) {
       if (parsed.type === 'workspace') {
+        const cols = Array.isArray(parsed.collections)
+          ? parsed.collections.map((col) => {
+              if (!col || typeof col !== 'object') return col;
+              return {
+                ...col,
+                items: Array.isArray(col.items)
+                  ? col.items.map((it) => ({
+                      ...it,
+                      learnedSchemaIr: normSchemaIr(it?.learnedSchemaIr)
+                    }))
+                  : []
+              };
+            })
+          : [];
         return {
           kind: 'workspace',
-          collections: Array.isArray(parsed.collections) ? parsed.collections : [],
+          collections: cols,
           profiles: Array.isArray(parsed.profiles)
             ? parsed.profiles
             : Array.isArray(parsed.environments) ? parsed.environments : []
+        };
+      }
+      if (parsed.type === 'repro-pack') {
+        if (!parsed.request || typeof parsed.request !== 'object' || Array.isArray(parsed.request)) {
+          return null;
+        }
+        const tab = createBlankTab({
+          ...parsed.request,
+          id: undefined,
+          params: Array.isArray(parsed.request.params) ? parsed.request.params : [],
+          headers: Array.isArray(parsed.request.headers) ? parsed.request.headers : [],
+          collectionId: null,
+          collectionItemId: null
+        });
+        const exec =
+          parsed.capturedExecution && typeof parsed.capturedExecution === 'object' && !Array.isArray(parsed.capturedExecution)
+            ? parsed.capturedExecution
+            : null;
+        if (exec) {
+          const bodyStr =
+            typeof exec.responseBody === 'string'
+              ? exec.responseBody
+              : exec.responseBody == null
+              ? ''
+              : String(exec.responseBody);
+          const explicitSize = exec.sizeBytes !== undefined && exec.sizeBytes !== null && exec.sizeBytes !== '' ? Number(exec.sizeBytes) : NaN;
+          const sizeBytes = Number.isFinite(explicitSize)
+            ? explicitSize
+            : typeof TextEncoder !== 'undefined'
+            ? new TextEncoder().encode(bodyStr).length
+            : typeof Buffer !== 'undefined'
+            ? Buffer.byteLength(bodyStr, 'utf8')
+            : bodyStr.length;
+
+          let responseHeaders = {};
+          if (exec.responseHeaders && typeof exec.responseHeaders === 'object' && !Array.isArray(exec.responseHeaders)) {
+            responseHeaders = structuredClone(exec.responseHeaders);
+          } else if (Array.isArray(exec.responseHeaders)) {
+            for (const h of exec.responseHeaders) {
+              if (h && h.key) responseHeaders[String(h.key)] = h.value ?? '';
+            }
+          }
+
+          const sentHeaders = Array.isArray(exec.sentHeaders) ? structuredClone(exec.sentHeaders) : [];
+          const statusNum = exec.status !== undefined && exec.status !== null && exec.status !== '' && Number.isFinite(Number(exec.status))
+            ? Number(exec.status)
+            : 0;
+          const timeNum = exec.timeMs !== undefined && exec.timeMs !== null && exec.timeMs !== '' && Number.isFinite(Number(exec.timeMs))
+            ? Number(exec.timeMs)
+            : 0;
+
+          tab.response = {
+            ok: statusNum > 0,
+            status: statusNum,
+            statusText: String(exec.statusText || ''),
+            timeMs: timeNum,
+            sizeBytes,
+            timings:
+              exec.timings && typeof exec.timings === 'object' && !Array.isArray(exec.timings)
+                ? structuredClone(exec.timings)
+                : null,
+            headers: responseHeaders,
+            cookies: Array.isArray(exec.cookies) ? structuredClone(exec.cookies) : [],
+            timestamp: exec.timestamp || parsed.exportedAt || '',
+            requestSent: {
+              method: tab.method,
+              url: String(exec.resolvedUrl || tab.url || ''),
+              headers: sentHeaders,
+              body: typeof exec.sentBody === 'string' ? exec.sentBody : ''
+            },
+            body: bodyStr
+          };
+
+          tab.lastSentInspector = {
+            timestamp: exec.timestamp || parsed.exportedAt || '',
+            method: tab.method,
+            resolvedUrl: String(exec.resolvedUrl || tab.url || ''),
+            resolvedHeaders: structuredClone(sentHeaders),
+            resolvedBody:
+              typeof exec.sentBody === 'string' && exec.sentBody.length > 0
+                ? { mode: 'raw', raw: exec.sentBody }
+                : undefined
+          };
+
+          if (Array.isArray(exec.testResults)) {
+            tab.testResults = { assertions: structuredClone(exec.testResults), captures: [] };
+          } else if (exec.testResults && typeof exec.testResults === 'object') {
+            tab.testResults = {
+              assertions: Array.isArray(exec.testResults.assertions) ? structuredClone(exec.testResults.assertions) : [],
+              captures: Array.isArray(exec.testResults.captures) ? structuredClone(exec.testResults.captures) : []
+            };
+          } else {
+            tab.testResults = null;
+          }
+
+          tab.scriptConsoleLogs = Array.isArray(exec.consoleLogs)
+            ? exec.consoleLogs.map((entry) =>
+                entry && typeof entry === 'object'
+                  ? structuredClone(entry)
+                  : { timestamp: exec.timestamp || '', phase: 'repro', level: 'INFO', message: String(entry ?? '') }
+              )
+            : [];
+        }
+        return {
+          kind: 'repro-pack',
+          tab,
+          environmentLabel: String(parsed.environmentLabel || '')
         };
       }
       if (parsed.type === 'request' && parsed.request) {
@@ -243,12 +370,13 @@ function parseOvoFile(rawText) {
           kind: 'collection',
           collection: {
             ...parsed.collection,
-            id: uid('col'),
+            id: safeUid('col'),
             folders: Array.isArray(parsed.collection.folders) ? parsed.collection.folders : [],
             variables: Array.isArray(parsed.collection.variables) ? parsed.collection.variables : [],
             items: (parsed.collection.items || []).map((it) => ({
               ...it,
-              id: it.id || uid('req'),
+              id: it.id || safeUid('req'),
+              learnedSchemaIr: normSchemaIr(it?.learnedSchemaIr),
               history: Array.isArray(it.history) ? it.history : []
             }))
           }
@@ -478,6 +606,130 @@ function convertOpenApiToCarteiro(spec) {
   };
 }
 
+
+function getImporterHttpFormatsLib() {
+  if (typeof globalThis !== 'undefined' && globalThis.CDO?.httpFormats) {
+    return globalThis.CDO.httpFormats;
+  }
+  if (typeof require === 'function') {
+    try {
+      return require('../lib/http-formats');
+    } catch {}
+  }
+  return null;
+}
+
+
+function normalizeRequestSpecToTab(spec) {
+  if (!spec || typeof spec !== 'object') return null;
+  const params = Array.isArray(spec.params) ? structuredClone(spec.params) : [];
+  const headers = Array.isArray(spec.headers) ? structuredClone(spec.headers) : [];
+  const method = String(spec.method || 'GET').toUpperCase();
+  const url = String(spec.url || '');
+  const tab = createBlankTab({
+    name: spec.name || `${method} ${url.split('?')[0].slice(0, 32)}`.trim() || 'Requisição',
+    method,
+    url,
+    params,
+    headers,
+    auth: spec.auth && typeof spec.auth === 'object' ? structuredClone(spec.auth) : { type: 'none' },
+    body: spec.body && typeof spec.body === 'object' ? structuredClone(spec.body) : { mode: 'none' }
+  });
+  if (params.length === 0 && url.includes('?') && typeof syncParamsFromUrl === 'function') {
+    try {
+      syncParamsFromUrl(tab);
+    } catch {}
+  }
+  return tab;
+}
+
+
+function createCollectionFromRequests(requests, { name = 'Collection .http', variables = [] } = {}) {
+  const safeUid = (prefix) =>
+    typeof uid === 'function' ? uid(prefix) : `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const normVars = (Array.isArray(variables) ? variables : [])
+    .filter((v) => v && v.key)
+    .map((v) => ({
+      key: String(v.key),
+      value: String(v.value ?? ''),
+      enabled: v.enabled !== false,
+      secret: Boolean(v.secret)
+    }));
+  const items = (Array.isArray(requests) ? requests : [])
+    .map((spec) => normalizeRequestSpecToTab(spec))
+    .filter(Boolean)
+    .map((tab) => ({
+      id: safeUid('req'),
+      name: tab.name,
+      folder: '',
+      method: tab.method,
+      url: tab.url,
+      params: tab.params,
+      headers: tab.headers,
+      auth: tab.auth,
+      body: tab.body,
+      assertions: tab.assertions,
+      captures: tab.captures,
+      preDbQueries: [],
+      postDbQueries: [],
+      preRequestScript: '',
+      postResponseScript: '',
+      learnedSchemaIr: null,
+      history: []
+    }));
+  return {
+    id: safeUid('col'),
+    name: name || 'Collection .http',
+    folders: [],
+    variables: normVars,
+    items
+  };
+}
+
+
+function parseHttpFormatImport(rawText, { collectionName = '' } = {}) {
+  const text = String(rawText || '');
+  if (!text.trim()) return null;
+  const hf = getImporterHttpFormatsLib();
+  if (!hf || typeof hf.detectFormat !== 'function') return null;
+
+  const fmt = hf.detectFormat(text);
+  if (!fmt || fmt === 'curl') return null;
+
+  if (fmt === 'fetch') {
+    const spec = hf.parseFetchSnippet(text);
+    if (!spec || !spec.url) return null;
+    return { kind: 'request', format: 'fetch', tab: normalizeRequestSpecToTab(spec) };
+  }
+  if (fmt === 'powershell') {
+    const spec = hf.parsePowerShellSnippet(text);
+    if (!spec || !spec.url) return null;
+    return { kind: 'request', format: 'powershell', tab: normalizeRequestSpecToTab(spec) };
+  }
+  if (fmt === 'raw-http') {
+    const spec = hf.parseRawHttpMessage(text);
+    if (!spec || !spec.url) return null;
+    return { kind: 'request', format: 'raw-http', tab: normalizeRequestSpecToTab(spec) };
+  }
+  if (fmt === 'dot-http') {
+    const dotRes = hf.parseDotHttpFile(text);
+    if (!dotRes || !Array.isArray(dotRes.requests) || dotRes.requests.length === 0) return null;
+    const vars = Array.isArray(dotRes.variables) ? dotRes.variables : [];
+    if (vars.length === 0 && dotRes.requests.length === 1) {
+      const spec = dotRes.requests[0];
+      if (!spec || !spec.url) return null;
+      return { kind: 'request', format: 'dot-http', tab: normalizeRequestSpecToTab(spec) };
+    }
+    const collection = createCollectionFromRequests(dotRes.requests, {
+      name: collectionName || 'Collection .http',
+      variables: vars
+    });
+    if (!collection.items.length) return null;
+    return { kind: 'collection', format: 'dot-http', collection };
+  }
+  return null;
+}
+
 (function (root) {
   const api = {
     tokenizeCurlCommand,
@@ -486,7 +738,10 @@ function convertOpenApiToCarteiro(spec) {
     parseOvoFile,
     convertPostmanCollectionToCarteiro,
     buildOpenApiSampleFromSchema,
-    convertOpenApiToCarteiro
+    convertOpenApiToCarteiro,
+    normalizeRequestSpecToTab,
+    createCollectionFromRequests,
+    parseHttpFormatImport
   };
   if (typeof module === 'object' && module.exports) {
     module.exports = api;

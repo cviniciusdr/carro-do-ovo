@@ -3,7 +3,7 @@
 
   function initAutoPoll() {
     const btnSend = document.getElementById('btnSend');
-    const urlBar = document.querySelector('.url-bar');
+    const urlBar = document.querySelector('.request-bar');
     if (!btnSend || !urlBar || document.getElementById('btnAutoPoll')) return;
 
     const btnPoll = document.createElement('button');
@@ -21,14 +21,14 @@
       if (activePoller) {
         activePoller.stop();
         activePoller = null;
-        btnPoll.textContent = '⏱ Auto-Poll';
+        btnPoll.textContent = 'Auto-Poll';
         return;
       }
 
       const tab = window.CDO?.app?.getActiveTab?.();
       if (!tab) return;
 
-      btnPoll.textContent = '⏹ Parar Poll';
+      btnPoll.textContent = 'Parar Poll';
       activePoller = new window.CDO.poller.Poller({
         intervalMs: 2000,
         maxAttempts: 30,
@@ -43,12 +43,12 @@
       });
 
       activePoller.on('attempt', ({ attempt }) => {
-        btnPoll.textContent = `⏹ Poll #${attempt}`;
+        btnPoll.textContent = `Poll #${attempt}`;
       });
 
       await activePoller.start();
       activePoller = null;
-      btnPoll.textContent = '⏱ Auto-Poll';
+      btnPoll.textContent = 'Auto-Poll';
     });
 
     if (window.CDO?.hookBus) {
@@ -56,7 +56,7 @@
         if (activePoller) {
           activePoller.stop();
           activePoller = null;
-          btnPoll.textContent = '⏱ Auto-Poll';
+          btnPoll.textContent = 'Auto-Poll';
         }
       });
     }
