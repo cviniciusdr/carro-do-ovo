@@ -722,9 +722,10 @@
         </div>
 
         <div class="pane-header u-mt-xs">
-          <span id="envVarsPaneHeaderTitle">Variáveis do Profile (marque Secret para ocultar valores sensíveis)</span>
+          <span id="envVarsPaneHeaderTitle">Variáveis do Profile</span>
           <button id="btnAddEnvVar" class="btn-small">+ Variável</button>
         </div>
+        <p class="pane-hint">Marque Secret para ocultar valores sensíveis.</p>
         <div id="envVarsTable" class="kv-table"></div>
 
         <!-- Contorno Visual da Requisição e Travas do Profile -->
@@ -1374,64 +1375,92 @@
   <div id="manualModal" class="modal-backdrop hidden">
     <div class="modal modal-large modal-manual">
       <div class="modal-header">
-        <h3>Manual Oficial: Ovo Frito (100% Local-First API Client)</h3>
+        <h3>Manual do Ovo Frito</h3>
         <button id="btnCloseManualModal" class="btn-icon" aria-label="Fechar"><i data-icon="x"></i></button>
       </div>
       <div class="modal-body">
         <div class="env-profile-config-card">
-          <h4>1. Visão Geral &amp; Filosofia 100% Local-First</h4>
+          <h4>1. O que é</h4>
           <p>
-            O <strong>Ovo Frito</strong> é um cliente de APIs moderno, portátil e <strong>100% offline</strong>. Nenhum dado sai da sua máquina para nuvens de terceiros: todas as suas Collections, Profiles, Histórico, Cookies e Configurações ficam salvos localmente na pasta <code>./data/</code> e podem ser exportados no formato nativo <strong><code>.ovo</code></strong>.
+            Um cliente de APIs que roda só no seu computador. Nada vai para a nuvem: collections, Profiles, histórico e configurações ficam na pasta <code>./data/</code>. Para compartilhar, exporte em <code>.ovo</code>.
           </p>
         </div>
 
         <div class="env-profile-config-card u-mt-xs">
-          <h4>2. Atalhos de Teclado Essenciais</h4>
-          <div class="res-headers-grid">
-            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + Espaço</code></div><div>Abre o <strong>Autocomplete de Variáveis (<code>{{...}}</code>)</strong> em qualquer campo de texto (URL, Params, Headers, Auth, Body) com navegação por setas (<code>↑</code>/<code>↓</code>) e <code>Enter</code>.</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + Enter</code></div><div>Dispara a requisição ativa (<strong>Send</strong>).</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + S</code></div><div>Salva as alterações da aba atual na Collection vinculada (remove o indicador <code>●</code> de pendência).</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + K</code></div><div>Abre a <strong>Command Palette</strong> (busca rápida de requisições, troca de Profile, layout e ações).</div></div>
-          </div>
-        </div>
-
-        <div class="env-profile-config-card u-mt-xs">
-          <h4>3. Profiles, Contorno Colorido &amp; Trava Anti-Acidente</h4>
+          <h4>2. Primeiros passos</h4>
           <ul>
-            <li><strong>Profiles:</strong> Cada Profile é um contexto completo de variáveis (ex: <em>Local</em>, <em>Staging</em>, <em>Cliente X</em>, <em>Produção</em>). Crie quantos quiser na aba <strong>Profiles</strong> da barra lateral ou pelo seletor <code>Profile</code> no topo: sempre há um Profile ativo.</li>
-            <li><strong>Variáveis do Profile:</strong> Clique no Profile na barra lateral (ou no botão de editar do topo) para abrir o menu exclusivo de variáveis, com suporte a segredos <code>Secret</code> e importação/exportação <code>.env</code>.</li>
-            <li><strong>Contorno Visual na Requisição:</strong> Cada Profile pode ter uma cor personalizada que contorna todo o painel da requisição para você sempre saber em qual ambiente está disparando.</li>
-            <li><strong>Trava Anti-Acidente:</strong> Marque a opção no Profile para exigir confirmação antes de disparar métodos destrutivos (<code>DELETE</code>, <code>PUT</code>, <code>PATCH</code>, <code>POST</code>).</li>
-            <li><strong>Comparador A/B (<code>Comparar A/B</code>):</strong> Dispara a mesma requisição em dois Profiles e exibe o Diff Visual lado a lado.</li>
+            <li>Clique em <strong>+</strong> para abrir uma aba nova.</li>
+            <li>Escolha o método, cole a URL e clique em <strong>Enviar</strong>.</li>
+            <li>Salve com <code>Ctrl + S</code>. A request vai para uma Collection na barra lateral.</li>
+            <li>Colou um <code>curl</code> na URL? O app converte sozinho.</li>
+            <li>Para trazer coisas de fora, use <strong>Workspace → Importar</strong> ou arraste o arquivo para a janela (<code>.ovo</code>, Postman, Bruno, OpenAPI, cURL).</li>
           </ul>
         </div>
 
         <div class="env-profile-config-card u-mt-xs">
-          <h4>4. Variáveis, Geradores Dinâmicos BR &amp; Request Chaining</h4>
-          <p class="u-mb-xs">
-            Pressione <strong><code>Ctrl + Espaço</code></strong> ou digite <strong><code>{{</code></strong> em qualquer campo para listar e inserir variáveis. Ordem de precedência: <code>Data File (Runner) &gt; Profile Ativo &gt; Collection</code>.
-          </p>
+          <h4>3. Atalhos</h4>
           <div class="res-headers-grid">
-            <div class="res-header-row"><div class="res-header-key"><code>{{$uuid}}</code> / <code>{{$guid}}</code></div><div>Gera um UUID v4 aleatório a cada disparo.</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>{{$timestamp}}</code> / <code>{{$isoDate}}</code></div><div>Timestamp Unix (segundos) ou data ISO-8601 UTC atual.</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>{{$randomCPF}}</code></div><div>Gera um CPF brasileiro válido (11 dígitos com dígito verificador real).</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>{{$randomCNPJ}}</code></div><div>Gera um CNPJ brasileiro válido (14 dígitos com dígito verificador real).</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>{{$randomCelular}}</code> / <code>{{$randomEmail}}</code></div><div>Gera celular brasileiro (<code>DDD + 9xxxxxxxx</code>) ou e-mail aleatório.</div></div>
-            <div class="res-header-row"><div class="res-header-key"><code>{{@NomeReq.json.campo}}</code></div><div><strong>Request Chaining:</strong> Lê diretamente um valor da última resposta de outra requisição (ex: <code>{{@Login.json.access_token}}</code>).</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + Enter</code></div><div>Enviar a request.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + S</code></div><div>Salvar.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + K</code></div><div>Buscar requests e comandos.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + T</code> / <code>Ctrl + W</code></div><div>Abrir / fechar aba.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + Espaço</code></div><div>Listar variáveis no campo atual.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + /</code></div><div>Ver todos os atalhos. Dá para trocar em <strong>Config</strong>.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>Ctrl + / - / 0</code></div><div>Zoom da interface.</div></div>
           </div>
         </div>
 
         <div class="env-profile-config-card u-mt-xs">
-          <h4>5. Autenticação Herdada, Inspetor JWT Offline, Proxy &amp; mTLS</h4>
+          <h4>4. Profiles (ambientes)</h4>
           <ul>
-            <li><strong>Herdar da Collection:</strong> Configure o Auth padrão clicando em <code>Configurar</code> no menu de ações da Collection e selecione <em>“Herdar da Collection”</em> nas requisições.</li>
-            <li><strong>Inspetor JWT 100% Local:</strong> Ao usar um token JWT na aba <code>Authorization</code> (mesmo via <code>{{variavel}}</code>), o Header e o Payload são decodificados offline com alerta de expiração (<code>exp</code>).</li>
-            <li><strong>Proxy HTTP/HTTPS, SSL &amp; mTLS:</strong> Em <code>Configurações</code>, configure Proxy com túnel <code>CONNECT</code>, desative verificação de certificado SSL autoassinado (<code>rejectUnauthorized: false</code>) ou anexe seu certificado digital cliente (<code>.pfx</code> / <code>.p12</code> / <code>.crt</code>) para handshakes <strong>mTLS</strong>.</li>
+            <li>Um Profile guarda as variáveis de um ambiente: <em>Local</em>, <em>Staging</em>, <em>Produção</em>. Sempre há um ativo, escolhido no topo.</li>
+            <li>Clique no lápis ao lado do seletor para editar variáveis, cor do contorno, banco de dados e túnel SSH.</li>
+            <li><strong>Trava:</strong> pede confirmação antes de <code>POST</code>, <code>PUT</code>, <code>PATCH</code> e <code>DELETE</code>.</li>
+            <li><strong>Produção:</strong> mostra faixa vermelha e sempre pede confirmação antes de enviar.</li>
           </ul>
+        </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <h4>5. Variáveis</h4>
+          <p class="u-mb-xs">Escreva <code>{{nome}}</code> em qualquer campo. Prioridade: arquivo de dados do Runner, depois Profile, depois Collection.</p>
+          <div class="res-headers-grid">
+            <div class="res-header-row"><div class="res-header-key"><code>{{$uuid}}</code>, <code>{{$timestamp}}</code></div><div>Valor novo a cada envio.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>{{$randomCPF}}</code>, <code>{{$randomCNPJ}}</code></div><div>Documentos brasileiros válidos. Também há CEP, celular, PIX, boleto e outros.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>{{@Login.json.token}}</code></div><div>Usa um campo da última resposta da request <em>Login</em>.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><code>{{vault.chave}}</code></div><div>Lê um segredo do Cofre. O valor nunca aparece na tela.</div></div>
+          </div>
+        </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <h4>6. Testar a resposta</h4>
+          <ul>
+            <li><strong>Assertions:</strong> confere status, headers, campos do JSON, tempo e tamanho. O botão de gerar cria várias a partir da resposta atual.</li>
+            <li><strong>Captures:</strong> guarda um valor da resposta numa variável.</li>
+            <li><strong>Scripts:</strong> código antes e depois do envio, com a API <code>pm.*</code>.</li>
+            <li><strong>Database (SQL):</strong> roda SQL antes e depois da request, usando o banco do Profile.</li>
+            <li><strong>Cenários:</strong> a mesma request com vários conjuntos de dados.</li>
+          </ul>
+        </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <h4>7. Onde fica cada coisa</h4>
+          <div class="res-headers-grid">
+            <div class="res-header-row"><div class="res-header-key"><strong>Workspace</strong></div><div>Importar, gerar documentação, sincronizar com pasta e Git. Para exportar uma request, use o botão de exportar ao lado de Salvar.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><strong>Ferramentas</strong></div><div>Mock Server, Cofre, Captura por proxy, Flow Canvas, WebSocket, SSE e Dev Toolbox (Base64, hash, timestamps).</div></div>
+            <div class="res-header-row"><div class="res-header-key"><strong>Mais ações</strong> (na request)</div><div>Comparar entre Profiles, teste de carga, race condition, auditoria de segurança, GraphQL.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><strong>Resposta</strong></div><div>Buscar no corpo, ver em tabela ou árvore, copiar, baixar, gerar tipos, paginar tudo, reportar bug.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><strong>Authorization</strong></div><div>Bearer, Basic, API Key, OAuth 2.0 (com PKCE), AWS SigV4, Digest. Tokens JWT são decodificados ali mesmo.</div></div>
+            <div class="res-header-row"><div class="res-header-key"><strong>Config</strong></div><div>Tema, layout, proxy, certificados (mTLS), cookies e backup.</div></div>
+          </div>
+        </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <h4>8. Apagou sem querer?</h4>
+          <p>Itens apagados vão para a <strong>Lixeira</strong> na barra lateral. Logo após apagar, o aviso na tela também tem <strong>Desfazer</strong>.</p>
         </div>
       </div>
       <div class="modal-footer">
-        <span class="footer-note">Documentação também disponível no arquivo <code>MANUAL.md</code> na raiz do projeto.</span>
+        <span class="footer-note">Mais detalhes no <code>README.md</code> do projeto.</span>
         <button id="btnCloseManualModalFooter" class="btn-send">Entendi</button>
       </div>
     </div>

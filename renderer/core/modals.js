@@ -58,7 +58,7 @@ function syncProfileModalControls(profile) {
   }
 
   if (varsHeader) {
-    varsHeader.textContent = `Variáveis do Profile "${profile.name || ''}" (marque Secret para ocultar valores sensíveis)`;
+    varsHeader.textContent = `Variáveis do Profile “${profile.name || ''}”`;
   }
 
   const dbCfg = profile.database || {

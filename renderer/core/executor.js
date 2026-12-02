@@ -712,7 +712,9 @@ async function executeTabRequestObject(tab) {
       window.CDO?.toast?.show?.({ message: msg, type: 'warning', action: { label: 'Revisar', run: () => document.getElementById('reqUrl')?.focus() } });
       tab.loading = false;
       renderAll();
-      return null;
+      // Nada foi enviado: devolve uma resposta de erro sem gravar em tab.response,
+      // porque Runner, A/B e GraphQL leem os campos do retorno.
+      return { ok: false, blocked: true, status: 0, statusText: 'Envio bloqueado', headers: {}, body: '', timeMs: 0, sizeBytes: 0, error: { code: 'UNRESOLVED_VARS', message: msg } };
     }
     window.CDO?.toast?.show?.({
       message: `${msg} — serão enviadas literalmente`,
@@ -933,6 +935,7 @@ async function sendActiveRequest() {
 
   const response = await executeTabRequestObject(tab);
   tab.loading = false;
+  if (response.blocked) return; // a barra de status já diz o motivo
 
   statusMsg.textContent = response.ok
     ? `Concluído: ${response.status} ${response.statusText} (${response.timeMs} ms) — Salvo no histórico individual da requisição`
