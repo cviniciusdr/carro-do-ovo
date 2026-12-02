@@ -47,7 +47,7 @@
 
     const table = document.createElement('table');
     table.className = 'res-table';
-    table.style.cssText = 'width:100%; border-collapse:collapse; font-size:12px;';
+    table.style.cssText = 'width:100%; border-collapse:collapse; font-size:var(--text-xs);';
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
@@ -59,7 +59,7 @@
 
     for (const prof of profiles) {
       const th = document.createElement('th');
-      th.style.cssText = 'text-align:left; padding:6px;';
+      th.style.cssText = 'text-align:left; padding:8px;';
       const conn = connectivityMap[prof.id];
       th.textContent = conn ? `${prof.name} (${conn})` : prof.name;
       headRow.appendChild(th);
@@ -80,16 +80,16 @@
       for (const key of report.keys) {
         const tr = document.createElement('tr');
         const tdKey = document.createElement('td');
-        tdKey.style.cssText = 'padding:6px; font-family:var(--font-mono, monospace); font-weight:600; border-top:1px solid var(--border-color);';
+        tdKey.style.cssText = 'padding:8px; font-family:var(--font-mono, monospace); font-weight:600; border-top:1px solid var(--border-color);';
         tdKey.textContent = report.orphanKeys.includes(key) ? `${key} (órfã)` : key;
         tr.appendChild(tdKey);
 
         for (const prof of profiles) {
           const td = document.createElement('td');
-          td.style.cssText = 'padding:6px; border-top:1px solid var(--border-color);';
+          td.style.cssText = 'padding:8px; border-top:1px solid var(--border-color);';
           const cell = report.matrix[key]?.[prof.id];
           if (!cell || !cell.defined) {
-            td.style.background = 'rgba(239, 68, 68, 0.12)';
+            td.style.background = 'color-mix(in oklab, var(--status-err) 12%, transparent)';
             const addBtn = document.createElement('button');
             addBtn.type = 'button';
             addBtn.className = 'btn-small';
@@ -124,7 +124,8 @@
               const eyeBtn = document.createElement('button');
               eyeBtn.type = 'button';
               eyeBtn.className = 'btn-icon';
-              eyeBtn.textContent = '👁';
+              eyeBtn.innerHTML = window.CDO?.icons?.svg?.('eye', 13) || 'Ver';
+            eyeBtn.setAttribute('aria-label', 'Mostrar valor');
               eyeBtn.title = 'Mostrar/ocultar segredo';
               eyeBtn.addEventListener('click', () => {
                 input.type = input.type === 'password' ? 'text' : 'password';
@@ -170,20 +171,20 @@
             timeoutMs: 4000
           });
           if (res?.ok && res.status > 0) {
-            checks.push(`🟢 OK (${res.timeMs}ms)`);
+            checks.push(`✓ OK (${res.timeMs}ms)`);
           } else {
-            checks.push('🔴 Falha HTTP');
+            checks.push('✕ Falha HTTP');
           }
         } catch {
-          checks.push('🔴 Falha HTTP');
+          checks.push('✕ Falha HTTP');
         }
       }
       if (prof.database?.enabled) {
         try {
           const dbRes = await ipc.invoke('pm:db:testConnection', prof.database);
-          checks.push(dbRes?.ok ? '🟢 SQL OK' : '🔴 SQL Falha');
+          checks.push(dbRes?.ok ? '✓ SQL OK' : '✕ SQL Falha');
         } catch {
-          checks.push('🔴 SQL Falha');
+          checks.push('✕ SQL Falha');
         }
       }
       results[prof.id] = checks.length > 0 ? checks.join(' | ') : '—';
@@ -199,7 +200,7 @@
     btn.id = 'btnOpenProfileDoctor';
     btn.type = 'button';
     btn.className = 'btn-small';
-    btn.textContent = '🩺 Matriz / Checkup';
+    btn.textContent = 'Matriz / Checkup';
     btn.title = 'Comparar variáveis entre Profiles, detectar JWTs expirados e testar conectividade';
     toolbar.appendChild(btn);
 
@@ -207,13 +208,13 @@
       <div id="profileDoctorModal" class="modal-backdrop hidden">
         <div class="modal modal-large" style="max-width:960px;">
           <div class="modal-header">
-            <h3>🩺 Profile Doctor — Matriz Comparativa &amp; Checkup</h3>
+            <h3>Profile Doctor — Matriz Comparativa &amp; Checkup</h3>
             <button id="btnCloseProfileDoctorModal" class="btn-icon" type="button" title="Fechar">✕</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <div id="profileDoctorSummary" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-              <button id="btnProfileDoctorTestConn" type="button" class="btn-small">⚡ Testar Conectividade dos Profiles</button>
+              <button id="btnProfileDoctorTestConn" type="button" class="btn-small">Testar Conectividade dos Profiles</button>
             </div>
             <div id="profileDoctorTableHost" style="max-height:420px; overflow:auto; border:1px solid var(--border-color); border-radius:6px;"></div>
           </div>
@@ -229,7 +230,7 @@
     if (window.CDO?.commands?.register && !window.CDO.commands.get?.('profiles.doctor')) {
       window.CDO.commands.register({
         id: 'profiles.doctor',
-        title: '🩺 Profile Doctor (Matriz Comparativa)',
+        title: 'Profile Doctor (Matriz Comparativa)',
         category: 'Profiles',
         run: openDoctorModal
       });

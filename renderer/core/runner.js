@@ -30,7 +30,7 @@ async function runCollectionSequentially(col) {
   if (items.length === 0) return;
   activeRunnerCollectionId = col.id;
 
-  document.getElementById('runnerModalTitle').textContent = `▶ Collection Runner — ${col.name}`;
+  document.getElementById('runnerModalTitle').textContent = `Collection Runner — ${col.name}`;
   const summaryBar = document.getElementById('runnerSummaryBar');
   const resultsList = document.getElementById('runnerResultsList');
   const iterations = runnerDatasetRows.length > 0 ? runnerDatasetRows : [null];

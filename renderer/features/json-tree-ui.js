@@ -44,8 +44,8 @@
       const pill = document.createElement('span');
       pill.className = 'badge watch-pill';
       pill.style.cssText = entry.changed
-        ? 'display:inline-flex; align-items:center; gap:4px; border:1px solid #f59e0b; background:rgba(245,158,11,0.16); font-family:var(--font-mono, monospace); font-size:11px;'
-        : 'display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono, monospace); font-size:11px;';
+        ? 'display:inline-flex; align-items:center; gap:4px; border:1px solid var(--status-warn); background:color-mix(in oklab, var(--status-warn) 16%, transparent); font-family:var(--font-mono, monospace); font-size:var(--text-2xs);'
+        : 'display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono, monospace); font-size:var(--text-2xs);';
 
       const shortPath = entry.path.replace(/^\$\./, '');
       const text = entry.changed
@@ -61,7 +61,7 @@
       unpinBtn.className = 'btn-icon';
       unpinBtn.textContent = '×';
       unpinBtn.title = `Desafixar ${entry.path}`;
-      unpinBtn.style.cssText = 'padding:0 2px; font-size:12px;';
+      unpinBtn.style.cssText = 'padding:0 2px; font-size:var(--text-xs);';
       unpinBtn.addEventListener('click', () => {
         tab.pinnedJsonPaths = (tab.pinnedJsonPaths || []).filter((p) => p !== entry.path);
         window.CDO?.app?.syncTabBackToCollectionItem?.(tab);
@@ -99,15 +99,15 @@
         'left:0; right:0;',
         `height:${ROW_HEIGHT}px;`,
         `padding-left:${8 + node.depth * 16}px;`,
-        'display:flex; align-items:center; gap:6px;',
-        'font-family:var(--font-mono, monospace); font-size:12px; white-space:nowrap;'
+        'display:flex; align-items:center; gap:8px;',
+        'font-family:var(--font-mono, monospace); font-size:var(--text-xs); white-space:nowrap;'
       ].join(' ');
 
       if (node.collapsible) {
         const toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'btn-icon';
-        toggle.style.cssText = 'width:16px; height:16px; padding:0; font-size:10px; flex-shrink:0;';
+        toggle.style.cssText = 'width:16px; height:16px; padding:0; font-size:var(--text-2xs); flex-shrink:0;';
         toggle.textContent = node.collapsed ? '▸' : '▾';
         toggle.addEventListener('click', () => {
           if (collapsedPaths.has(node.path)) collapsedPaths.delete(node.path);
@@ -139,9 +139,9 @@
       const pinBtn = document.createElement('button');
       pinBtn.type = 'button';
       pinBtn.className = 'btn-icon json-tree-hover-btn';
-      pinBtn.textContent = '📌';
+      pinBtn.textContent = 'Fixar';
       pinBtn.title = `Fixar ${node.path} na Watch Bar`;
-      pinBtn.style.cssText = 'font-size:11px; padding:0 4px; opacity:0.65;';
+      pinBtn.style.cssText = 'font-size:var(--text-2xs); padding:0 4px; opacity:0.65;';
       pinBtn.addEventListener('click', () => {
         if (!tab) return;
         tab.pinnedJsonPaths = Array.isArray(tab.pinnedJsonPaths) ? tab.pinnedJsonPaths : [];
@@ -157,9 +157,10 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'btn-icon json-tree-hover-btn';
-      copyBtn.textContent = '📋';
+      copyBtn.innerHTML = window.CDO?.icons?.svg?.('copy', 12) || 'Copiar';
+      copyBtn.setAttribute('aria-label', 'Copiar');
       copyBtn.title = `Copiar caminho e valor (${node.path})`;
-      copyBtn.style.cssText = 'font-size:11px; padding:0 4px; opacity:0.65;';
+      copyBtn.style.cssText = 'font-size:var(--text-2xs); padding:0 4px; opacity:0.65;';
       copyBtn.addEventListener('click', () => {
         navigator.clipboard?.writeText(`${node.path}: ${node.preview}`);
       });
@@ -235,14 +236,14 @@
     btn.id = 'btnViewJsonTree';
     btn.type = 'button';
     btn.className = 'btn-toggle';
-    btn.textContent = '🌲 Árvore';
+    btn.textContent = 'Árvore';
     btn.title = 'Árvore JSON virtualizada + Pin de Campos';
     btnGroup.appendChild(btn);
 
     const watchBar = document.createElement('div');
     watchBar.id = 'resPinnedWatchBar';
     watchBar.className = 'hidden';
-    watchBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; padding:6px 8px; margin-bottom:4px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-secondary);';
+    watchBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; padding:8px 8px; margin-bottom:4px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-secondary);';
     resTabBody.insertBefore(watchBar, pre);
 
     const treeContainer = document.createElement('div');

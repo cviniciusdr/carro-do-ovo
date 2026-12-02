@@ -106,30 +106,30 @@
     btn.type = 'button';
     btn.className = 'btn-small';
     btn.title = 'Gerar pacote sanitizado de Bug Report (Markdown, HTML offline ou .ovo)';
-    btn.textContent = '🐞 Reportar Bug';
+    btn.textContent = 'Reportar Bug';
     toolbar.appendChild(btn);
 
     const modalHtml = `
       <div id="bugReportModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>🐞 Reportar Bug (Bug Report Pack)</h3>
+            <h3>Reportar Bug (Bug Report Pack)</h3>
             <button id="btnCloseBugReportModal" class="btn-icon" type="button" title="Fechar">✕</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
             <div>
               <label for="bugReportNotes" style="display:block; margin-bottom:4px;">Notas / Passos para reproduzir:</label>
               <textarea id="bugReportNotes" class="text-input" rows="3" placeholder="Descreva o comportamento observado, passos e resultado esperado..."></textarea>
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12px;">
+              <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:var(--text-xs);">
                 <input id="bugReportMaskPii" type="checkbox" />
                 Mascarar PII (e-mail, CPF, telefone)
               </label>
-              <div class="chain-actions" style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button id="btnBugReportCopyMd" class="btn-small" type="button">📋 Copiar Markdown</button>
-                <button id="btnBugReportDownloadHtml" class="btn-small" type="button">🌐 Baixar HTML Offline</button>
-                <button id="btnBugReportDownloadOvo" class="btn-small" type="button">📦 Baixar .ovo Reproduzível</button>
+              <div class="chain-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btnBugReportCopyMd" class="btn-small" type="button">Copiar Markdown</button>
+                <button id="btnBugReportDownloadHtml" class="btn-small" type="button">Baixar HTML Offline</button>
+                <button id="btnBugReportDownloadOvo" class="btn-small" type="button">Baixar .ovo Reproduzível</button>
               </div>
             </div>
             <pre id="bugReportPreviewPre" class="response-pre" style="min-height:220px; max-height:340px;"></pre>
@@ -143,7 +143,7 @@
     if (window.CDO?.commands?.register && !window.CDO.commands.get?.('response.bugReport')) {
       window.CDO.commands.register({
         id: 'response.bugReport',
-        title: '🐞 Reportar Bug (Bug Report Pack)',
+        title: 'Reportar Bug (Bug Report Pack)',
         category: 'Resposta',
         defaultKeys: 'Ctrl+Shift+B',
         run: () => openModal()

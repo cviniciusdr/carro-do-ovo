@@ -18,16 +18,16 @@
     const actions = document.getElementById('reqMoreMenuSlot') || document.querySelector('.request-header-actions');
     if (!actions || document.getElementById('btnOpenGqlModal')) return;
     const btn = document.createElement('button');
-    btn.id = 'btnOpenGqlModal'; btn.type = 'button'; btn.className = 'btn-secondary'; btn.textContent = '🧬 GQL'; btn.title = 'Introspecção GraphQL (__schema)';
+    btn.id = 'btnOpenGqlModal'; btn.type = 'button'; btn.className = 'btn-secondary'; btn.textContent = 'GQL'; btn.title = 'Introspecção GraphQL (__schema)';
     actions.appendChild(btn);
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="gqlModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>🧬 GraphQL Schema Introspection</h3><button id="btnCloseGqlModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>GraphQL Schema Introspection</h3><button id="btnCloseGqlModal" class="btn-icon">✕</button></div>
         <div class="modal-body">
           <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
-            <span id="gqlStatus" style="font-size:12px;color:var(--text-secondary);">Envie a requisição GraphQL ativa para introspecção.</span>
-            <button id="btnGqlRun" class="btn-send" style="height:32px;">▶ Introspect</button>
+            <span id="gqlStatus" style="font-size:var(--text-xs);color:var(--text-secondary);">Envie a requisição GraphQL ativa para introspecção.</span>
+            <button id="btnGqlRun" class="btn-send" style="height:32px;">Introspect</button>
           </div>
           <div id="gqlSchemaView" class="response-pre" style="min-height:280px;max-height:520px;overflow:auto;margin-top:8px;"></div>
         </div>

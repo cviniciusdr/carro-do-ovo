@@ -55,21 +55,21 @@
     if (!bearerPane || !bearerInput || !inspectorBox || document.getElementById('btnToggleJwtStudio')) return;
 
     const btnRow = document.createElement('div');
-    btnRow.style.cssText = 'display:flex; align-items:center; justify-content:flex-end; margin-top:6px; gap:8px;';
+    btnRow.style.cssText = 'display:flex; align-items:center; justify-content:flex-end; margin-top:8px; gap:8px;';
     const toggleBtn = document.createElement('button');
     toggleBtn.id = 'btnToggleJwtStudio';
     toggleBtn.type = 'button';
     toggleBtn.className = 'btn-small';
-    toggleBtn.textContent = '🔐 Editar / Forjar JWT';
+    toggleBtn.textContent = 'Editar / Forjar JWT';
     toggleBtn.title = 'Abrir JWT Studio offline para editar claims, assinar ou verificar assinatura';
     btnRow.appendChild(toggleBtn);
     bearerPane.appendChild(btnRow);
 
     const studioHtml = `
-      <div id="jwtStudioEditPane" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:8px;">
+      <div id="jwtStudioEditPane" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
           <div style="display:flex; align-items:center; gap:8px;">
-            <label for="jwtStudioAlgSelect" style="font-size:12px;">Algoritmo:</label>
+            <label for="jwtStudioAlgSelect" style="font-size:var(--text-xs);">Algoritmo:</label>
             <select id="jwtStudioAlgSelect" class="select-input" style="width:auto;">
               <option value="HS256">HS256</option>
               <option value="HS384">HS384</option>
@@ -79,35 +79,35 @@
               <option value="none">none</option>
             </select>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <button id="btnJwtQuickExp1h" type="button" class="btn-small">+1h exp</button>
             <button id="btnJwtQuickExpire" type="button" class="btn-small">Expirar (-5m)</button>
             <button id="btnJwtQuickIatNow" type="button" class="btn-small">iat = agora</button>
           </div>
         </div>
-        <div id="jwtStudioNoneWarn" class="hidden" style="padding:6px 10px; border-radius:6px; border:1px solid #f59e0b; background:rgba(245, 158, 11, 0.12); color:#f59e0b; font-size:12px;">
-          ⚠️ Aviso: algoritmo <code>none</code> é inseguro (sem assinatura criptográfica). Use apenas para testes de segurança.
+        <div id="jwtStudioNoneWarn" class="hidden" style="padding:8px 8px; border-radius:6px; border:1px solid var(--status-warn); background:color-mix(in oklab, var(--status-warn) 12%, transparent); color:var(--status-warn); font-size:var(--text-xs);">
+          Aviso: algoritmo <code>none</code> é inseguro (sem assinatura criptográfica). Use apenas para testes de segurança.
         </div>
         <div class="chain-grid" style="grid-template-columns: 1fr 2fr; gap:8px;">
           <div>
-            <label for="jwtStudioHeaderInput" style="font-size:11px;">Header JSON:</label>
-            <textarea id="jwtStudioHeaderInput" class="text-input" rows="5" style="font-family:var(--font-mono, monospace); font-size:11px;"></textarea>
+            <label for="jwtStudioHeaderInput" style="font-size:var(--text-2xs);">Header JSON:</label>
+            <textarea id="jwtStudioHeaderInput" class="text-input" rows="5" style="font-family:var(--font-mono, monospace); font-size:var(--text-2xs);"></textarea>
           </div>
           <div>
-            <label for="jwtStudioPayloadInput" style="font-size:11px;">Payload / Claims JSON:</label>
-            <textarea id="jwtStudioPayloadInput" class="text-input" rows="5" style="font-family:var(--font-mono, monospace); font-size:11px;"></textarea>
+            <label for="jwtStudioPayloadInput" style="font-size:var(--text-2xs);">Payload / Claims JSON:</label>
+            <textarea id="jwtStudioPayloadInput" class="text-input" rows="5" style="font-family:var(--font-mono, monospace); font-size:var(--text-2xs);"></textarea>
           </div>
         </div>
         <div>
-          <label for="jwtStudioKeyInput" style="font-size:11px;">Segredo HMAC ou Chave PEM (suporta <code>{{vault.chave}}</code>):</label>
-          <textarea id="jwtStudioKeyInput" class="text-input" rows="2" placeholder="Segredo HMAC, Chave PEM (PKCS#8) ou {{vault.*}}" style="font-family:var(--font-mono, monospace); font-size:11px;"></textarea>
+          <label for="jwtStudioKeyInput" style="font-size:var(--text-2xs);">Segredo HMAC ou Chave PEM (suporta <code>{{vault.chave}}</code>):</label>
+          <textarea id="jwtStudioKeyInput" class="text-input" rows="2" placeholder="Segredo HMAC, Chave PEM (PKCS#8) ou {{vault.*}}" style="font-family:var(--font-mono, monospace); font-size:var(--text-2xs);"></textarea>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="btnJwtStudioSign" type="button" class="btn-primary btn-small">✍ Assinar e Aplicar</button>
-            <button id="btnJwtStudioVerify" type="button" class="btn-small">🔍 Verificar Assinatura</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnJwtStudioSign" type="button" class="btn-primary btn-small">Assinar e Aplicar</button>
+            <button id="btnJwtStudioVerify" type="button" class="btn-small">Verificar Assinatura</button>
           </div>
-          <span id="jwtStudioVerifyStatus" style="font-size:12px; font-weight:600;"></span>
+          <span id="jwtStudioVerifyStatus" style="font-size:var(--text-xs); font-weight:600;"></span>
         </div>
       </div>
     `;
@@ -188,8 +188,8 @@
         fn(payload, Math.floor(Date.now() / 1000));
         payloadInput.value = JSON.stringify(payload, null, 2);
       } catch (err) {
-        verifyStatus.textContent = `❌ ${err.message}`;
-        verifyStatus.style.color = '#ef4444';
+        verifyStatus.textContent = `✕ ${err.message}`;
+        verifyStatus.style.color = 'var(--status-err)';
       }
     }
 
@@ -220,19 +220,19 @@
           secretEncoding: 'utf8'
         });
         if (!res?.ok || !res.token) {
-          verifyStatus.textContent = `❌ Erro ao assinar: ${res?.error?.message || 'Falha desconhecida'}`;
-          verifyStatus.style.color = '#ef4444';
+          verifyStatus.textContent = `✕ Erro ao assinar: ${res?.error?.message || 'Falha desconhecida'}`;
+          verifyStatus.style.color = 'var(--status-err)';
           return;
         }
         bearerInput.value = res.token;
         bearerInput.dispatchEvent(new Event('input', { bubbles: true }));
         inspectorBox.classList.remove('hidden');
-        verifyStatus.textContent = '✅ Token assinado e aplicado';
-        verifyStatus.style.color = '#10b981';
+        verifyStatus.textContent = '✓ Token assinado e aplicado';
+        verifyStatus.style.color = 'var(--status-ok)';
         window.CDO?.toast?.show?.({ message: 'Token JWT assinado e aplicado.', type: 'success' });
       } catch (err) {
-        verifyStatus.textContent = `❌ ${err.message}`;
-        verifyStatus.style.color = '#ef4444';
+        verifyStatus.textContent = `✕ ${err.message}`;
+        verifyStatus.style.color = 'var(--status-err)';
       }
     });
 
@@ -246,8 +246,8 @@
       const token = interpolatedToken.replace(/^Bearer\s+/i, '').trim();
       const secretOrPublicKey = resolveKeyForIpc(keyInput.value);
       if (!token && !/\{\{\s*vault\./i.test(secretOrPublicKey)) {
-        verifyStatus.textContent = '❌ Assinatura Inválida (token vazio)';
-        verifyStatus.style.color = '#ef4444';
+        verifyStatus.textContent = '✕ Assinatura Inválida (token vazio)';
+        verifyStatus.style.color = 'var(--status-err)';
         return;
       }
       const res = await ipc.invoke('pm:jwt:verify', {
@@ -256,12 +256,12 @@
         secretEncoding: 'utf8'
       });
       if (res?.ok && res.valid) {
-        verifyStatus.textContent = '✅ Assinatura Válida';
-        verifyStatus.style.color = '#10b981';
+        verifyStatus.textContent = '✓ Assinatura Válida';
+        verifyStatus.style.color = 'var(--status-ok)';
       } else {
         const detail = res?.reason || res?.error?.message || 'Falha na verificação';
-        verifyStatus.textContent = `❌ Assinatura Inválida (${detail})`;
-        verifyStatus.style.color = '#ef4444';
+        verifyStatus.textContent = `✕ Assinatura Inválida (${detail})`;
+        verifyStatus.style.color = 'var(--status-err)';
       }
     });
 

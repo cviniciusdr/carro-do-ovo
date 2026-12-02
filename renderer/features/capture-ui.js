@@ -47,7 +47,7 @@
     btn.id = 'btnOpenCaptureModal';
     btn.type = 'button';
     btn.className = 'btn-small';
-    btn.textContent = '📡 Captura';
+    btn.innerHTML = `${window.CDO?.icons?.svg?.('radio', 14) || ''} Captura`;
     btn.title = isElectron() ? 'Proxy interceptor local para capturar tráfego HTTP' : 'Disponível apenas no app Electron';
     if (!isElectron()) btn.disabled = true;
     topActions.appendChild(btn);
@@ -56,7 +56,7 @@
       <div id="captureModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>📡 Proxy Interceptor Local</h3>
+            <h3>Proxy Interceptor Local</h3>
             <button id="btnCloseCaptureModal" class="btn-icon">✕</button>
           </div>
           <div class="modal-body">
@@ -64,12 +64,12 @@
               <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
                 <label>Porta:</label>
                 <input id="capturePortInput" type="number" class="text-input" style="width:90px;" value="8888" min="0" max="65535" />
-                <button id="btnCaptureStart" class="btn-send" style="height:32px;">▶ Start</button>
-                <button id="btnCaptureStop" class="btn-small btn-danger-ghost">■ Stop</button>
-                <button id="btnCaptureClear" class="btn-small">🧹 Limpar</button>
+                <button id="btnCaptureStart" class="btn-send" style="height:32px;">Start</button>
+                <button id="btnCaptureStop" class="btn-small btn-danger-ghost">Stop</button>
+                <button id="btnCaptureClear" class="btn-small">Limpar</button>
               </div>
               <div id="captureProxyUrl" style="margin-top:8px; font-family:var(--font-mono); word-break:break-all;"></div>
-              <div style="font-size:12px; color:var(--text-secondary); margin-top:6px;">
+              <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:8px;">
                 Configure o proxy do sistema, navegador ou emulador para <code>127.0.0.1</code> na porta acima. Túnel <code>CONNECT</code> registra só metadados (HTTPS fica criptografado).
               </div>
             </div>
@@ -130,7 +130,7 @@
           ${isConnect ? '<span class="badge">HTTPS criptografado</span>' : ''}
         `;
         const actions = document.createElement('div');
-        actions.style.cssText = 'display:flex; gap:6px; margin-left:auto;';
+        actions.style.cssText = 'display:flex; gap:8px; margin-left:auto;';
 
         const openBtn = document.createElement('button');
         openBtn.className = 'btn-small';

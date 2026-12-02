@@ -14,25 +14,25 @@
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="vaultModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>🗝 Cofre Local AES-256-GCM</h3><button id="btnCloseVaultModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>Cofre Local AES-256-GCM</h3><button id="btnCloseVaultModal" class="btn-icon">✕</button></div>
         <div class="modal-body">
           <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
             <input id="vaultPasswordInput" type="password" class="text-input" style="max-width:260px;" placeholder="Senha mestra" />
-            <button id="btnVaultUnlock" class="btn-send" style="height:32px;">🔓 Desbloquear</button>
-            <button id="btnVaultLock" class="btn-small btn-danger-ghost">🔒 Bloquear</button>
-            <span id="vaultStatus" style="font-size:12px;color:var(--text-secondary);"></span>
+            <button id="btnVaultUnlock" class="btn-send" style="height:32px;">Desbloquear</button>
+            <button id="btnVaultLock" class="btn-small btn-danger-ghost">Bloquear</button>
+            <span id="vaultStatus" style="font-size:var(--text-xs);color:var(--text-secondary);"></span>
           </div>
-          <div class="chain-grid" style="margin-top:10px;">
+          <div class="chain-grid" style="margin-top:8px;">
             <input id="vaultKeyInput" class="text-input" spellcheck="false" placeholder="Chave (ex: api_secret)" />
             <div style="display:flex;gap:4px;align-items:center;">
               <input id="vaultValueInput" type="password" class="text-input" spellcheck="false" placeholder="Valor secreto" />
-              <button id="btnVaultToggleVis" type="button" class="btn-icon" title="Mostrar/Ocultar valor">👁</button>
+              <button id="btnVaultToggleVis" type="button" class="btn-icon" title="Mostrar/Ocultar valor" aria-label="Mostrar ou ocultar valor"><i data-icon="eye"></i></button>
             </div>
           </div>
-          <div class="chain-actions" style="margin-top:6px;">
-            <button id="btnVaultSet" class="btn-small">💾 Salvar</button>
-            <button id="btnVaultGet" class="btn-small">📥 Buscar</button>
-            <button id="btnVaultDelete" class="btn-small btn-danger-ghost">🗑 Excluir</button>
+          <div class="chain-actions" style="margin-top:8px;">
+            <button id="btnVaultSet" class="btn-small">Salvar</button>
+            <button id="btnVaultGet" class="btn-small">Buscar</button>
+            <button id="btnVaultDelete" class="btn-small btn-danger-ghost">Excluir</button>
           </div>
           <pre id="vaultOutputPre" class="response-pre" style="min-height:180px;margin-top:8px;"></pre>
         </div>

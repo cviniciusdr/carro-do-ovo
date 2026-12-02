@@ -12,10 +12,10 @@
   ];
 
   const SEVERITY_COLORS = {
-    CRITICAL: '#ef4444',
-    HIGH: '#f97316',
-    MEDIUM: '#eab308',
-    LOW: '#3b82f6'
+    CRITICAL: 'var(--status-err)',
+    HIGH: 'var(--status-warn)',
+    MEDIUM: 'var(--status-warn)',
+    LOW: 'var(--color-info)'
   };
 
   let currentRunId = null;
@@ -115,7 +115,7 @@
 
     if (!res?.ok) {
       if (exportBtn) exportBtn.disabled = true;
-      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">❌ ${escapeHtml(res?.error?.code || 'ERRO')}: ${escapeHtml(res?.error?.message || 'Falha ao executar auditoria.')}</div>`;
+      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">✕ ${escapeHtml(res?.error?.code || 'ERRO')}: ${escapeHtml(res?.error?.message || 'Falha ao executar auditoria.')}</div>`;
       return;
     }
 
@@ -128,34 +128,34 @@
       if (counts[f.severity] !== undefined) counts[f.severity] += 1;
     }
 
-    const gradeColor = res.grade === 'A' ? '#22c55e' : res.grade === 'B' ? '#3b82f6' : res.grade === 'C' ? '#eab308' : '#ef4444';
+    const gradeColor = res.grade === 'A' ? 'var(--status-ok)' : res.grade === 'B' ? 'var(--color-info)' : res.grade === 'C' ? 'var(--status-warn)' : 'var(--status-err)';
 
     const findingsHtml = findings.length === 0
-      ? '<div class="test-badge-pass" style="padding:8px;">✅ Nenhuma vulnerabilidade detectada pelas sondas selecionadas.</div>'
+      ? '<div class="test-badge-pass" style="padding:8px;">✓ Nenhuma vulnerabilidade detectada pelas sondas selecionadas.</div>'
       : findings.map((f) => {
-          const color = SEVERITY_COLORS[f.severity] || '#64748b';
+          const color = SEVERITY_COLORS[f.severity] || 'var(--text-muted)';
           return `
-            <div style="border:1px solid var(--border-color); border-left:4px solid ${color}; border-radius:6px; padding:8px; margin-bottom:6px;">
+            <div style="border:1px solid var(--border-color); border-left:4px solid ${color}; border-radius:6px; padding:8px; margin-bottom:8px;">
               <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                <span style="background:${color}; color:#fff; font-weight:700; font-size:10px; padding:2px 6px; border-radius:4px;">${escapeHtml(f.severity)}</span>
-                <strong style="font-size:12px;">${escapeHtml(f.title)}</strong>
-                <span style="margin-left:auto; font-size:11px; opacity:0.7;">${escapeHtml(f.category)}</span>
+                <span style="background:${color}; color:var(--color-paper); font-weight:700; font-size:var(--text-2xs); padding:2px 8px; border-radius:4px;">${escapeHtml(f.severity)}</span>
+                <strong style="font-size:var(--text-xs);">${escapeHtml(f.title)}</strong>
+                <span style="margin-left:auto; font-size:var(--text-2xs); opacity:0.7;">${escapeHtml(f.category)}</span>
               </div>
-              <div style="font-size:11px; opacity:0.9;">${escapeHtml(f.detail)}</div>
+              <div style="font-size:var(--text-2xs); opacity:0.9;">${escapeHtml(f.detail)}</div>
             </div>
           `;
         }).join('');
 
     out.innerHTML = `
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; padding:8px; border:1px solid var(--border-color); border-radius:6px;">
-        <span style="font-size:18px; font-weight:800; color:${gradeColor};">Nota ${escapeHtml(res.grade)}</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; padding:8px; border:1px solid var(--border-color); border-radius:6px;">
+        <span style="font-size:var(--text-lg); font-weight:800; color:${gradeColor};">Nota ${escapeHtml(res.grade)}</span>
         <span class="badge">Sondas: ${res.executedProbes}/${res.totalProbes}</span>
         <span class="badge">Baseline: HTTP ${res.baselineStatus || 'ERR'}</span>
         <span class="badge" style="color:${SEVERITY_COLORS.CRITICAL};">CRITICAL: ${counts.CRITICAL}</span>
         <span class="badge" style="color:${SEVERITY_COLORS.HIGH};">HIGH: ${counts.HIGH}</span>
         <span class="badge" style="color:${SEVERITY_COLORS.MEDIUM};">MEDIUM: ${counts.MEDIUM}</span>
         <span class="badge" style="color:${SEVERITY_COLORS.LOW};">LOW: ${counts.LOW}</span>
-        ${res.aborted ? '<span class="badge">⚠️ Interrompido</span>' : ''}
+        ${res.aborted ? '<span class="badge">Interrompido</span>' : ''}
       </div>
       <div style="max-height:280px; overflow:auto;">${findingsHtml}</div>
     `;
@@ -230,7 +230,7 @@
     const profileB = profileBId ? profiles.find((p) => p.id === profileBId) || null : null;
 
     if (activeProfile?.isProduction === true || profileB?.isProduction === true) {
-      out.innerHTML = '<div class="test-badge-fail" style="padding:8px;">🚨 Bloqueado: Security Fuzzer não pode ser executado com Profile de Produção (FUZZER_FORBIDDEN_IN_PROD).</div>';
+      out.innerHTML = '<div class="test-badge-fail" style="padding:8px;">Bloqueado: Security Fuzzer não pode ser executado com Profile de Produção (FUZZER_FORBIDDEN_IN_PROD).</div>';
       return;
     }
 
@@ -268,7 +268,7 @@
       });
       renderReport(res);
     } catch (err) {
-      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">❌ Erro IPC: ${escapeHtml(err?.message || err)}</div>`;
+      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">✕ Erro IPC: ${escapeHtml(err?.message || err)}</div>`;
     } finally {
       currentRunId = null;
       setRunningState(false);
@@ -291,11 +291,11 @@
     btn.id = 'btnOpenSecurityFuzzerModal';
     btn.type = 'button';
     btn.className = 'btn-small';
-    btn.textContent = '🛡️ Auditoria de Segurança (OWASP)';
+    btn.textContent = 'Auditoria de Segurança (OWASP)';
     slot.appendChild(btn);
 
     const catHtml = CATEGORIES.map((c) => `
-      <label style="display:flex; align-items:center; gap:6px; font-size:11px; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:var(--text-2xs); cursor:pointer;">
         <input type="checkbox" class="fuzzer-cat-checkbox" value="${escapeHtml(c.id)}" checked />
         ${escapeHtml(c.label)}
       </label>
@@ -305,27 +305,27 @@
       <div id="securityFuzzerModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>🛡️ Auditoria de Segurança Local (OWASP API)</h3>
+            <h3>Auditoria de Segurança Local (OWASP API)</h3>
             <button id="btnCloseSecurityFuzzerModal" class="btn-icon" type="button" title="Fechar">✕</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
               <div style="flex:1; min-width:220px;">
-                <label for="fuzzerProfileBSelect" style="font-size:11px; display:block;">Comparar permissão contra Profile B (Teste BOLA/IDOR):</label>
+                <label for="fuzzerProfileBSelect" style="font-size:var(--text-2xs); display:block;">Comparar permissão contra Profile B (Teste BOLA/IDOR):</label>
                 <select id="fuzzerProfileBSelect" class="text-input" style="width:100%;"></select>
               </div>
               <div>
-                <label for="fuzzerConcurrencyInput" style="font-size:11px; display:block;">Concorrência (1–10):</label>
+                <label for="fuzzerConcurrencyInput" style="font-size:var(--text-2xs); display:block;">Concorrência (1–10):</label>
                 <input id="fuzzerConcurrencyInput" type="number" class="text-input" min="1" max="10" value="3" style="width:90px;" />
               </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:6px; padding:8px; border:1px solid var(--border-color); border-radius:6px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px; padding:8px; border:1px solid var(--border-color); border-radius:6px;">
               ${catHtml}
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button id="btnStartFuzzer" type="button" class="btn-primary btn-small">🚀 Iniciar Auditoria</button>
-              <button id="btnStopFuzzer" type="button" class="btn-small" disabled>⏹ Parar</button>
-              <button id="btnExportFuzzerMd" type="button" class="btn-small" style="margin-left:auto;" disabled>📄 Exportar Markdown</button>
+              <button id="btnStartFuzzer" type="button" class="btn-primary btn-small">Iniciar Auditoria</button>
+              <button id="btnStopFuzzer" type="button" class="btn-small" disabled>Parar</button>
+              <button id="btnExportFuzzerMd" type="button" class="btn-small" style="margin-left:auto;" disabled>Exportar Markdown</button>
             </div>
             <div id="fuzzerOutput"></div>
           </div>

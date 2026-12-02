@@ -2,7 +2,7 @@
   'use strict';
 
   function formatDiffLine(d) {
-    const icon = d.severity === 'breaking' ? '🔴' : '🟡';
+    const icon = d.severity === 'breaking' ? '✕' : '!';
     const expected = d.expected !== undefined ? ` | esperado: ${d.expected}` : '';
     const actual = d.actual !== undefined ? ` | atual: ${d.actual}` : '';
     return `${icon} [${d.severity}] ${d.kind} em ${d.path}${expected}${actual}`;
@@ -41,15 +41,15 @@
     banner.id = 'contractDriftBanner';
     banner.className = `contract-drift-banner ${hasBreaking ? 'drift-breaking' : 'drift-info'}`;
     banner.style.cssText = [
-      'margin: 6px 0;',
-      'padding: 8px 10px;',
+      'margin: 8px 0;',
+      'padding: 8px 8px;',
       'border-radius: 6px;',
-      `border: 1px solid ${hasBreaking ? '#ef4444' : '#f59e0b'};`,
-      `background: ${hasBreaking ? 'rgba(239, 68, 68, 0.12)' : 'rgba(245, 158, 11, 0.12)'};`,
-      'font-size: 12px;',
+      `border: 1px solid ${hasBreaking ? 'var(--status-err)' : 'var(--status-warn)'};`,
+      `background: ${hasBreaking ? 'color-mix(in oklab, var(--status-err) 12%, transparent)' : 'color-mix(in oklab, var(--status-warn) 12%, transparent)'};`,
+      'font-size: var(--text-xs);',
       'display: flex;',
       'flex-direction: column;',
-      'gap: 6px;'
+      'gap: 8px;'
     ].join(' ');
 
     const topRow = document.createElement('div');
@@ -58,11 +58,11 @@
     const summary = document.createElement('span');
     summary.style.fontWeight = '600';
     summary.textContent = hasBreaking
-      ? `⚠️ Contract Drift detectado: ${breakingCount} quebra(s), ${infoCount} adição(ões)`
-      : `ℹ️ Contract Drift (não-destrutivo): ${infoCount} adição(ões) de campo`;
+      ? `Contract Drift detectado: ${breakingCount} quebra(s), ${infoCount} adição(ões)`
+      : `Contract Drift (não-destrutivo): ${infoCount} adição(ões) de campo`;
 
     const actions = document.createElement('div');
-    actions.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+    actions.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
 
     const btnDetails = document.createElement('button');
     btnDetails.type = 'button';
@@ -89,7 +89,7 @@
     const detailsList = document.createElement('pre');
     detailsList.id = 'contractDriftDetails';
     detailsList.className = 'hidden';
-    detailsList.style.cssText = 'margin:0; padding:6px 8px; border-radius:4px; background:rgba(0,0,0,0.2); font-size:11px; white-space:pre-wrap; max-height:160px; overflow-y:auto;';
+    detailsList.style.cssText = 'margin:0; padding:8px 8px; border-radius:4px; background:color-mix(in oklab, var(--color-shadow) 40%, transparent); font-size:var(--text-2xs); white-space:pre-wrap; max-height:160px; overflow-y:auto;';
     detailsList.textContent = diffs.map(formatDiffLine).join('\n');
     banner.appendChild(detailsList);
 
@@ -166,7 +166,7 @@
         <div id="contractDriftModal" class="modal-backdrop hidden">
           <div class="modal modal-large">
             <div class="modal-header">
-              <h3>⚠️ Detalhes do Contract Drift</h3>
+              <h3>Detalhes do Contract Drift</h3>
               <button id="btnCloseContractDriftModal" class="btn-icon" type="button" title="Fechar">✕</button>
             </div>
             <div class="modal-body">

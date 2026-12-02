@@ -900,7 +900,7 @@ async function sendActiveRequest() {
   if (window.CDO?.pathVars?.applyPathVars && Array.isArray(tab.pathVars) && tab.pathVars.length > 0) {
     resolvedUrl = window.CDO.pathVars.applyPathVars(resolvedUrl, tab.pathVars, interpolateVariables);
   }
-    const msg = `🚨 PRODUÇÃO ATIVA em ${ctxName}\n\nDeseja realmente enviar ${method} para:\n${resolvedUrl} ?`;
+    const msg = `PRODUÇÃO ATIVA em ${ctxName}\n\nDeseja realmente enviar ${method} para:\n${resolvedUrl} ?`;
     const confirmed = window.CDO?.dialog?.confirm
       ? await window.CDO.dialog.confirm({ title: 'Enviar em Produção', message: msg, confirmLabel: 'Enviar em PROD', danger: true })
       : window.confirm(msg);
@@ -915,7 +915,7 @@ async function sendActiveRequest() {
   if (window.CDO?.pathVars?.applyPathVars && Array.isArray(tab.pathVars) && tab.pathVars.length > 0) {
     resolvedUrl = window.CDO.pathVars.applyPathVars(resolvedUrl, tab.pathVars, interpolateVariables);
   }
-    const msg = `🛡️ Trava Anti-Acidente Ativa em ${ctxName}\n\nDeseja realmente enviar a requisição ${method} para:\n${resolvedUrl} ?`;
+    const msg = `Trava Anti-Acidente Ativa em ${ctxName}\n\nDeseja realmente enviar a requisição ${method} para:\n${resolvedUrl} ?`;
     const confirmed = window.CDO?.dialog?.confirm
       ? await window.CDO.dialog.confirm({ title: 'Trava Anti-Acidente', message: msg, confirmLabel: 'Enviar', danger: true })
       : window.confirm(msg);

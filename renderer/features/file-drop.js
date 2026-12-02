@@ -9,8 +9,8 @@
     if (overlay) return overlay;
     overlay = document.createElement('div');
     overlay.id = 'fileDropOverlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:var(--z-dropzone, 1500);display:none;align-items:center;justify-content:center;background:rgba(30,41,59,.72);border:3px dashed var(--accent,#4f8cff);pointer-events:none;';
-    overlay.innerHTML = '<div style="font-size:18px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);padding:14px 22px;border-radius:10px;">Solte o arquivo aqui (.ovo, .bru, cURL, OpenAPI)</div>';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:var(--z-dropzone, 1500);display:none;align-items:center;justify-content:center;background:color-mix(in oklab, var(--color-shadow) 100%, transparent);border:3px dashed var(--accent);pointer-events:none;';
+    overlay.innerHTML = '<div style="font-size:var(--text-lg);font-weight:600;color:var(--color-ink);background:color-mix(in oklab, var(--color-shadow) 100%, transparent);padding:12px 24px;border-radius:10px;">Solte o arquivo aqui (.ovo, .bru, cURL, OpenAPI)</div>';
     document.body.appendChild(overlay);
     return overlay;
   }
@@ -61,7 +61,7 @@
       try {
         reg.register({
           id: 'action.openFile',
-          title: '📂 Abrir arquivo de Requisição (.ovo, .bru, cURL, OpenAPI...)',
+          title: 'Abrir arquivo de Requisição (.ovo, .bru, cURL, OpenAPI...)',
           category: 'Importação',
           sub: 'Selecionar arquivo do disco',
           run: () => document.getElementById('importFileInput')?.click()

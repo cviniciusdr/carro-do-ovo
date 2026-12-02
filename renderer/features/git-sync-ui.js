@@ -22,7 +22,7 @@
       <div id="gitSyncModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>🌿 Git Sync — Repositório Remoto</h3>
+            <h3>Git Sync — Repositório Remoto</h3>
             <button id="btnCloseGitSyncModal" class="btn-icon">✕</button>
           </div>
           <div class="modal-body">
@@ -75,35 +75,35 @@
                 </div>
               </div>
               <div class="chain-actions" style="margin-top:8px;">
-                <button id="btnGitTestConnection" class="btn-small">🔌 Testar conexão</button>
-                <button id="btnGitConnect" class="btn-send" style="height:32px;">🔗 Conectar</button>
+                <button id="btnGitTestConnection" class="btn-small">Testar conexão</button>
+                <button id="btnGitConnect" class="btn-send" style="height:32px;">Conectar</button>
               </div>
-              <div style="font-size:12px; color:var(--text-secondary); margin-top:6px;">
+              <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:8px;">
                 Credenciais ficam somente no cofre local (AES-256-GCM). A senha nunca vai para a URL, para <code>.git/config</code> ou para o repositório.
               </div>
             </div>
 
-            <div id="gitRepoPanel" class="env-profile-config-card hidden" style="margin-top:10px;">
+            <div id="gitRepoPanel" class="env-profile-config-card hidden" style="margin-top:8px;">
               <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
                 <strong id="gitRepoTitle"></strong>
                 <span id="gitRepoBadge" class="badge"></span>
               </div>
-              <div id="gitRepoDetail" style="margin-top:6px; font-size:12px; color:var(--text-secondary); font-family:var(--font-mono);"></div>
+              <div id="gitRepoDetail" style="margin-top:8px; font-size:var(--text-xs); color:var(--text-secondary); font-family:var(--font-mono);"></div>
               <div class="chain-actions" style="margin-top:8px;">
-                <button id="btnGitSyncNow" class="btn-send" style="height:32px;">🔄 Sincronizar</button>
+                <button id="btnGitSyncNow" class="btn-send" style="height:32px;">Sincronizar</button>
                 <button id="btnGitPull" class="btn-small">⬇ Pull</button>
-                <button id="btnGitPush" class="btn-small">⬆ Push</button>
+                <button id="btnGitPush" class="btn-small">Push</button>
                 <button id="btnGitStatus" class="btn-small">↻ Status</button>
                 <button id="btnGitDisconnect" class="btn-small btn-danger-ghost">✖ Desconectar</button>
               </div>
             </div>
 
-            <div id="gitConflictBox" class="chain-box hidden" style="margin-top:10px; border-color:#ef4444;">
-              <div class="chain-box-title">⚠ Conflito de merge</div>
-              <div id="gitConflictFiles" style="font-family:var(--font-mono); font-size:12px; margin:6px 0;"></div>
+            <div id="gitConflictBox" class="chain-box hidden" style="margin-top:8px; border-color:var(--status-err);">
+              <div class="chain-box-title">Conflito de merge</div>
+              <div id="gitConflictFiles" style="font-family:var(--font-mono); font-size:var(--text-xs); margin:8px 0;"></div>
               <div class="chain-actions">
-                <button id="btnGitKeepLocal" class="btn-small btn-danger">🛡 Manter local (force push)</button>
-                <button id="btnGitKeepRemote" class="btn-small">🌐 Manter remoto</button>
+                <button id="btnGitKeepLocal" class="btn-small btn-danger">Manter local (force push)</button>
+                <button id="btnGitKeepRemote" class="btn-small">Manter remoto</button>
                 <button id="btnGitCancelConflict" class="btn-small btn-danger-ghost">Cancelar</button>
               </div>
             </div>
@@ -165,7 +165,7 @@
       panel.classList.remove('hidden');
       document.getElementById('gitRepoTitle').textContent = `${currentRepo.url} (${currentRepo.branch})`;
       const badge = document.getElementById('gitRepoBadge');
-      badge.textContent = currentRepo.lastSyncStatus === 'conflict' ? '⚠ conflito' : (currentRepo.lastSyncAt ? '✓ sincronizado' : '○ conectado');
+      badge.textContent = currentRepo.lastSyncStatus === 'conflict' ? 'conflito' : (currentRepo.lastSyncAt ? '✓ sincronizado' : '○ conectado');
       document.getElementById('gitRepoDetail').textContent =
         `subpasta: ${currentRepo.subdir} • credenciais: ${currentRepo.credentialMode === 'system' ? 'sistema' : 'usuário/senha (cofre)'} • auto-sync: ${currentRepo.autoSyncMinutes || 'off'}min` +
         (currentRepo.lastSyncAt ? ` • último sync: ${new Date(currentRepo.lastSyncAt).toLocaleString('pt-BR')}` : '');

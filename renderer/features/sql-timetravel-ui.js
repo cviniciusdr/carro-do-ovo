@@ -80,42 +80,42 @@
     section.id = 'sqlTimeTravelSection';
     section.style.cssText = [
       'flex-shrink:0',
-      'border-top:1px solid var(--border-color, #334155)',
-      'background:rgba(0,0,0,0.12)',
-      'padding:6px 10px',
-      'font-size:12px'
+      'border-top:1px solid var(--border-color)',
+      'background:color-mix(in oklab, var(--color-shadow) 24%, transparent)',
+      'padding:8px 8px',
+      'font-size:var(--text-xs)'
     ].join(';');
 
     section.innerHTML = `
       <summary style="cursor:pointer;font-weight:600;user-select:none;display:flex;align-items:center;gap:8px;">
         <span>↺ SQL Time-Travel (Snapshot &amp; Rollback)</span>
-        <span id="ttStatusPill" style="font-size:11px;font-weight:400;opacity:0.75;"></span>
+        <span id="ttStatusPill" style="font-size:var(--text-2xs);font-weight:400;opacity:0.75;"></span>
       </summary>
-      <div id="ttProdWarning" class="hidden" style="margin-top:8px;padding:6px 10px;border-radius:6px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;font-size:11px;">
-        ⛔ Bloqueado em Produção: Auto-Rollback e Rollback manual são proibidos quando <code>profile.isProduction === true</code>.
+      <div id="ttProdWarning" class="hidden" style="margin-top:8px;padding:8px 8px;border-radius:6px;background:color-mix(in oklab, var(--status-err) 14%, transparent);border:1px solid color-mix(in oklab, var(--status-err) 45%, transparent);color:#fca5a5;font-size:var(--text-2xs);">
+        Bloqueado em Produção: Auto-Rollback e Rollback manual são proibidos quando <code>profile.isProduction === true</code>.
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px;margin-top:8px;align-items:end;">
-        <label style="display:flex;align-items:center;gap:6px;padding-bottom:4px;">
+        <label style="display:flex;align-items:center;gap:8px;padding-bottom:4px;">
           <input id="ttEnabled" type="checkbox" />
           <span>Ativar Snapshot Pré-Request</span>
         </label>
-        <label style="display:flex;flex-direction:column;gap:3px;">
-          <span style="font-size:11px;opacity:0.8;">Tabela</span>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="font-size:var(--text-2xs);opacity:0.8;">Tabela</span>
           <input id="ttTable" type="text" class="kv-input" placeholder="orders" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:3px;">
-          <span style="font-size:11px;opacity:0.8;">Coluna PK (default: id)</span>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="font-size:var(--text-2xs);opacity:0.8;">Coluna PK (default: id)</span>
           <input id="ttPkColumn" type="text" class="kv-input" placeholder="id" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:3px;">
-          <span style="font-size:11px;opacity:0.8;">Condição WHERE</span>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="font-size:var(--text-2xs);opacity:0.8;">Condição WHERE</span>
           <input id="ttWhereSql" type="text" class="kv-input" placeholder="id = $1" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:3px;">
-          <span style="font-size:11px;opacity:0.8;">Parâmetros (JSON)</span>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="font-size:var(--text-2xs);opacity:0.8;">Parâmetros (JSON)</span>
           <input id="ttWhereParams" type="text" class="kv-input" placeholder='["{{order_id}}"]' />
         </label>
-        <label style="display:flex;align-items:center;gap:6px;padding-bottom:4px;">
+        <label style="display:flex;align-items:center;gap:8px;padding-bottom:4px;">
           <input id="ttAutoRollback" type="checkbox" />
           <span>Auto-Rollback após avaliar Assertions</span>
         </label>

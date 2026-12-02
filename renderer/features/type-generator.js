@@ -10,14 +10,14 @@
     btn.type = 'button';
     btn.className = 'btn-small';
     btn.title = 'Gerar interfaces TypeScript, Zod, Python, Java ou Go a partir do JSON da resposta';
-    btn.textContent = '🧬 Tipos';
+    btn.textContent = 'Tipos';
     toolbar.appendChild(btn);
 
     const modalHtml = `
       <div id="typeGenModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>🧬 Gerar Tipos da Resposta</h3>
+            <h3>Gerar Tipos da Resposta</h3>
             <button id="btnCloseTypeGenModal" class="btn-icon">✕</button>
           </div>
           <div class="modal-body">
@@ -34,7 +34,7 @@
                 <label for="typeGenRootInput">Nome raiz:</label>
                 <input id="typeGenRootInput" type="text" class="text-input" style="max-width:160px;" value="Root" />
               </div>
-              <button id="btnCopyTypeGen" class="btn-small">📋 Copiar</button>
+              <button id="btnCopyTypeGen" class="btn-small">Copiar</button>
             </div>
             <pre id="typeGenOutputPre" class="response-pre" style="min-height:260px;"></pre>
           </div>

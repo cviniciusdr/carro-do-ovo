@@ -131,17 +131,17 @@
     btn.id = 'btnAutoPaginate';
     btn.type = 'button';
     btn.className = 'btn-small hidden';
-    btn.textContent = '⏭ Paginar Tudo';
+    btn.textContent = 'Paginar Tudo';
     btn.title = 'Buscar todas as páginas e consolidar para Tabela/CSV';
 
     const popover = document.createElement('div');
     popover.id = 'autoPaginatePopover';
     popover.className = 'cdo-menu-popover hidden';
-    popover.style.cssText = 'padding:8px; min-width:200px; display:flex; flex-direction:column; gap:6px;';
+    popover.style.cssText = 'padding:8px; min-width:200px; display:flex; flex-direction:column; gap:8px;';
     popover.innerHTML = `
-      <label for="autoPaginateMaxPages" style="font-size:11px;">Máx. páginas (1–100):</label>
+      <label for="autoPaginateMaxPages" style="font-size:var(--text-2xs);">Máx. páginas (1–100):</label>
       <input id="autoPaginateMaxPages" type="number" class="text-input" min="1" max="100" value="10" />
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:8px;">
         <button id="btnStartAutoPaginate" type="button" class="btn-primary btn-small">Iniciar</button>
         <button id="btnStopAutoPaginate" type="button" class="btn-small hidden">Parar</button>
       </div>

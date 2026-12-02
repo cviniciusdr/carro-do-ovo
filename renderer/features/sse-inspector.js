@@ -9,17 +9,17 @@
     const actions = document.getElementById('toolsMenuSlot') || document.querySelector('.request-header-actions');
     if (!actions || document.getElementById('btnOpenSseModal')) return;
     const btn = document.createElement('button');
-    btn.id = 'btnOpenSseModal'; btn.type = 'button'; btn.className = 'btn-secondary'; btn.textContent = '📡 SSE'; btn.title = 'Inspetor Server-Sent Events (text/event-stream)';
+    btn.id = 'btnOpenSseModal'; btn.type = 'button'; btn.className = 'btn-secondary'; btn.innerHTML = `${window.CDO?.icons?.svg?.('zap', 14) || ''} SSE`; btn.title = 'Inspetor Server-Sent Events (text/event-stream)';
     actions.appendChild(btn);
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="sseModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>📡 Server-Sent Events Inspector</h3><button id="btnCloseSseModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>Server-Sent Events Inspector</h3><button id="btnCloseSseModal" class="btn-icon">✕</button></div>
         <div class="modal-body">
           <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
             <input id="sseUrlInput" class="text-input" style="flex:1;min-width:260px;" placeholder="https://.../events" />
-            <button id="btnSseStart" class="btn-send" style="height:32px;">▶ Start Stream</button>
-            <button id="btnSseStop" class="btn-small btn-danger-ghost">■ Stop</button>
+            <button id="btnSseStart" class="btn-send" style="height:32px;">Start Stream</button>
+            <button id="btnSseStop" class="btn-small btn-danger-ghost">Stop</button>
           </div>
           <div id="sseEventsList" class="res-header-row" style="flex-direction:column;align-items:stretch;margin-top:8px;max-height:360px;overflow:auto;"></div>
         </div>

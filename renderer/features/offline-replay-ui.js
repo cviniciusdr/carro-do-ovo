@@ -6,9 +6,9 @@
     const btn = document.getElementById('btnToggleOfflineReplay');
     if (!app || !btn) return;
     const active = Boolean(app.state?.settings?.offlineReplayMode);
-    btn.textContent = active ? '✈️ Modo Offline Ativo' : '✈️ Modo Offline';
-    btn.style.borderColor = active ? '#f59e0b' : '';
-    btn.style.color = active ? '#f59e0b' : '';
+    btn.textContent = active ? 'Modo Offline Ativo' : 'Modo Offline';
+    btn.style.borderColor = active ? 'var(--status-warn)' : '';
+    btn.style.color = active ? 'var(--status-warn)' : '';
   }
 
   function handleRequestCompleted({ tab, response }) {
@@ -43,10 +43,10 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-small btn-toggle-auto-record';
-      btn.textContent = col.autoRecordOffline ? '⏺ Auto-Record: ON' : '⏺ Auto-Record: OFF';
+      btn.textContent = col.autoRecordOffline ? 'Auto-Record: ON' : 'Auto-Record: OFF';
       btn.addEventListener('click', () => {
         col.autoRecordOffline = !col.autoRecordOffline;
-        btn.textContent = col.autoRecordOffline ? '⏺ Auto-Record: ON' : '⏺ Auto-Record: OFF';
+        btn.textContent = col.autoRecordOffline ? 'Auto-Record: ON' : 'Auto-Record: OFF';
         app.persistStore?.('collections');
         window.CDO?.toast?.show?.({
           message: `Auto-Record Offline ${col.autoRecordOffline ? 'ativado' : 'desativado'} para "${col.name}".`,
@@ -64,6 +64,7 @@
       btn.id = 'btnToggleOfflineReplay';
       btn.type = 'button';
       btn.className = 'btn-small';
+      btn.textContent = 'Modo Offline';
       btn.title = 'Alternar Modo Replay Offline (responde localmente usando snapshots 2xx gravados)';
       host.appendChild(btn);
 

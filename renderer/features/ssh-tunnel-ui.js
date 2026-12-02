@@ -40,7 +40,7 @@
     if (!list) return;
     const rows = Array.isArray(forwards) && forwards.length ? forwards : defaultSshTunnel().forwards;
     list.innerHTML = rows.map((fwd, idx) => `
-      <div class="ssh-forward-row" data-idx="${idx}" style="display:grid; grid-template-columns: 1fr 90px 1.2fr 90px auto; gap:6px; align-items:center; margin-top:4px;">
+      <div class="ssh-forward-row" data-idx="${idx}" style="display:grid; grid-template-columns: 1fr 90px 1.2fr 90px auto; gap:8px; align-items:center; margin-top:4px;">
         <input type="text" class="text-input ssh-fwd-label" placeholder="Rótulo (ex: RDS)" value="${esc(fwd.label || '')}" />
         <input type="number" class="text-input ssh-fwd-local" placeholder="Local" min="0" max="65535" value="${esc(fwd.localPort ?? 0)}" />
         <input type="text" class="text-input ssh-fwd-remote-host" placeholder="Host remoto" value="${esc(fwd.remoteHost || '')}" />
@@ -113,19 +113,19 @@
     const details = document.createElement('details');
     details.id = 'sshBastionSection';
     details.className = 'chain-box';
-    details.style.cssText = 'margin-top: 6px; max-width: 100%;';
+    details.style.cssText = 'margin-top: 8px; max-width: 100%;';
     details.innerHTML = `
-      <summary style="cursor:pointer; font-size:12px; font-weight:600; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span>🔐 Túnel SSH Bastion</span>
+      <summary style="cursor:pointer; font-size:var(--text-xs); font-weight:600; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span>Túnel SSH Bastion</span>
         <span id="sshTestStatusBadge" class="badge"></span>
       </summary>
       <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; margin:0;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:var(--text-xs); margin:0;">
             <input id="sshEnabledCheckbox" type="checkbox" style="accent-color:var(--accent); width:14px; height:14px;" />
             <span>Habilitar Túnel SSH Bastion neste Profile</span>
           </label>
-          <button id="btnTestSshTunnel" type="button" class="btn-small">🔌 Testar SSH</button>
+          <button id="btnTestSshTunnel" type="button" class="btn-small">Testar SSH</button>
         </div>
         <div class="chain-grid" style="grid-template-columns: 1.4fr 90px 1fr; gap:8px;">
           <div>
@@ -168,7 +168,7 @@
         </div>
         <div>
           <div class="pane-header" style="margin-bottom:4px;">
-            <span style="font-size:11px; color:var(--text-secondary);">Encaminhamentos locais (bind estrito em 127.0.0.1)</span>
+            <span style="font-size:var(--text-2xs); color:var(--text-secondary);">Encaminhamentos locais (bind estrito em 127.0.0.1)</span>
             <button id="btnAddSshForward" type="button" class="btn-small">+ Forward</button>
           </div>
           <div id="sshForwardsList"></div>
@@ -241,7 +241,7 @@
     pill = document.createElement('span');
     pill.id = 'statusSshTunnelPill';
     pill.className = 'hidden';
-    pill.style.cssText = 'cursor:pointer; text-decoration:underline dotted; font-size:12px;';
+    pill.style.cssText = 'cursor:pointer; text-decoration:underline dotted; font-size:var(--text-xs);';
     pill.title = 'Clique para desconectar o túnel SSH ativo';
     pill.addEventListener('click', async () => {
       const profileId = pill.dataset.profileId;
@@ -261,7 +261,7 @@
       : (statusPayload?.connected ? [statusPayload] : []);
     const active = tunnels.find((t) => t && t.connected && t.bastionHost);
     if (active) {
-      pill.textContent = `🟢 SSH: ${active.bastionHost}`;
+      pill.textContent = `✓ SSH: ${active.bastionHost}`;
       pill.dataset.profileId = active.profileId || '';
       pill.classList.remove('hidden');
     } else {

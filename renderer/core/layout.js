@@ -53,12 +53,12 @@ function applyLayoutState(layout) {
   if (sidebar) {
     if (layout.sidebarCollapsed) {
       sidebar.classList.add('collapsed');
-      if (btnSidebar) btnSidebar.textContent = '⬜ Menu';
+      if (btnSidebar) btnSidebar.textContent = 'Menu';
     } else {
       sidebar.classList.remove('collapsed');
       const w = Math.max(180, Math.min(680, Number(layout.sidebarWidth) || 325));
       sidebar.style.width = `${w}px`;
-      if (btnSidebar) btnSidebar.textContent = layout.sidebarPosition === 'right' ? '◨ Menu' : '◧ Menu';
+      if (btnSidebar) btnSidebar.textContent = layout.sidebarPosition === 'right' ? 'Menu' : 'Menu';
     }
   }
 
@@ -77,14 +77,14 @@ function applyLayoutState(layout) {
       splitContainer.classList.add(dir === 'horizontal-reverse' ? 'split-horizontal-reverse' : 'split-horizontal');
       reqPane.style.width = `${pct}%`;
       reqPane.style.height = '100%';
-      if (btnSplit) btnSplit.textContent = dir === 'horizontal-reverse' ? '⬅ Layout' : '⬌ Layout';
+      if (btnSplit) btnSplit.textContent = dir === 'horizontal-reverse' ? 'Layout' : 'Layout';
     } else {
       if (dir === 'vertical-reverse') {
         splitContainer.classList.add('split-vertical-reverse');
       }
       reqPane.style.height = `${pct}%`;
       reqPane.style.width = '100%';
-      if (btnSplit) btnSplit.textContent = dir === 'vertical-reverse' ? '⬆ Layout' : '⬍ Layout';
+      if (btnSplit) btnSplit.textContent = dir === 'vertical-reverse' ? 'Layout' : 'Layout';
     }
   }
 
@@ -1086,15 +1086,15 @@ async function init() {
       badge.classList.remove('hidden');
       if (diffMs <= 0) {
         badge.className = 'badge';
-        badge.style.color = '#ef4444';
-        badge.textContent = '⏱ Token expirado';
+        badge.style.color = 'var(--status-err)';
+        badge.textContent = 'Token expirado';
       } else {
         const totalSec = Math.floor(diffMs / 1000);
         const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
         const ss = String(totalSec % 60).padStart(2, '0');
         badge.className = 'badge';
-        badge.style.color = diffMs < 60000 ? '#ef4444' : '';
-        badge.textContent = `⏱ expira em ${mm}:${ss}${st.hasRefreshToken ? ' ↻' : ''}`;
+        badge.style.color = diffMs < 60000 ? 'var(--status-err)' : '';
+        badge.textContent = `expira em ${mm}:${ss}${st.hasRefreshToken ? ' ↻' : ''}`;
       }
     } catch {
       badge.classList.add('hidden');
@@ -1388,7 +1388,7 @@ async function init() {
     if (!profile) return;
     const mode = e.target.value;
     profile.borderColor = mode === 'custom'
-      ? (document.getElementById('profileModalBorderColorInput')?.value || '#ef4444')
+      ? (document.getElementById('profileModalBorderColorInput')?.value || 'var(--status-err)')
       : '';
     syncProfileModalControls(profile);
     if (profile.id === state.settings.activeProfileId) {
@@ -1537,7 +1537,7 @@ async function init() {
     readEnvModalDbConfigInto(profile);
     const badge = document.getElementById('envDbTestStatusBadge');
     if (badge) {
-      badge.textContent = '⏳ Testando conexão...';
+      badge.textContent = 'Testando conexão...';
       badge.style.color = 'var(--text-secondary)';
     }
     try {
@@ -1545,17 +1545,17 @@ async function init() {
       const res = await IPC.invoke('pm:db:testConnection', { connection: conn, timeoutMs: 8000 });
       if (badge) {
         if (res && res.ok) {
-          badge.textContent = `✅ Conectado (${res.durationMs || 0}ms)`;
-          badge.style.color = '#4ade80';
+          badge.textContent = `✓ Conectado (${res.durationMs || 0}ms)`;
+          badge.style.color = 'var(--status-ok)';
         } else {
-          badge.textContent = `❌ ${res?.error || 'Falha na conexão'}`;
-          badge.style.color = '#f87171';
+          badge.textContent = `✕ ${res?.error || 'Falha na conexão'}`;
+          badge.style.color = 'var(--status-err)';
         }
       }
     } catch (err) {
       if (badge) {
-        badge.textContent = `❌ ${err.message || err}`;
-        badge.style.color = '#f87171';
+        badge.textContent = `✕ ${err.message || err}`;
+        badge.style.color = 'var(--status-err)';
       }
     }
   });
@@ -1656,7 +1656,7 @@ async function init() {
           const parsed = JSON.parse(raw);
           runnerDatasetRows = Array.isArray(parsed) ? parsed : [parsed];
         }
-        if (badge) badge.textContent = `📎 ${f.name} (${runnerDatasetRows.length} iterações)`;
+        if (badge) badge.textContent = `${f.name} (${runnerDatasetRows.length} iterações)`;
       } catch {
         runnerDatasetRows = [];
         if (badge) badge.textContent = 'Arquivo inválido';

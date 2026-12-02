@@ -16,7 +16,7 @@
     const mediaWrap = document.createElement('div');
     mediaWrap.id = 'responseMediaWrap';
     mediaWrap.className = 'hidden';
-    mediaWrap.style.cssText = 'flex:1; overflow:auto; border:1px solid var(--border-color); border-radius:6px; padding:10px; background:var(--bg-secondary); display:flex; flex-direction:column; gap:8px;';
+    mediaWrap.style.cssText = 'flex:1; overflow:auto; border:1px solid var(--border-color); border-radius:6px; padding:8px; background:var(--bg-secondary); display:flex; flex-direction:column; gap:8px;';
     tabBody.appendChild(mediaWrap);
 
     let activeObjectUrl = null;

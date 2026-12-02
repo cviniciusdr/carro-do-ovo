@@ -115,7 +115,7 @@
       <div id="loadTestModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>⚡ Teste de Carga Local — Requisição Ativa</h3>
+            <h3>Teste de Carga Local — Requisição Ativa</h3>
             <button id="btnCloseLoadTestModal" class="btn-icon">✕</button>
           </div>
           <div class="modal-body">
@@ -127,10 +127,10 @@
                 <input id="loadDurationInput" type="number" class="text-input" style="width:110px;" value="0" min="0" max="300000" />
                 <label>Concorrência:</label>
                 <input id="loadConcurrencyInput" type="number" class="text-input" style="width:80px;" value="5" min="1" max="200" />
-                <button id="btnLoadStart" class="btn-send" style="height:32px;">▶ Iniciar</button>
-                <button id="btnLoadStop" class="btn-small btn-danger-ghost">■ Parar</button>
+                <button id="btnLoadStart" class="btn-send" style="height:32px;">Iniciar</button>
+                <button id="btnLoadStop" class="btn-small btn-danger-ghost">Parar</button>
               </div>
-              <div style="font-size:12px; color:var(--text-secondary); margin-top:6px;">
+              <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:8px;">
                 Use apenas em ambientes que você controla. Scripts <code>pm.*</code> não rodam no modo carga; assertions declarativas são avaliadas.
               </div>
             </div>

@@ -9,7 +9,7 @@
     btn.id = 'btnGenerateContract';
     btn.type = 'button';
     btn.className = 'btn-small';
-    btn.textContent = '📐 Contrato';
+    btn.textContent = 'Contrato';
     btn.title = 'Gerar JSON Schema da resposta atual e ativar validação automática';
     toolbar.appendChild(btn);
 

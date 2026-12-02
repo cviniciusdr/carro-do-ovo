@@ -11,7 +11,7 @@
     btnTable.id = 'btnViewTable';
     btnTable.type = 'button';
     btnTable.className = 'btn-toggle';
-    btnTable.textContent = '📊 Tabela';
+    btnTable.textContent = 'Tabela';
     btnTable.title = 'Visualizar JSON (array de objetos) como tabela ordenável';
     btnGroup.appendChild(btnTable);
 
@@ -66,7 +66,7 @@
       const btnCsv = document.createElement('button');
       btnCsv.type = 'button';
       btnCsv.className = 'btn-small';
-      btnCsv.textContent = '📥 Baixar CSV';
+      btnCsv.textContent = 'Baixar CSV';
       btnCsv.addEventListener('click', () => {
         const csv = window.CDO.csv.toCsv(tableData.columns, rows);
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -80,12 +80,12 @@
       tableWrap.appendChild(bar);
 
       const table = document.createElement('table');
-      table.style.cssText = 'width:100%; border-collapse:collapse; font-size:12px; font-family:var(--font-mono);';
+      table.style.cssText = 'width:100%; border-collapse:collapse; font-size:var(--text-xs); font-family:var(--font-mono);';
       const thead = document.createElement('thead');
       const trHead = document.createElement('tr');
       tableData.columns.forEach((col, idx) => {
         const th = document.createElement('th');
-        th.style.cssText = 'text-align:left; padding:6px 8px; border-bottom:1px solid var(--border-color); cursor:pointer; user-select:none;';
+        th.style.cssText = 'text-align:left; padding:8px 8px; border-bottom:1px solid var(--border-color); cursor:pointer; user-select:none;';
         th.textContent = sortState.colIdx === idx ? `${col} ${sortState.dir === 'asc' ? '▲' : '▼'}` : col;
         th.addEventListener('click', () => {
           if (sortState.colIdx === idx) {
@@ -106,7 +106,7 @@
         const tr = document.createElement('tr');
         rows[i].forEach((cell) => {
           const td = document.createElement('td');
-          td.style.cssText = 'padding:5px 8px; border-bottom:1px solid var(--border-color); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+          td.style.cssText = 'padding:4px 8px; border-bottom:1px solid var(--border-color); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
           td.textContent = cell === null || cell === undefined ? '' : String(cell);
           tr.appendChild(td);
         });

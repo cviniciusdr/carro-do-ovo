@@ -14,12 +14,12 @@
     barEl = document.createElement('div');
     barEl.id = 'sidebarBatchBar';
     barEl.className = 'hidden';
-    barEl.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 8px;background:var(--bg-elevated,#252538);border-bottom:1px solid var(--border-color,#333);font-size:11px;';
+    barEl.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:8px 8px;background:var(--bg-elevated);border-bottom:1px solid var(--border-color);font-size:var(--text-2xs);';
     barEl.innerHTML = `
       <span id="sidebarBatchCount" style="font-weight:700;margin-right:auto;"></span>
-      <button type="button" id="btnBatchMove" class="btn-small" title="Mover selecionadas para pasta">📁 Mover</button>
-      <button type="button" id="btnBatchRun" class="btn-small" title="Executar selecionadas no Runner">▶ Rodar</button>
-      <button type="button" id="btnBatchDelete" class="btn-small btn-danger-ghost" title="Excluir selecionadas">🗑</button>
+      <button type="button" id="btnBatchMove" class="btn-small" title="Mover selecionadas para pasta">Mover</button>
+      <button type="button" id="btnBatchRun" class="btn-small" title="Executar selecionadas no Runner">Rodar</button>
+      <button type="button" id="btnBatchDelete" class="btn-small btn-danger-ghost" title="Excluir selecionadas">Excluir</button>
       <button type="button" id="btnBatchClear" class="btn-small" title="Limpar seleção">✕</button>
     `;
     const listEl = document.getElementById('collectionsList');
@@ -40,8 +40,8 @@
     listEl.querySelectorAll('[data-req-id]').forEach((el) => {
       const sel = selectedIds.has(el.dataset.reqId);
       el.classList.toggle('tree-item-selected', sel);
-      el.style.outline = sel ? '1px solid var(--accent, #4f8cff)' : '';
-      el.style.background = sel ? 'rgba(79, 140, 255, 0.14)' : '';
+      el.style.outline = sel ? '1px solid var(--accent)' : '';
+      el.style.background = sel ? 'color-mix(in oklab, var(--color-info) 14%, transparent)' : '';
     });
     const bar = ensureBar();
     if (!bar) return;

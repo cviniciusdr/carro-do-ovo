@@ -70,7 +70,7 @@
     btnMark.id = 'btnMarkBaseline';
     btnMark.type = 'button';
     btnMark.className = 'btn-small';
-    btnMark.textContent = '📌 Baseline';
+    btnMark.textContent = 'Baseline';
     btnMark.title = 'Marcar resposta atual como Baseline (FUT-07)';
     btnMark.addEventListener('click', setBaseline);
 
@@ -78,7 +78,7 @@
     btnCmp.id = 'btnCompareBaseline';
     btnCmp.type = 'button';
     btnCmp.className = 'btn-small';
-    btnCmp.textContent = '⇄ Diff Baseline';
+    btnCmp.textContent = 'Diff Baseline';
     btnCmp.title = 'Comparar resposta atual com a Baseline salva (FUT-07)';
     btnCmp.addEventListener('click', compareWithBaseline);
 

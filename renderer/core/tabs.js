@@ -98,7 +98,7 @@ function openTabsContextMenu(tabId, clientX = null, clientY = null) {
     titleEl.textContent = `Aba: ${targetTab.name || targetTab.url || 'Sem título'}`;
   }
   if (pinBtn && targetTab) {
-    pinBtn.textContent = targetTab.pinned ? '📌 Desafixar esta aba' : '📌 Fixar esta aba';
+    pinBtn.textContent = targetTab.pinned ? 'Desafixar esta aba' : 'Fixar esta aba';
   }
 
   menu.classList.remove('hidden');
@@ -195,7 +195,7 @@ function renderTabsBar() {
       el.style.borderBottom = '2px solid var(--accent)';
     }
     el.title = tab.pinned
-      ? '📌 Aba fixada • Clique com botão direito para desafixar ou duplicar'
+      ? 'Aba fixada • Clique com botão direito para desafixar ou duplicar'
       : 'Clique para focar • Botão direito para fixar, duplicar ou fechar abas';
     el.addEventListener('click', () => {
       state.activeTabId = tab.id;
@@ -214,7 +214,7 @@ function renderTabsBar() {
 
     const title = document.createElement('span');
     title.className = 'req-tab-title';
-    const pinPrefix = tab.pinned ? '📌 ' : '';
+    const pinPrefix = tab.pinned ? '★ ' : '';
     const dirtyPrefix = isTabDirty(tab) ? '● ' : '';
     title.textContent = `${pinPrefix}${dirtyPrefix}${tab.name || tab.url || 'Sem título'}`;
 
@@ -240,7 +240,7 @@ function closeTab(tabId) {
   const idx = state.tabs.findIndex((t) => t.id === tabId);
   if (idx === -1) return;
   if (state.tabs[idx].pinned) {
-    document.getElementById('statusMessage').textContent = '📌 Esta aba está fixada. Clique com o botão direito na aba para desafixá-la antes de fechar.';
+    document.getElementById('statusMessage').textContent = 'Esta aba está fixada. Clique com o botão direito na aba para desafixá-la antes de fechar.';
     return;
   }
   state.tabs.splice(idx, 1);
@@ -281,10 +281,10 @@ function updateUrlInterpolatedPreview(tab = getActiveTab()) {
     const unresolvedMatch = resolved.match(/\{\{[^}]+\}\}/);
     const vaultBadge = hasVaultRefs ? ' <span class="badge">vault</span>' : '';
     txt.innerHTML = unresolvedMatch
-      ? `🔗 Preview URL: <span style="color:var(--text-primary);">${escapeHtml(resolved)}</span>${vaultBadge} <span style="color:#ef4444; margin-left:6px;">(⚠️ Variável ${escapeHtml(unresolvedMatch[0])} não definida no Profile/Collection)</span>`
-      : `🔗 Preview URL: <span style="color:#10b981;">${escapeHtml(resolved)}</span>${vaultBadge}`;
+      ? `Preview URL: <span style="color:var(--text-primary);">${escapeHtml(resolved)}</span>${vaultBadge} <span style="color:var(--status-err); margin-left:8px;">(Variável ${escapeHtml(unresolvedMatch[0])} não definida no Profile/Collection)</span>`
+      : `Preview URL: <span style="color:var(--status-ok);">${escapeHtml(resolved)}</span>${vaultBadge}`;
   } else {
-    txt.textContent = `🔗 URL: ${rawUrl}`;
+    txt.textContent = `URL: ${rawUrl}`;
   }
 
   if (lockEl) {
@@ -316,7 +316,7 @@ function renderVarAutocompletePopover(filterTerm = '') {
     item.className = 'tree-item';
     item.style.justifyContent = 'space-between';
     item.innerHTML = `
-      <span><strong style="color:var(--accent); font-family:var(--font-mono);">{{${escapeHtml(v.key)}}}</strong> <span style="font-size:11px; color:var(--text-secondary);">= ${escapeHtml(v.value || '(vazio)')}</span></span>
+      <span><strong style="color:var(--accent); font-family:var(--font-mono);">{{${escapeHtml(v.key)}}}</strong> <span style="font-size:var(--text-2xs); color:var(--text-secondary);">= ${escapeHtml(v.value || '(vazio)')}</span></span>
       <span class="badge" style="white-space:nowrap; flex-shrink:0;">${escapeHtml(v.scope)}</span>
     `;
     item.addEventListener('click', () => {

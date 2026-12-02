@@ -40,7 +40,7 @@
         try {
           reg.register({
             id: `ui.zoom.${dir}`,
-            title: dir === 'in' ? '🔍 Zoom In' : dir === 'out' ? '🔍 Zoom Out' : '🔍 Zoom 100%',
+            title: dir === 'in' ? 'Zoom In' : dir === 'out' ? 'Zoom Out' : 'Zoom 100%',
             category: 'Aparência',
             run: () => setZoom(dir === 'in' ? currentZoom() + ZSTEP : dir === 'out' ? currentZoom() - ZSTEP : 1)
           });

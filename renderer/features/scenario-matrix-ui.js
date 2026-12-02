@@ -26,7 +26,7 @@
     tab.scenarios.forEach((scn, idx) => {
       const row = document.createElement('div');
       row.className = 'assertion-row scenario-row';
-      row.style.cssText = 'display:grid; grid-template-columns:24px 1.4fr 2fr 90px auto; gap:6px; align-items:center;';
+      row.style.cssText = 'display:grid; grid-template-columns:24px 1.4fr 2fr 90px auto; gap:8px; align-items:center;';
 
       const chk = document.createElement('input');
       chk.type = 'checkbox';
@@ -59,7 +59,7 @@
             ovInput.style.borderColor = '';
           }
         } catch {
-          ovInput.style.borderColor = '#ef4444';
+          ovInput.style.borderColor = 'var(--status-err)';
         }
       });
 
@@ -79,14 +79,16 @@
       const runOneBtn = document.createElement('button');
       runOneBtn.type = 'button';
       runOneBtn.className = 'btn-small';
-      runOneBtn.textContent = '▶';
+      runOneBtn.innerHTML = window.CDO?.icons?.svg?.('play', 13) || '▶';
+      runOneBtn.setAttribute('aria-label', 'Executar cenário');
       runOneBtn.title = 'Rodar este cenário';
       runOneBtn.addEventListener('click', () => runScenarios([scn]));
 
       const dupBtn = document.createElement('button');
       dupBtn.type = 'button';
       dupBtn.className = 'btn-small';
-      dupBtn.textContent = '⧉';
+      dupBtn.innerHTML = window.CDO?.icons?.svg?.('copy', 13) || '⧉';
+      dupBtn.setAttribute('aria-label', 'Duplicar cenário');
       dupBtn.title = 'Duplicar cenário';
       dupBtn.addEventListener('click', () => {
         const copy = JSON.parse(JSON.stringify(scn));
@@ -161,7 +163,7 @@
     }
 
     const summary = sm.summarizeScenarioRun(runResults);
-    resultsHost.innerHTML = `<div style="margin-bottom:6px; font-size:12px; font-weight:600;">Placar: ${summary.passed}/${summary.total} passaram (${summary.durationMs}ms)</div>`;
+    resultsHost.innerHTML = `<div style="margin-bottom:8px; font-size:var(--text-xs); font-weight:600;">Placar: ${summary.passed}/${summary.total} passaram (${summary.durationMs}ms)</div>`;
 
     for (const r of runResults) {
       const item = document.createElement('div');
@@ -206,9 +208,9 @@
     pane.className = 'req-tab-pane';
     pane.innerHTML = `
       <div class="pane-header">
-        <span>🎭 Matriz de Cenários (<code>tab.scenarios</code>)</span>
+        <span>Matriz de Cenários (<code>tab.scenarios</code>)</span>
         <div class="chain-actions">
-          <button id="btnRunAllScenarios" type="button" class="btn-primary btn-small">▶ Rodar Todos os Cenários</button>
+          <button id="btnRunAllScenarios" type="button" class="btn-primary btn-small">Rodar Todos os Cenários</button>
           <button id="btnAddScenario" type="button" class="btn-small">+ Cenário</button>
         </div>
       </div>

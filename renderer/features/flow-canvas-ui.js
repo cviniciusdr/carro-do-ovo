@@ -40,70 +40,70 @@
     style.id = 'flowCanvasStyles';
     style.textContent = `
       @keyframes flowNodePulse {
-        0%, 100% { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.75); }
-        50% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.25); }
+        0%, 100% { box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-info) 75%, transparent); }
+        50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-info) 25%, transparent); }
       }
       #flowCanvasModal .modal { width: 95vw; max-width: 1320px; height: 88vh; display: flex; flex-direction: column; }
       #flowCanvasModal .modal-body { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 12px; }
-      .flow-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-      .flow-workspace { flex: 1; display: grid; grid-template-columns: 1fr 300px; gap: 10px; min-height: 0; }
+      .flow-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .flow-workspace { flex: 1; display: grid; grid-template-columns: 1fr 300px; gap: 8px; min-height: 0; }
       .flow-canvas-wrap {
         position: relative;
         overflow: auto;
-        border: 1px solid var(--border-color, #334155);
+        border: 1px solid var(--border-color);
         border-radius: 8px;
-        background: radial-gradient(circle, rgba(148,163,184,0.16) 1px, transparent 1px) 0 0 / 20px 20px, var(--bg-secondary, #0f172a);
+        background: radial-gradient(circle, color-mix(in oklab, var(--text-muted) 16%, transparent) 1px, transparent 1px) 0 0 / 20px 20px, var(--bg-secondary);
       }
       .flow-canvas-stage { position: relative; width: 2200px; height: 1400px; }
       .flow-svg-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-      .flow-edge-path { fill: none; stroke: #64748b; stroke-width: 2.2; pointer-events: stroke; cursor: pointer; transition: stroke 0.15s; }
-      .flow-edge-path:hover { stroke: #ef4444; stroke-width: 3; }
-      .flow-edge-label { font-size: 11px; fill: #cbd5e1; user-select: none; }
+      .flow-edge-path { fill: none; stroke: var(--text-muted); stroke-width: 2.2; pointer-events: stroke; cursor: pointer; transition: stroke 0.15s; }
+      .flow-edge-path:hover { stroke: var(--status-err); stroke-width: 3; }
+      .flow-edge-label { font-size: var(--text-2xs); fill: var(--text-secondary); user-select: none; }
       .flow-node {
         position: absolute;
         width: 200px;
-        background: var(--bg-primary, #1e293b);
-        border: 2px solid var(--border-color, #475569);
+        background: var(--bg-primary);
+        border: 2px solid var(--border-color);
         border-radius: 8px;
-        padding: 8px 10px;
+        padding: 8px 8px;
         cursor: grab;
         user-select: none;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 4px 12px color-mix(in oklab, var(--color-shadow) 50%, transparent);
         z-index: 2;
       }
       .flow-node:active { cursor: grabbing; }
-      .flow-node.is-selected { border-color: #38bdf8; }
-      .flow-node.is-running { border-color: #3b82f6; animation: flowNodePulse 1s infinite; }
-      .flow-node.is-passed { border-color: #22c55e; }
-      .flow-node.is-failed { border-color: #ef4444; }
-      .flow-node.is-skipped { border-color: #64748b; opacity: 0.68; }
-      .flow-node-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-      .flow-node-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(148,163,184,0.2); }
-      .flow-node-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .flow-node-meta { font-size: 11px; color: var(--text-secondary, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .flow-node.is-selected { border-color: var(--color-info); }
+      .flow-node.is-running { border-color: var(--color-info); animation: flowNodePulse 1s infinite; }
+      .flow-node.is-passed { border-color: var(--status-ok); }
+      .flow-node.is-failed { border-color: var(--status-err); }
+      .flow-node.is-skipped { border-color: var(--text-muted); opacity: 0.68; }
+      .flow-node-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+      .flow-node-badge { font-size: var(--text-2xs); font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: color-mix(in oklab, var(--text-muted) 20%, transparent); }
+      .flow-node-title { font-size: var(--text-xs); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .flow-node-meta { font-size: var(--text-2xs); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .flow-node-ports { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 4px; }
       .flow-port-btn {
-        font-size: 10px;
-        padding: 2px 6px;
+        font-size: var(--text-2xs);
+        padding: 2px 8px;
         border-radius: 999px;
-        border: 1px solid var(--border-color, #475569);
-        background: var(--bg-secondary, #0f172a);
-        color: var(--text-primary, #e2e8f0);
+        border: 1px solid var(--border-color);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
         cursor: pointer;
       }
-      .flow-port-btn.is-pending { border-color: #f59e0b; color: #fbbf24; }
+      .flow-port-btn.is-pending { border-color: var(--status-warn); color: var(--status-warn); }
       .flow-inspector {
-        border: 1px solid var(--border-color, #334155);
+        border: 1px solid var(--border-color);
         border-radius: 8px;
-        padding: 10px;
+        padding: 8px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        background: var(--bg-primary, #1e293b);
+        background: var(--bg-primary);
       }
-      .flow-inspector label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-secondary, #94a3b8); }
-      .flow-log { font-size: 12px; color: var(--text-secondary, #94a3b8); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .flow-inspector label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-2xs); color: var(--text-secondary); }
+      .flow-log { font-size: var(--text-xs); color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     `;
     document.head.appendChild(style);
   }
@@ -134,7 +134,7 @@
     btn.id = 'btnOpenFlowCanvasModal';
     btn.type = 'button';
     btn.className = 'btn-secondary';
-    btn.textContent = '🔀 Flow Canvas';
+    btn.innerHTML = `${window.CDO?.icons?.svg?.('git-branch', 14) || ''} Flow Canvas`;
     btn.title = 'Editor visual de fluxos E2E (.flow.ovo)';
     actions.appendChild(btn);
 
@@ -142,7 +142,7 @@
       <div id="flowCanvasModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>🔀 Visual Flow Canvas (.flow.ovo)</h3>
+            <h3>Visual Flow Canvas (.flow.ovo)</h3>
             <button id="btnCloseFlowCanvasModal" class="btn-icon" type="button">✕</button>
           </div>
           <div class="modal-body">
@@ -154,9 +154,9 @@
               <button id="btnFlowAddDelay" class="btn-small" type="button">+ Delay</button>
               <button id="btnFlowAddSql" class="btn-small" type="button">+ SQL Assert</button>
               <span style="flex:1;"></span>
-              <button id="btnFlowRun" class="btn-send" style="height:30px;" type="button">▶ Executar</button>
+              <button id="btnFlowRun" class="btn-send" style="height:30px;" type="button">Executar</button>
               <button id="btnFlowExport" class="btn-small" type="button">⬇ Exportar .flow.ovo</button>
-              <button id="btnFlowImport" class="btn-small" type="button">⬆ Importar .flow.ovo</button>
+              <button id="btnFlowImport" class="btn-small" type="button">Importar .flow.ovo</button>
               <input id="flowImportFileInput" type="file" accept=".flow.ovo,.json" class="hidden" />
             </div>
             <div class="flow-workspace">
@@ -219,7 +219,7 @@
       let svgHtml = `
         <defs>
           <marker id="flowArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 Z" fill="#64748b"></path>
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--text-muted)"></path>
           </marker>
         </defs>
       `;
@@ -254,7 +254,7 @@
     function renderInspector() {
       const node = flowDoc.nodes.find((n) => n.id === selectedNodeId);
       if (!node) {
-        inspectorEl.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);">Selecione um bloco no canvas para editar.</div>';
+        inspectorEl.innerHTML = '<div style="font-size:var(--text-xs);color:var(--text-secondary);">Selecione um bloco no canvas para editar.</div>';
         return;
       }
 
@@ -324,8 +324,8 @@
 
       inspectorEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:13px;">Bloco ${esc(node.id)} (${esc(node.type)})</strong>
-          <button id="btnDeleteFlowNode" class="btn-small btn-danger-ghost" type="button">🗑 Remover</button>
+          <strong style="font-size:var(--text-sm);">Bloco ${esc(node.id)} (${esc(node.type)})</strong>
+          <button id="btnDeleteFlowNode" class="btn-small btn-danger-ghost" type="button">Remover</button>
         </div>
         <label>Rótulo
           <input id="inspLabel" class="text-input" value="${esc(node.label || '')}" />
@@ -397,7 +397,7 @@
         el.innerHTML = `
           <div class="flow-node-head">
             <span class="flow-node-badge">${esc(node.type)}</span>
-            <span style="font-size:10px;color:var(--text-secondary);">${esc(node.id)}</span>
+            <span style="font-size:var(--text-2xs);color:var(--text-secondary);">${esc(node.id)}</span>
           </div>
           <div class="flow-node-title">${esc(node.label || node.id)}</div>
           <div class="flow-node-meta">${esc(describeNodeMeta(node))}</div>

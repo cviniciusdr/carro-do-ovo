@@ -41,7 +41,7 @@
       <div id="mockServerModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>🎭 Mock Server Local (127.0.0.1)</h3>
+            <h3>Mock Server Local (127.0.0.1)</h3>
             <button id="btnCloseMockModal" class="btn-icon">✕</button>
           </div>
           <div class="modal-body">
@@ -56,14 +56,14 @@
               <input id="mockErrorRateInput" type="number" class="text-input" style="width:65px;" value="0" min="0" max="100" />
               <label title="CRUD em memória (POST/GET/PUT/DELETE)"><input id="mockStatefulInput" type="checkbox" /> Stateful</label>
               <label><input id="mockCorsInput" type="checkbox" checked /> CORS</label>
-              <button id="btnMockStart" class="btn-send" style="height:32px;">▶ Start</button>
-              <button id="btnMockStop" class="btn-small btn-danger-ghost">■ Stop</button>
+              <button id="btnMockStart" class="btn-send" style="height:32px;">Start</button>
+              <button id="btnMockStop" class="btn-small btn-danger-ghost">Stop</button>
               <button id="btnMockRefresh" class="btn-small">↻ Status</button>
             </div>
             <div id="mockStatusBox" class="chain-box" style="margin-top:8px;">
               <div class="chain-box-title">Status</div>
               <div id="mockStatusText" class="badge">Parado</div>
-              <div id="mockUrlText" style="margin-top:6px; font-family:var(--font-mono); word-break:break-all;"></div>
+              <div id="mockUrlText" style="margin-top:8px; font-family:var(--font-mono); word-break:break-all;"></div>
               <div id="mockRoutesList" style="margin-top:8px; max-height:120px; overflow:auto;"></div>
             </div>
             <div class="chain-box" style="margin-top:8px;">
@@ -193,7 +193,7 @@
       saveBtn.type = 'button';
       saveBtn.className = 'btn-small';
       saveBtn.title = 'Salvar resposta atual como exemplo de Mock desta requisição';
-      saveBtn.textContent = '🎭 Exemplo';
+      saveBtn.textContent = 'Exemplo';
       toolbar.appendChild(saveBtn);
 
       saveBtn.addEventListener('click', async () => {

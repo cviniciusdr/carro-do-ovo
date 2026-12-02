@@ -48,11 +48,11 @@ function renderRequestHistoryPane(tab) {
     });
     items.sort((a, b) => String(b.entry.timestamp || '').localeCompare(String(a.entry.timestamp || '')));
     if (badgeResHistory) badgeResHistory.textContent = items.length ? `(${items.length} global)` : '';
-    if (titleSpan) titleSpan.textContent = `🕒 Histórico Global — ${items.length} execuções em ${state.tabs.length} abas`;
+    if (titleSpan) titleSpan.textContent = `Histórico Global — ${items.length} execuções em ${state.tabs.length} abas`;
   } else {
     items = hist.map((e, idx) => ({ entry: e, idx, ownerTab: tab })).filter((it) => matchEntry(it.entry));
     if (badgeResHistory) badgeResHistory.textContent = hist.length > 0 ? `(${hist.length})` : '';
-    if (titleSpan) titleSpan.textContent = `🕒 Histórico Individual de "${tab.name || tab.url || 'Requisição'}" (${hist.length} execuções)`;
+    if (titleSpan) titleSpan.textContent = `Histórico Individual de "${tab.name || tab.url || 'Requisição'}" (${hist.length} execuções)`;
   }
 
   listEl.innerHTML = '';
@@ -71,16 +71,16 @@ function renderRequestHistoryPane(tab) {
     const infoSpan = document.createElement('span');
     infoSpan.style.flex = '1';
     infoSpan.innerHTML = `
-      ${globalMode ? `<span style="color:var(--accent);font-size:11px;margin-right:6px;">${escapeHtml(ownerTab?.name || ownerTab?.url || 'aba')}</span>` : ''}
+      ${globalMode ? `<span style="color:var(--accent);font-size:var(--text-2xs);margin-right:8px;">${escapeHtml(ownerTab?.name || ownerTab?.url || 'aba')}</span>` : ''}
       <span class="${statusBadgeClass}">${escapeHtml(statusLabel)}</span>
-      <span class="method-badge method-${escapeHtml(entry.method || 'GET')}" style="margin-left:6px;">${escapeHtml(entry.method || 'GET')}</span>
+      <span class="method-badge method-${escapeHtml(entry.method || 'GET')}" style="margin-left:8px;">${escapeHtml(entry.method || 'GET')}</span>
       <strong>${escapeHtml(entry.resolvedUrl || entry.url || '')}</strong>
-      <span style="color: var(--text-secondary); margin-left: 8px;">⏱ ${entry.timeMs || 0} ms • ${formatBytes(entry.sizeBytes || 0)} • 🕒 ${escapeHtml(formatHistoryTimestamp(entry.timestamp))}</span>
+      <span style="color: var(--text-secondary); margin-left: 8px;">${entry.timeMs || 0} ms • ${formatBytes(entry.sizeBytes || 0)} • ${escapeHtml(formatHistoryTimestamp(entry.timestamp))}</span>
     `;
 
     const viewResBtn = document.createElement('button');
     viewResBtn.className = 'btn-small';
-    viewResBtn.textContent = '👁 Ver Resposta';
+    viewResBtn.textContent = 'Ver Resposta';
     viewResBtn.title = 'Carregar a resposta desta execução no visualizador';
     viewResBtn.addEventListener('click', () => {
       if (entry.response) {
@@ -128,7 +128,7 @@ function renderRequestHistoryPane(tab) {
 
     const diffBtn = document.createElement('button');
     diffBtn.className = 'btn-small';
-    diffBtn.textContent = '🔀 Diff c/ Atual';
+    diffBtn.textContent = 'Diff c/ Atual';
     diffBtn.title = 'Comparar o JSON/Body desta execução histórica com a resposta atual da requisição';
     diffBtn.addEventListener('click', () => {
       openHistoryDiffModal(ownerTab, entry);
@@ -185,15 +185,15 @@ function openHistoryDiffModal(tab, histEntry) {
     } else {
       if (oLine !== undefined) {
         const delDiv = document.createElement('div');
-        delDiv.style.backgroundColor = 'rgba(239, 68, 68, 0.14)';
-        delDiv.style.color = 'var(--diff-del-text, #f87171)';
+        delDiv.style.backgroundColor = 'color-mix(in oklab, var(--status-err) 14%, transparent)';
+        delDiv.style.color = 'var(--diff-del-text)';
         delDiv.textContent = `- ${oLine}`;
         diffPre.appendChild(delDiv);
       }
       if (nLine !== undefined) {
         const addDiv = document.createElement('div');
-        addDiv.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
-        addDiv.style.color = 'var(--diff-add-text, #34d399)';
+        addDiv.style.backgroundColor = 'color-mix(in oklab, var(--status-ok) 14%, transparent)';
+        addDiv.style.color = 'var(--diff-add-text)';
         addDiv.textContent = `+ ${nLine}`;
         diffPre.appendChild(addDiv);
       }

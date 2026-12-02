@@ -285,7 +285,7 @@ function applyTheme(theme) {
   try { localStorage.setItem('ovofrito_theme', normalized); } catch {}
   const btn = document.getElementById('btnToggleTheme');
   if (btn) {
-    btn.textContent = normalized === 'dark' ? '☀ Tema: Escuro (Mudar p/ Claro)' : '🌙 Tema: Claro (Mudar p/ Escuro)';
+    btn.textContent = normalized === 'dark' ? 'Tema: Escuro (Mudar p/ Claro)' : 'Tema: Claro (Mudar p/ Escuro)';
   }
 }
 

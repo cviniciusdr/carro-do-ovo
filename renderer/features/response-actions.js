@@ -10,7 +10,7 @@
     menuEl = document.createElement('div');
     menuEl.id = 'responseJsonContextMenu';
     menuEl.className = 'hidden';
-    menuEl.style.cssText = 'position:fixed;z-index:10000;background:var(--bg-secondary,#1e1e2e);border:1px solid var(--border-color,#333);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;min-width:220px;font-size:12px;';
+    menuEl.style.cssText = 'position:fixed;z-index:10000;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:6px;box-shadow:0 8px 24px color-mix(in oklab, var(--color-shadow) 100%, transparent);padding:4px;min-width:220px;font-size:var(--text-xs);';
     document.body.appendChild(menuEl);
     document.addEventListener('mousedown', (e) => {
       if (menuEl && !menuEl.contains(e.target)) menuEl.classList.add('hidden');
@@ -77,21 +77,21 @@
     const m = ensureMenu();
     m.innerHTML = '';
     const title = document.createElement('div');
-    title.style.cssText = 'padding:4px 8px;font-size:11px;opacity:.7;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px;word-break:break-all;';
+    title.style.cssText = 'padding:4px 8px;font-size:var(--text-2xs);opacity:.7;border-bottom:1px solid var(--border-color);margin-bottom:4px;word-break:break-all;';
     title.textContent = `json.${jsonPath}`;
     m.appendChild(title);
 
     const actions = [
-      { label: '🔗 Salvar em variável (Capture)', run: () => addCaptureForPath(jsonPath) },
-      { label: '✅ Criar Assertion (== valor atual)', run: () => addAssertionForPath(jsonPath, value) },
-      { label: '📋 Copiar referência {{@Req.json...}}', run: () => copyChainRef(jsonPath) }
+      { label: 'Salvar em variável (Capture)', run: () => addCaptureForPath(jsonPath) },
+      { label: '✓ Criar Assertion (== valor atual)', run: () => addAssertionForPath(jsonPath, value) },
+      { label: 'Copiar referência {{@Req.json...}}', run: () => copyChainRef(jsonPath) }
     ];
     const activeProfile = app()?.getActiveProfile?.();
     if (activeProfile?.database?.enabled === true && window.CDO?.sqlPeekUi?.openDrawer) {
       const leafKey = String(jsonPath || '').split('.').pop().replace(/\[\d+\]/g, '');
       if (leafKey && value !== undefined && (typeof value !== 'object' || value === null)) {
         actions.push({
-          label: `🗄️ Consultar no Banco (${leafKey} = ${value})`,
+          label: `Consultar no Banco (${leafKey} = ${value})`,
           run: () => window.CDO.sqlPeekUi.openDrawer({ key: leafKey, value, path: jsonPath })
         });
       }
@@ -99,9 +99,9 @@
     actions.forEach((act) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.style.cssText = 'display:block;width:100%;text-align:left;padding:6px 8px;background:none;border:none;color:inherit;cursor:pointer;border-radius:4px;';
+      btn.style.cssText = 'display:block;width:100%;text-align:left;padding:8px 8px;background:none;border:none;color:inherit;cursor:pointer;border-radius:4px;';
       btn.textContent = act.label;
-      btn.addEventListener('mouseenter', () => { btn.style.background = 'var(--bg-elevated,#2a2a3e)'; });
+      btn.addEventListener('mouseenter', () => { btn.style.background = 'var(--bg-elevated)'; });
       btn.addEventListener('mouseleave', () => { btn.style.background = ''; });
       btn.addEventListener('click', () => {
         m.classList.add('hidden');

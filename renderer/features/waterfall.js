@@ -23,11 +23,11 @@
       pill = document.createElement('span');
       pill.className = 'meta-pill';
       pill.dataset.waterfall = '1';
-      pill.style.cssText = 'cursor:pointer;font-size:11px;';
+      pill.style.cssText = 'cursor:pointer;font-size:var(--text-2xs);';
       pill.title = 'Waterfall: DNS / TCP / TLS / TTFB / Download';
       meta.appendChild(pill);
     }
-    pill.textContent = `⏱ DNS ${fmt(timings.dnsMs)} · TCP ${fmt(timings.connectMs)} · TLS ${fmt(timings.tlsMs)} · TTFB ${fmt(timings.ttfbMs)} · DL ${fmt(timings.downloadMs)}`;
+    pill.textContent = `DNS ${fmt(timings.dnsMs)} · TCP ${fmt(timings.connectMs)} · TLS ${fmt(timings.tlsMs)} · TTFB ${fmt(timings.ttfbMs)} · DL ${fmt(timings.downloadMs)}`;
   }
 
   function init() {

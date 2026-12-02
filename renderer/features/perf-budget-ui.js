@@ -23,7 +23,7 @@
     const badge = document.createElement('span');
     badge.id = 'perfTrendBadge';
     badge.className = 'perf-trend-badge';
-    badge.style.cssText = 'display:inline-flex; align-items:center; gap:6px; margin-left:6px; vertical-align:middle;';
+    badge.style.cssText = 'display:inline-flex; align-items:center; gap:8px; margin-left:8px; vertical-align:middle;';
 
     const titleText = trend.regressed
       ? `Regressão de latência! Mediana: ${trend.medianMs}ms | P95: ${trend.p95Ms}ms | Δ +${trend.deltaPct}%`
@@ -32,13 +32,13 @@
     badge.title = titleText;
     if (trend.regressed) {
       badge.setAttribute('data-regression', 'true');
-      badge.style.color = '#f59e0b';
+      badge.style.color = 'var(--status-warn)';
     }
 
     const svgHtml = perfTrend.renderSparklineSvg(trend.points, {
       width: 68,
       height: 18,
-      strokeColor: trend.regressed ? '#f59e0b' : 'currentColor'
+      strokeColor: trend.regressed ? 'var(--status-warn)' : 'currentColor'
     });
     badge.innerHTML = svgHtml;
 
@@ -60,8 +60,8 @@
     if (trend.regressed) {
       const warn = document.createElement('span');
       warn.className = 'perf-regression-label';
-      warn.style.cssText = 'font-size:11px; font-weight:600; color:#f59e0b;';
-      warn.textContent = `⚠ +${trend.deltaPct}%`;
+      warn.style.cssText = 'font-size:var(--text-2xs); font-weight:600; color:var(--status-warn);';
+      warn.textContent = `+${trend.deltaPct}%`;
       badge.appendChild(warn);
     }
 

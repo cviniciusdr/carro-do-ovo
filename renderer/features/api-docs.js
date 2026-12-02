@@ -25,7 +25,7 @@
       <div id="apiDocsModal" class="modal-backdrop hidden">
         <div class="modal modal-large">
           <div class="modal-header">
-            <h3>📄 Documentação Estática da Collection</h3>
+            <h3>Documentação Estática da Collection</h3>
             <button id="btnCloseApiDocsModal" class="btn-icon">✕</button>
           </div>
           <div class="modal-body">
@@ -37,8 +37,8 @@
                 <option value="markdown">Markdown (API_DOCS.md)</option>
                 <option value="html">HTML single-file</option>
               </select>
-              <button id="btnApiDocsPreview" class="btn-small">👁 Preview</button>
-              <button id="btnApiDocsDownload" class="btn-send" style="height:32px;">💾 Baixar</button>
+              <button id="btnApiDocsPreview" class="btn-small">Preview</button>
+              <button id="btnApiDocsDownload" class="btn-send" style="height:32px;">Baixar</button>
             </div>
             <pre id="apiDocsPreviewPre" class="response-pre" style="min-height:280px; max-height:460px; overflow:auto;"></pre>
           </div>

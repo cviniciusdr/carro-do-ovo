@@ -60,8 +60,8 @@
   function init() {
     const st = document.createElement('style');
     st.textContent = `
-      #responseBodyPre mark.res-search-hit{background:#7c2d12;color:#fff;border-radius:2px;padding:0 1px}
-      #responseBodyPre mark.res-search-current{background:#f59e0b;color:#000;outline:1px solid #fbbf24}
+      #responseBodyPre mark.res-search-hit{background:color-mix(in oklab, var(--color-warning) 35%, transparent);color:var(--color-ink);border-radius:2px;padding:0 2px}
+      #responseBodyPre mark.res-search-current{background:var(--status-warn);color:var(--color-accent-ink);outline:1px solid var(--status-warn)}
       #responseBodyPre.res-search-active{white-space:pre-wrap;word-break:break-word}
     `;
     document.head.appendChild(st);

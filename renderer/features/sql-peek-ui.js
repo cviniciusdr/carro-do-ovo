@@ -105,41 +105,41 @@
       'display:flex',
       'flex-direction:column',
       'z-index:10020',
-      'background:var(--bg-secondary, #1e1e2e)',
-      'color:var(--text-primary, #e2e8f0)',
-      'border:1px solid var(--border-color, #334155)',
+      'background:var(--bg-secondary)',
+      'color:var(--text-primary)',
+      'border:1px solid var(--border-color)',
       'border-radius:10px',
-      'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
+      'box-shadow:0 16px 40px color-mix(in oklab, var(--color-shadow) 100%, transparent)',
       'overflow:hidden',
-      'font-size:12px'
+      'font-size:var(--text-xs)'
     ].join(';');
 
     drawerEl.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border-color,#334155);gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border-color);gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <strong>🗄️ SQL Peek</strong>
+          <strong>SQL Peek</strong>
           <span id="sqlPeekTargetBadge" style="opacity:0.8;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;">
           <button id="btnSqlPeekRefreshTables" type="button" class="btn-small" title="Recarregar catálogo de tabelas">↻ Atualizar tabelas</button>
           <button id="btnSqlPeekClose" type="button" class="btn-small" title="Fechar">✕</button>
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border-color,#334155);background:rgba(0,0,0,0.12);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border-color);background:color-mix(in oklab, var(--color-shadow) 24%, transparent);">
         <label style="display:flex;align-items:center;gap:4px;">
           <span>Tabela:</span>
-          <select id="sqlPeekTableSelect" class="kv-input" style="min-width:140px;padding:3px 6px;"></select>
+          <select id="sqlPeekTableSelect" class="kv-input" style="min-width:140px;padding:4px 8px;"></select>
         </label>
         <label style="display:flex;align-items:center;gap:4px;">
           <span>Coluna:</span>
-          <select id="sqlPeekColumnSelect" class="kv-input" style="min-width:130px;padding:3px 6px;"></select>
+          <select id="sqlPeekColumnSelect" class="kv-input" style="min-width:130px;padding:4px 8px;"></select>
         </label>
         <button id="btnSqlPeekRun" type="button" class="btn-small">Consultar (LIMIT 20)</button>
-        <span id="sqlPeekMetaInfo" style="margin-left:auto;opacity:0.75;font-size:11px;"></span>
+        <span id="sqlPeekMetaInfo" style="margin-left:auto;opacity:0.75;font-size:var(--text-2xs);"></span>
       </div>
-      <div id="sqlPeekQueryPreview" style="padding:6px 12px;font-family:monospace;font-size:11px;opacity:0.85;border-bottom:1px solid var(--border-color,#334155);word-break:break-all;"></div>
-      <div id="sqlPeekResultsBody" style="flex:1;min-height:120px;overflow:auto;padding:10px 12px;"></div>
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--border-color,#334155);">
+      <div id="sqlPeekQueryPreview" style="padding:8px 12px;font-family:monospace;font-size:var(--text-2xs);opacity:0.85;border-bottom:1px solid var(--border-color);word-break:break-all;"></div>
+      <div id="sqlPeekResultsBody" style="flex:1;min-height:120px;overflow:auto;padding:8px 12px;"></div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--border-color);">
         <button id="btnSqlPeekCreateAssertion" type="button" class="btn-small">+ Criar Post-SQL Assertion com esta query</button>
       </div>
     `;
@@ -202,7 +202,7 @@
   function renderError(msg) {
     const body = drawerEl?.querySelector('#sqlPeekResultsBody');
     if (body) {
-      body.innerHTML = `<div style="color:#f87171;padding:8px;border:1px solid rgba(248,113,113,0.35);border-radius:6px;">❌ ${escapeHtml(msg)}</div>`;
+      body.innerHTML = `<div style="color:var(--status-err);padding:8px;border:1px solid color-mix(in oklab, var(--status-err) 35%, transparent);border-radius:6px;">✕ ${escapeHtml(msg)}</div>`;
     }
   }
 
@@ -214,17 +214,17 @@
       return;
     }
     const cols = Array.from(new Set(rows.flatMap((r) => (r && typeof r === 'object' ? Object.keys(r) : []))));
-    const headHtml = cols.map((c) => `<th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border-color,#334155);white-space:nowrap;">${escapeHtml(c)}</th>`).join('');
+    const headHtml = cols.map((c) => `<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border-color);white-space:nowrap;">${escapeHtml(c)}</th>`).join('');
     const rowsHtml = rows.map((row) => {
       const cells = cols.map((c) => {
         const raw = row?.[c];
         const text = raw === null ? 'NULL' : typeof raw === 'object' ? JSON.stringify(raw) : String(raw ?? '');
-        return `<td style="padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.06);font-family:monospace;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(text)}">${escapeHtml(text)}</td>`;
+        return `<td style="padding:4px 8px;border-bottom:1px solid var(--border-color);font-family:monospace;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(text)}">${escapeHtml(text)}</td>`;
       }).join('');
       return `<tr>${cells}</tr>`;
     }).join('');
 
-    body.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    body.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:var(--text-2xs);"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
   }
 
   function populateColumnSelector(tables, selectedTable, preferredColumn = '') {

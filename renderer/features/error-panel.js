@@ -28,7 +28,7 @@
     if (!anchor) return null;
     panel = document.createElement('div');
     panel.id = 'errorHintPanel';
-    panel.style.cssText = 'display:none;margin:0 0 8px;padding:10px 12px;border-radius:8px;border:1px solid #e67e55;background:rgba(230,126,85,.08);font-size:13px';
+    panel.style.cssText = 'display:none;margin:0 0 8px;padding:8px 12px;border-radius:8px;border:1px solid var(--status-warn);background:color-mix(in oklab, var(--status-warn) 8%, transparent);font-size:var(--text-sm)';
     anchor.parentNode.insertBefore(panel, anchor);
     return panel;
   }
@@ -61,7 +61,7 @@
     title.textContent = hint.title;
     p.appendChild(title);
     const msg = document.createElement('div');
-    msg.style.cssText = 'color:var(--text-secondary);margin-bottom:6px';
+    msg.style.cssText = 'color:var(--text-secondary);margin-bottom:8px';
     msg.textContent = hint.message;
     p.appendChild(msg);
 
@@ -89,7 +89,7 @@
       det.appendChild(sum);
       const pre = document.createElement('pre');
       pre.className = 'response-pre';
-      pre.style.cssText = 'max-height:160px;overflow:auto;font-size:11px;margin-top:4px';
+      pre.style.cssText = 'max-height:160px;overflow:auto;font-size:var(--text-2xs);margin-top:4px';
       pre.textContent = JSON.stringify({ code, error: res.error, status: res.status, statusText: res.statusText, timeMs: res.timeMs }, null, 2);
       det.appendChild(pre);
       p.appendChild(det);

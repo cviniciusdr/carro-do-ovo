@@ -113,7 +113,7 @@
 
         const right = document.createElement('span');
         right.textContent = `${v.scope} • ${v.value.slice(0, 28)}`;
-        right.style.cssText = 'font-size:11px; color:var(--text-secondary);';
+        right.style.cssText = 'font-size:var(--text-2xs); color:var(--text-secondary);';
 
         btn.append(left, right);
         btn.addEventListener('click', () => {

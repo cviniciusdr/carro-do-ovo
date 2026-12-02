@@ -13,14 +13,14 @@
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="wsModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>🔌 WebSocket Client</h3><button id="btnCloseWsModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>WebSocket Client</h3><button id="btnCloseWsModal" class="btn-icon">✕</button></div>
         <div class="modal-body">
           <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
             <input id="wsUrlInput" class="text-input" style="flex:1;min-width:260px;" placeholder="ws://127.0.0.1:8080/socket ou wss://..." />
             <button id="btnWsConnect" class="btn-send" style="height:32px;">Conectar</button>
             <button id="btnWsDisconnect" class="btn-small btn-danger-ghost">Desconectar</button>
             <select id="wsSaveCollectionSelect" class="select-input" style="min-width:150px;"></select>
-            <button id="btnWsSaveTemplate" class="btn-small">💾 Salvar Template</button>
+            <button id="btnWsSaveTemplate" class="btn-small">Salvar Template</button>
           </div>
           <div class="chain-grid" style="margin-top:8px;">
             <input id="wsMessageInput" class="text-input" placeholder="Mensagem para enviar..." />
