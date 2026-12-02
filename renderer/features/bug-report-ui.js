@@ -114,25 +114,25 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Reportar Bug (Bug Report Pack)</h3>
-            <button id="btnCloseBugReportModal" class="btn-icon" type="button" title="Fechar">✕</button>
+            <button id="btnCloseBugReportModal" class="btn-icon" type="button" title="Fechar" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="modal-body s-d-flex s-dir-column s-gap-xs">
             <div>
-              <label for="bugReportNotes" style="display:block; margin-bottom:4px;">Notas / Passos para reproduzir:</label>
+              <label class="s-d-block s-mb-2xs" for="bugReportNotes">Notas / Passos para reproduzir:</label>
               <textarea id="bugReportNotes" class="text-input" rows="3" placeholder="Descreva o comportamento observado, passos e resultado esperado..."></textarea>
             </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-              <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:var(--text-xs);">
+            <div class="s-d-flex s-ai-center s-jc-space-between s-wrap-wrap s-gap-xs">
+              <label class="s-d-inline-flex s-ai-center s-gap-xs s-cur-pointer s-fs-xs">
                 <input id="bugReportMaskPii" type="checkbox" />
                 Mascarar PII (e-mail, CPF, telefone)
               </label>
-              <div class="chain-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <div class="chain-actions s-d-flex s-gap-xs s-wrap-wrap">
                 <button id="btnBugReportCopyMd" class="btn-small" type="button">Copiar Markdown</button>
                 <button id="btnBugReportDownloadHtml" class="btn-small" type="button">Baixar HTML Offline</button>
                 <button id="btnBugReportDownloadOvo" class="btn-small" type="button">Baixar .ovo Reproduzível</button>
               </div>
             </div>
-            <pre id="bugReportPreviewPre" class="response-pre" style="min-height:220px; max-height:340px;"></pre>
+            <pre id="bugReportPreviewPre" class="response-pre s-minh-220 s-maxh-340"></pre>
           </div>
         </div>
       </div>

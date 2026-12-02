@@ -9,8 +9,8 @@
     if (overlay) return overlay;
     overlay = document.createElement('div');
     overlay.id = 'fileDropOverlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:var(--z-dropzone, 1500);display:none;align-items:center;justify-content:center;background:color-mix(in oklab, var(--color-shadow) 100%, transparent);border:3px dashed var(--accent);pointer-events:none;';
-    overlay.innerHTML = '<div style="font-size:var(--text-lg);font-weight:600;color:var(--color-ink);background:color-mix(in oklab, var(--color-shadow) 100%, transparent);padding:12px 24px;border-radius:10px;">Solte o arquivo aqui (.ovo, .bru, cURL, OpenAPI)</div>';
+    overlay.classList.add('file-drop-overlay');
+    overlay.innerHTML = '<div class="s-fs-lg s-fw-600 s-c-ink s-bg-color-shadow-100 s-p-sm-lg s-r-radius">Solte o arquivo aqui (.ovo, .bru, cURL, OpenAPI)</div>';
     document.body.appendChild(overlay);
     return overlay;
   }

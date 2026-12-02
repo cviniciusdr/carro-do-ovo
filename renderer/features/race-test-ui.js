@@ -22,7 +22,7 @@
 
     const profile = app.getActiveProfile?.();
     if (profile?.isProduction === true) {
-      out.innerHTML = '<div class="test-badge-fail" style="padding:8px;">Bloqueado: Race Condition Burst não pode ser executado com Profile de Produção ativo (RACE_BLOCKED_IN_PROD).</div>';
+      out.innerHTML = '<div class="test-badge-fail s-p-xs">Bloqueado: Race Condition Burst não pode ser executado com Profile de Produção ativo (RACE_BLOCKED_IN_PROD).</div>';
       return;
     }
 
@@ -52,12 +52,12 @@
         isProduction: Boolean(profile?.isProduction)
       });
     } catch (err) {
-      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">✕ Erro IPC: ${String(err?.message || err)}</div>`;
+      out.innerHTML = `<div class="test-badge-fail s-p-xs">✕ Erro IPC: ${String(err?.message || err)}</div>`;
       return;
     }
 
     if (!res?.ok) {
-      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">✕ ${res?.error?.code || 'ERRO'}: ${res?.error?.message || 'Falha ao executar rajada.'}</div>`;
+      out.innerHTML = `<div class="test-badge-fail s-p-xs">✕ ${res?.error?.code || 'ERRO'}: ${res?.error?.message || 'Falha ao executar rajada.'}</div>`;
       return;
     }
 
@@ -78,7 +78,7 @@
         }
       }
       if (sqlLogs.length > 0) {
-        postSqlHtml = `<div style="margin-top:8px; font-size:var(--text-2xs);"><strong>Post-SQL:</strong> ${sqlLogs.join(' | ')}</div>`;
+        postSqlHtml = `<div class="s-mt-xs s-fs-2xs"><strong>Post-SQL:</strong> ${sqlLogs.join(' | ')}</div>`;
       }
     }
 
@@ -92,11 +92,11 @@
       .join(', ');
 
     const rowsHtml = (res.responses || [])
-      .map((r) => `<tr><td style="padding:4px;">#${r.index + 1}</td><td style="padding:4px;">${r.status || 'ERR'}</td><td style="padding:4px;">${r.timeMs}ms</td><td style="padding:4px; font-family:monospace;">${String(r.bodyPreview || r.error || '').slice(0, 80).replace(/</g, '&lt;')}</td></tr>`)
+      .map((r) => `<tr><td class="s-p-2xs">#${r.index + 1}</td><td class="s-p-2xs">${r.status || 'ERR'}</td><td class="s-p-2xs">${r.timeMs}ms</td><td class="s-p-2xs s-ff-font-mono">${String(r.bodyPreview || r.error || '').slice(0, 80).replace(/</g, '&lt;')}</td></tr>`)
       .join('');
 
     out.innerHTML = `
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <div class="s-d-flex s-ai-center s-gap-xs s-wrap-wrap s-mb-xs">
         ${verdict}
         <span class="badge">Disparos: ${s.total}</span>
         <span class="badge">2xx: ${s.successCount} (máx. ${res.expectedSuccessMax})</span>
@@ -104,9 +104,9 @@
         <span class="badge">Status: ${dist}</span>
       </div>
       ${postSqlHtml}
-      <div style="max-height:260px; overflow:auto; border:1px solid var(--border-color); border-radius:6px;">
-        <table style="width:100%; border-collapse:collapse; font-size:var(--text-2xs);">
-          <thead><tr><th style="text-align:left;padding:4px;">#</th><th style="text-align:left;padding:4px;">Status</th><th style="text-align:left;padding:4px;">Tempo</th><th style="text-align:left;padding:4px;">Preview</th></tr></thead>
+      <div class="s-maxh-260 s-ov-auto s-bd-1-solid-border-color s-r-control">
+        <table class="s-w-100 s-border-collapse-collapse s-fs-2xs">
+          <thead><tr><th class="s-ta-left s-p-2xs">#</th><th class="s-ta-left s-p-2xs">Status</th><th class="s-ta-left s-p-2xs">Tempo</th><th class="s-ta-left s-p-2xs">Preview</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
@@ -129,19 +129,19 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Race Condition Burst (Testador de Idempotência)</h3>
-            <button id="btnCloseRaceTestModal" class="btn-icon" type="button" title="Fechar">✕</button>
+            <button id="btnCloseRaceTestModal" class="btn-icon" type="button" title="Fechar" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+          <div class="modal-body s-d-flex s-dir-column s-gap-xs">
+            <div class="s-d-flex s-gap-sm s-wrap-wrap s-ai-flex-end">
               <div>
-                <label for="raceConcurrencyInput" style="font-size:var(--text-2xs); display:block;">Quantidade na rajada (2–50):</label>
-                <input id="raceConcurrencyInput" type="number" class="text-input" min="2" max="50" value="10" style="width:120px;" />
+                <label class="s-fs-2xs s-d-block" for="raceConcurrencyInput">Quantidade na rajada (2–50):</label>
+                <input id="raceConcurrencyInput" type="number" class="text-input s-w-120" min="2" max="50" value="10" />
               </div>
               <div>
-                <label for="raceExpectedMaxInput" style="font-size:var(--text-2xs); display:block;">Máximo de 2xx esperados:</label>
-                <input id="raceExpectedMaxInput" type="number" class="text-input" min="0" max="50" value="1" style="width:120px;" />
+                <label class="s-fs-2xs s-d-block" for="raceExpectedMaxInput">Máximo de 2xx esperados:</label>
+                <input id="raceExpectedMaxInput" type="number" class="text-input s-w-120" min="0" max="50" value="1" />
               </div>
-              <label style="display:inline-flex; align-items:center; gap:8px; font-size:var(--text-xs); cursor:pointer;">
+              <label class="s-d-inline-flex s-ai-center s-gap-xs s-fs-xs s-cur-pointer">
                 <input id="raceRunPostSqlCheckbox" type="checkbox" />
                 Executar Post-SQL da requisição após a rajada
               </label>

@@ -42,31 +42,31 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Live Folder Sync (.ovo)</h3>
-            <button id="btnCloseSyncModal" class="btn-icon">✕</button>
+            <button id="btnCloseSyncModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
             <div class="env-profile-config-card">
-              <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
+              <div class="pane-header s-wrap-wrap s-gap-xs">
                 <label>Collection:</label>
-                <select id="syncCollectionSelect" class="select-input" style="min-width:220px;"></select>
+                <select id="syncCollectionSelect" class="select-input s-minw-220"></select>
                 <label>Pasta:</label>
-                <input id="syncDirInput" type="text" class="text-input" style="flex:1; min-width:220px;" placeholder="C:\\projetos\\api-collection" />
+                <input id="syncDirInput" type="text" class="text-input s-flex-1 s-minw-220" placeholder="C:\\projetos\\api-collection" />
                 <button id="btnSyncPickFolder" class="btn-small">Escolher</button>
               </div>
-              <div class="chain-actions" style="margin-top:8px;">
-                <button id="btnSyncEnable" class="btn-send" style="height:32px;">Ativar Sync</button>
+              <div class="chain-actions s-mt-xs">
+                <button id="btnSyncEnable" class="btn-send s-h-32">Ativar Sync</button>
                 <button id="btnSyncFlush" class="btn-small">Flush p/ Disco</button>
                 <button id="btnSyncDisable" class="btn-small btn-danger-ghost">Desativar</button>
-                <button id="btnSyncStatus" class="btn-small">↻ Status</button>
+                <button id="btnSyncStatus" class="btn-small">${window.CDO?.icons?.svg?.('refresh') || ''} Status</button>
               </div>
-              <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:8px;">
+              <div class="s-fs-xs s-c-secondary s-mt-xs">
                 Um arquivo <code>.ovo</code> por request + <code>collection.ovo</code>. Variáveis secretas são exportadas sem valor. Edições externas na pasta atualizam a Collection.
               </div>
             </div>
-            <div id="syncStatusBox" class="chain-box" style="margin-top:8px;">
+            <div id="syncStatusBox" class="chain-box s-mt-xs">
               <div class="chain-box-title">Status</div>
               <div id="syncStatusText" class="badge">Sem sync ativo</div>
-              <div id="syncStatusDetail" style="margin-top:8px; font-family:var(--font-mono); word-break:break-all;"></div>
+              <div class="s-mt-xs s-ff-font-mono s-wb-break-all" id="syncStatusDetail"></div>
             </div>
           </div>
         </div>

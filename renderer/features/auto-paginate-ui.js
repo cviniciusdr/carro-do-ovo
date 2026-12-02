@@ -137,11 +137,11 @@
     const popover = document.createElement('div');
     popover.id = 'autoPaginatePopover';
     popover.className = 'cdo-menu-popover hidden';
-    popover.style.cssText = 'padding:8px; min-width:200px; display:flex; flex-direction:column; gap:8px;';
+    popover.classList.add('s-p-xs', 's-minw-200', 's-d-flex', 's-dir-column', 's-gap-xs');
     popover.innerHTML = `
-      <label for="autoPaginateMaxPages" style="font-size:var(--text-2xs);">Máx. páginas (1–100):</label>
+      <label class="s-fs-2xs" for="autoPaginateMaxPages">Máx. páginas (1–100):</label>
       <input id="autoPaginateMaxPages" type="number" class="text-input" min="1" max="100" value="10" />
-      <div style="display:flex; gap:8px;">
+      <div class="s-d-flex s-gap-xs">
         <button id="btnStartAutoPaginate" type="button" class="btn-primary btn-small">Iniciar</button>
         <button id="btnStopAutoPaginate" type="button" class="btn-small hidden">Parar</button>
       </div>

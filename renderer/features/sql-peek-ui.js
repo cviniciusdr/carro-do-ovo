@@ -96,50 +96,34 @@
     drawerEl = document.createElement('div');
     drawerEl.id = 'sqlPeekDrawer';
     drawerEl.className = 'hidden';
-    drawerEl.style.cssText = [
-      'position:fixed',
-      'right:16px',
-      'bottom:16px',
-      'width:min(680px, calc(100vw - 32px))',
-      'max-height:70vh',
-      'display:flex',
-      'flex-direction:column',
-      'z-index:10020',
-      'background:var(--bg-secondary)',
-      'color:var(--text-primary)',
-      'border:1px solid var(--border-color)',
-      'border-radius:10px',
-      'box-shadow:0 16px 40px color-mix(in oklab, var(--color-shadow) 100%, transparent)',
-      'overflow:hidden',
-      'font-size:var(--text-xs)'
-    ].join(';');
+    drawerEl.classList.add('sql-peek-drawer');
 
     drawerEl.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border-color);gap:8px;">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <div class="s-d-flex s-ai-center s-jc-space-between s-p-xs-sm s-bdb-1-solid-border-color s-gap-xs">
+        <div class="s-d-flex s-ai-center s-gap-xs s-minw-0">
           <strong>SQL Peek</strong>
-          <span id="sqlPeekTargetBadge" style="opacity:0.8;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <span class="s-op-0-8 s-ff-font-mono s-ov-hidden s-to-ellipsis s-ws-nowrap" id="sqlPeekTargetBadge"></span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button id="btnSqlPeekRefreshTables" type="button" class="btn-small" title="Recarregar catálogo de tabelas">↻ Atualizar tabelas</button>
-          <button id="btnSqlPeekClose" type="button" class="btn-small" title="Fechar">✕</button>
+        <div class="s-d-flex s-ai-center s-gap-xs">
+          <button id="btnSqlPeekRefreshTables" type="button" class="btn-small" title="Recarregar catálogo de tabelas">${window.CDO?.icons?.svg?.('refresh') || ''} Atualizar tabelas</button>
+          <button id="btnSqlPeekClose" type="button" class="btn-small" title="Fechar" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border-color);background:color-mix(in oklab, var(--color-shadow) 24%, transparent);">
-        <label style="display:flex;align-items:center;gap:4px;">
+      <div class="s-d-flex s-wrap-wrap s-ai-center s-gap-xs s-p-xs-sm s-bdb-1-solid-border-color s-bg-color-shadow-24">
+        <label class="s-d-flex s-ai-center s-gap-2xs">
           <span>Tabela:</span>
-          <select id="sqlPeekTableSelect" class="kv-input" style="min-width:140px;padding:4px 8px;"></select>
+          <select id="sqlPeekTableSelect" class="kv-input s-minw-140 s-p-2xs-xs"></select>
         </label>
-        <label style="display:flex;align-items:center;gap:4px;">
+        <label class="s-d-flex s-ai-center s-gap-2xs">
           <span>Coluna:</span>
-          <select id="sqlPeekColumnSelect" class="kv-input" style="min-width:130px;padding:4px 8px;"></select>
+          <select id="sqlPeekColumnSelect" class="kv-input s-minw-130 s-p-2xs-xs"></select>
         </label>
         <button id="btnSqlPeekRun" type="button" class="btn-small">Consultar (LIMIT 20)</button>
-        <span id="sqlPeekMetaInfo" style="margin-left:auto;opacity:0.75;font-size:var(--text-2xs);"></span>
+        <span class="s-ml-auto s-op-0-75 s-fs-2xs" id="sqlPeekMetaInfo"></span>
       </div>
-      <div id="sqlPeekQueryPreview" style="padding:8px 12px;font-family:monospace;font-size:var(--text-2xs);opacity:0.85;border-bottom:1px solid var(--border-color);word-break:break-all;"></div>
-      <div id="sqlPeekResultsBody" style="flex:1;min-height:120px;overflow:auto;padding:8px 12px;"></div>
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--border-color);">
+      <div class="s-p-xs-sm s-ff-font-mono s-fs-2xs s-op-0-85 s-bdb-1-solid-border-color s-wb-break-all" id="sqlPeekQueryPreview"></div>
+      <div class="s-flex-1 s-minh-120 s-ov-auto s-p-xs-sm" id="sqlPeekResultsBody"></div>
+      <div class="s-d-flex s-ai-center s-jc-flex-end s-gap-xs s-p-xs-sm s-bdt-1-solid-border-color">
         <button id="btnSqlPeekCreateAssertion" type="button" class="btn-small">+ Criar Post-SQL Assertion com esta query</button>
       </div>
     `;
@@ -195,14 +179,14 @@
   function renderLoading(msg) {
     const body = drawerEl?.querySelector('#sqlPeekResultsBody');
     if (body) {
-      body.innerHTML = `<div style="opacity:0.75;padding:12px 0;">${escapeHtml(msg)}</div>`;
+      body.innerHTML = `<div class="s-op-0-75 s-p-sm-0">${escapeHtml(msg)}</div>`;
     }
   }
 
   function renderError(msg) {
     const body = drawerEl?.querySelector('#sqlPeekResultsBody');
     if (body) {
-      body.innerHTML = `<div style="color:var(--status-err);padding:8px;border:1px solid color-mix(in oklab, var(--status-err) 35%, transparent);border-radius:6px;">✕ ${escapeHtml(msg)}</div>`;
+      body.innerHTML = `<div class="s-c-err s-p-xs s-bd-1-solid-status-err-35 s-r-control">✕ ${escapeHtml(msg)}</div>`;
     }
   }
 
@@ -210,21 +194,21 @@
     const body = drawerEl?.querySelector('#sqlPeekResultsBody');
     if (!body) return;
     if (!Array.isArray(rows) || rows.length === 0) {
-      body.innerHTML = '<div style="opacity:0.75;padding:12px 0;">Nenhum registro encontrado para este valor.</div>';
+      body.innerHTML = '<div class="s-op-0-75 s-p-sm-0">Nenhum registro encontrado para este valor.</div>';
       return;
     }
     const cols = Array.from(new Set(rows.flatMap((r) => (r && typeof r === 'object' ? Object.keys(r) : []))));
-    const headHtml = cols.map((c) => `<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border-color);white-space:nowrap;">${escapeHtml(c)}</th>`).join('');
+    const headHtml = cols.map((c) => `<th class="s-ta-left s-p-2xs-xs s-bdb-1-solid-border-color s-ws-nowrap">${escapeHtml(c)}</th>`).join('');
     const rowsHtml = rows.map((row) => {
       const cells = cols.map((c) => {
         const raw = row?.[c];
         const text = raw === null ? 'NULL' : typeof raw === 'object' ? JSON.stringify(raw) : String(raw ?? '');
-        return `<td style="padding:4px 8px;border-bottom:1px solid var(--border-color);font-family:monospace;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(text)}">${escapeHtml(text)}</td>`;
+        return `<td class="s-p-2xs-xs s-bdb-1-solid-border-color s-ff-font-mono s-maxw-260 s-ov-hidden s-to-ellipsis s-ws-nowrap" title="${escapeHtml(text)}">${escapeHtml(text)}</td>`;
       }).join('');
       return `<tr>${cells}</tr>`;
     }).join('');
 
-    body.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:var(--text-2xs);"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    body.innerHTML = `<table class="s-w-100 s-border-collapse-collapse s-fs-2xs"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
   }
 
   function populateColumnSelector(tables, selectedTable, preferredColumn = '') {

@@ -13,20 +13,20 @@
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="wsModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>WebSocket Client</h3><button id="btnCloseWsModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>WebSocket Client</h3><button id="btnCloseWsModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button></div>
         <div class="modal-body">
-          <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
-            <input id="wsUrlInput" class="text-input" style="flex:1;min-width:260px;" placeholder="ws://127.0.0.1:8080/socket ou wss://..." />
-            <button id="btnWsConnect" class="btn-send" style="height:32px;">Conectar</button>
+          <div class="pane-header s-wrap-wrap s-gap-xs">
+            <input id="wsUrlInput" class="text-input s-flex-1 s-minw-260" placeholder="ws://127.0.0.1:8080/socket ou wss://..." />
+            <button id="btnWsConnect" class="btn-send s-h-32">Conectar</button>
             <button id="btnWsDisconnect" class="btn-small btn-danger-ghost">Desconectar</button>
-            <select id="wsSaveCollectionSelect" class="select-input" style="min-width:150px;"></select>
+            <select id="wsSaveCollectionSelect" class="select-input s-minw-150"></select>
             <button id="btnWsSaveTemplate" class="btn-small">Salvar Template</button>
           </div>
-          <div class="chain-grid" style="margin-top:8px;">
+          <div class="chain-grid s-mt-xs">
             <input id="wsMessageInput" class="text-input" placeholder="Mensagem para enviar..." />
             <button id="btnWsSend" class="btn-small">Enviar</button>
           </div>
-          <pre id="wsLogPre" class="response-pre" style="min-height:220px;margin-top:8px;"></pre>
+          <pre id="wsLogPre" class="response-pre s-minh-220 s-mt-xs"></pre>
         </div>
       </div></div>`);
 

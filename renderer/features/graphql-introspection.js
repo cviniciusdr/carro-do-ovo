@@ -23,13 +23,13 @@
 
     document.body.insertAdjacentHTML('beforeend', `
       <div id="gqlModal" class="modal-backdrop hidden"><div class="modal modal-large">
-        <div class="modal-header"><h3>GraphQL Schema Introspection</h3><button id="btnCloseGqlModal" class="btn-icon">✕</button></div>
+        <div class="modal-header"><h3>GraphQL Schema Introspection</h3><button id="btnCloseGqlModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button></div>
         <div class="modal-body">
-          <div class="pane-header" style="flex-wrap:wrap;gap:8px;">
-            <span id="gqlStatus" style="font-size:var(--text-xs);color:var(--text-secondary);">Envie a requisição GraphQL ativa para introspecção.</span>
-            <button id="btnGqlRun" class="btn-send" style="height:32px;">Introspect</button>
+          <div class="pane-header s-wrap-wrap s-gap-xs">
+            <span class="s-fs-xs s-c-secondary" id="gqlStatus">Envie a requisição GraphQL ativa para introspecção.</span>
+            <button id="btnGqlRun" class="btn-send s-h-32">Introspect</button>
           </div>
-          <div id="gqlSchemaView" class="response-pre" style="min-height:280px;max-height:520px;overflow:auto;margin-top:8px;"></div>
+          <div id="gqlSchemaView" class="response-pre s-minh-280 s-maxh-520 s-ov-auto s-mt-xs"></div>
         </div>
       </div></div>`);
 
@@ -67,7 +67,7 @@
           lines.push(`UNION ${t.name}: ${(t.possibleTypes || []).map((p) => p.name).join(' | ')}`);
         }
       }
-      view.innerHTML = `<pre style="margin:0;white-space:pre-wrap;">${esc(lines.join('\n'))}</pre>`;
+      view.innerHTML = `<pre class="s-m-0 s-ws-pre-wrap">${esc(lines.join('\n'))}</pre>`;
     }
 
     btn.addEventListener('click', () => { modal.classList.remove('hidden'); });

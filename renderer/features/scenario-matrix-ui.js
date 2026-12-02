@@ -26,7 +26,7 @@
     tab.scenarios.forEach((scn, idx) => {
       const row = document.createElement('div');
       row.className = 'assertion-row scenario-row';
-      row.style.cssText = 'display:grid; grid-template-columns:24px 1.4fr 2fr 90px auto; gap:8px; align-items:center;';
+      row.classList.add('s-d-grid', 's-cols-24-1-4fr-2fr-90-auto', 's-gap-xs', 's-ai-center');
 
       const chk = document.createElement('input');
       chk.type = 'checkbox';
@@ -74,7 +74,7 @@
       });
 
       const actions = document.createElement('div');
-      actions.style.cssText = 'display:flex; gap:4px;';
+      actions.classList.add('s-d-flex', 's-gap-2xs');
 
       const runOneBtn = document.createElement('button');
       runOneBtn.type = 'button';
@@ -102,7 +102,8 @@
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn-icon';
-      delBtn.textContent = '✕';
+      delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+      delBtn.setAttribute('aria-label', 'Remover cenário');
       delBtn.addEventListener('click', () => {
         tab.scenarios.splice(idx, 1);
         renderScenariosTable();
@@ -163,12 +164,12 @@
     }
 
     const summary = sm.summarizeScenarioRun(runResults);
-    resultsHost.innerHTML = `<div style="margin-bottom:8px; font-size:var(--text-xs); font-weight:600;">Placar: ${summary.passed}/${summary.total} passaram (${summary.durationMs}ms)</div>`;
+    resultsHost.innerHTML = `<div class="s-mb-xs s-fs-xs s-fw-600">Placar: ${summary.passed}/${summary.total} passaram (${summary.durationMs}ms)</div>`;
 
     for (const r of runResults) {
       const item = document.createElement('div');
       item.className = 'test-result-item';
-      item.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
+      item.classList.add('s-d-flex', 's-ai-center', 's-jc-space-between', 's-gap-xs');
       item.innerHTML = `
         <div>
           <span class="${r.passed ? 'test-badge-pass' : 'test-badge-fail'}">${r.passed ? 'PASS' : 'FAIL'}</span>
@@ -214,7 +215,7 @@
           <button id="btnAddScenario" type="button" class="btn-small">+ Cenário</button>
         </div>
       </div>
-      <div id="scenariosTable" class="kv-table" style="margin-bottom:8px;"></div>
+      <div id="scenariosTable" class="kv-table s-mb-xs"></div>
       <div id="scenariosResultsList" class="res-tests-list"></div>
     `;
     editorEl.appendChild(pane);

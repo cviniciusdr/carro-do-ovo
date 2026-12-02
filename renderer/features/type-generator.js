@@ -18,10 +18,10 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Gerar Tipos da Resposta</h3>
-            <button id="btnCloseTypeGenModal" class="btn-icon">✕</button>
+            <button id="btnCloseTypeGenModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
-            <div class="pane-header" style="gap:8px; flex-wrap:wrap;">
+            <div class="pane-header s-gap-xs s-wrap-wrap">
               <div class="chain-actions">
                 <label for="typeGenLangSelect">Linguagem:</label>
                 <select id="typeGenLangSelect" class="select-input">
@@ -32,11 +32,11 @@
                   <option value="go">Go Struct</option>
                 </select>
                 <label for="typeGenRootInput">Nome raiz:</label>
-                <input id="typeGenRootInput" type="text" class="text-input" style="max-width:160px;" value="Root" />
+                <input id="typeGenRootInput" type="text" class="text-input s-maxw-160" value="Root" />
               </div>
               <button id="btnCopyTypeGen" class="btn-small">Copiar</button>
             </div>
-            <pre id="typeGenOutputPre" class="response-pre" style="min-height:260px;"></pre>
+            <pre id="typeGenOutputPre" class="response-pre s-minh-260"></pre>
           </div>
         </div>
       </div>

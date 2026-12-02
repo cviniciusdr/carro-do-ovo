@@ -180,7 +180,8 @@ function renderKeyValueTable(containerId, rows, onChange, placeholders = { key: 
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.title = 'Remover linha';
     delBtn.addEventListener('click', () => {
       const before = kvSnapshot(rows);
@@ -243,7 +244,7 @@ function renderEnvVarsTable(rows) {
     });
 
     const secretLabel = document.createElement('label');
-    secretLabel.style.fontSize = '11px';
+    secretLabel.style.fontSize = 'var(--text-2xs)';
     secretLabel.style.display = 'inline-flex';
     secretLabel.style.alignItems = 'center';
     secretLabel.style.gap = '4px';
@@ -260,7 +261,8 @@ function renderEnvVarsTable(rows) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       rows.splice(index, 1);
       renderEnvVarsTable(rows);
@@ -368,7 +370,8 @@ function renderMultipartTable(tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       tab.body.formdata.splice(index, 1);
       renderMultipartTable(tab);
@@ -443,7 +446,8 @@ function renderAssertionsTable(tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       tab.assertions.splice(index, 1);
       renderAssertionsTable(tab);
@@ -478,11 +482,10 @@ function renderDbQueriesTable(containerId, rows, phase, tab) {
 
   rows.forEach((row, index) => {
     const card = document.createElement('div');
-    card.style.cssText =
-      'border:1px solid var(--border-color); border-radius:6px; padding:8px; margin-bottom:8px; background:color-mix(in oklab, var(--color-shadow) 70%, transparent); display:flex; flex-direction:column; gap:8px;';
+    card.classList.add('sql-assert-card');
 
     const topRow = document.createElement('div');
-    topRow.style.cssText = 'display:grid; grid-template-columns:22px 1fr 1fr 28px; gap:8px; align-items:center;';
+    topRow.classList.add('sql-assert-row');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -515,7 +518,8 @@ function renderDbQueriesTable(containerId, rows, phase, tab) {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       rows.splice(index, 1);
       renderDbQueriesTable(containerId, rows, phase, tab);
@@ -530,7 +534,7 @@ function renderDbQueriesTable(containerId, rows, phase, tab) {
     const sqlTextarea = document.createElement('textarea');
     sqlTextarea.className = 'code-textarea';
     sqlTextarea.rows = 2;
-    sqlTextarea.style.cssText = 'min-height:48px; font-family:var(--font-mono, monospace); font-size:var(--text-xs);';
+    sqlTextarea.classList.add('s-minh-48', 's-ff-font-mono', 's-fs-xs');
     sqlTextarea.placeholder =
       phase === 'prerequest'
         ? 'SELECT id, email FROM users WHERE status = $1 LIMIT 1'
@@ -836,6 +840,8 @@ function renderActiveRequest() {
   const btnSend = document.getElementById('btnSend');
   btnSend.disabled = !!tab.loading;
   btnSend.textContent = tab.loading ? 'Sending...' : 'Send';
+  // O rótulo acima apaga o aviso de Produção: reaplica.
+  if (!tab.loading) window.CDO?.prodGuard?.refreshProdGuard?.();
 
   renderActiveBadges(tab);
 

@@ -12,7 +12,7 @@
     popup = document.createElement('div');
     popup.id = 'httpHeaderAutocompletePopup';
     popup.className = 'hidden';
-    popup.style.cssText = 'position:fixed;z-index:9999;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:6px;box-shadow:0 6px 20px color-mix(in oklab, var(--color-shadow) 80%, transparent);max-height:220px;overflow-y:auto;min-width:240px;max-width:380px;font-size:var(--text-xs);';
+    popup.classList.add('header-ac-popup');
     document.body.appendChild(popup);
     document.addEventListener('mousedown', (e) => {
       if (popup && !popup.contains(e.target) && e.target !== activeInput) hide();
@@ -35,10 +35,10 @@
 
     items.slice(0, 14).forEach((item) => {
       const row = document.createElement('div');
-      row.style.cssText = 'padding:8px 8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border-color);';
+      row.classList.add('header-ac-row');
       const label = typeof item === 'string' ? item : item.name;
       const desc = typeof item === 'string' ? '' : (item.desc || '');
-      row.innerHTML = `<strong>${window.CDO.app.escapeHtml(label)}</strong>${desc ? `<span style="opacity:.65;font-size:var(--text-2xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${window.CDO.app.escapeHtml(desc)}</span>` : ''}`;
+      row.innerHTML = `<strong>${window.CDO.escape.escapeHtml(label)}</strong>${desc ? `<span class="s-op-65 s-fs-2xs s-ov-hidden s-to-ellipsis s-ws-nowrap">${window.CDO.escape.escapeHtml(desc)}</span>` : ''}`;
       row.addEventListener('mouseenter', () => { row.style.background = 'var(--bg-elevated)'; });
       row.addEventListener('mouseleave', () => { row.style.background = ''; });
       row.addEventListener('mousedown', (e) => {

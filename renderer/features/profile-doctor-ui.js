@@ -47,7 +47,7 @@
 
     const table = document.createElement('table');
     table.className = 'res-table';
-    table.style.cssText = 'width:100%; border-collapse:collapse; font-size:var(--text-xs);';
+    table.classList.add('s-w-100', 's-border-collapse-collapse', 's-fs-xs');
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
@@ -59,7 +59,7 @@
 
     for (const prof of profiles) {
       const th = document.createElement('th');
-      th.style.cssText = 'text-align:left; padding:8px;';
+      th.classList.add('s-ta-left', 's-p-xs');
       const conn = connectivityMap[prof.id];
       th.textContent = conn ? `${prof.name} (${conn})` : prof.name;
       headRow.appendChild(th);
@@ -80,13 +80,13 @@
       for (const key of report.keys) {
         const tr = document.createElement('tr');
         const tdKey = document.createElement('td');
-        tdKey.style.cssText = 'padding:8px; font-family:var(--font-mono, monospace); font-weight:600; border-top:1px solid var(--border-color);';
+        tdKey.classList.add('s-p-xs', 's-ff-font-mono', 's-fw-600', 's-bdt-1-solid-border-color');
         tdKey.textContent = report.orphanKeys.includes(key) ? `${key} (órfã)` : key;
         tr.appendChild(tdKey);
 
         for (const prof of profiles) {
           const td = document.createElement('td');
-          td.style.cssText = 'padding:8px; border-top:1px solid var(--border-color);';
+          td.classList.add('s-p-xs', 's-bdt-1-solid-border-color');
           const cell = report.matrix[key]?.[prof.id];
           if (!cell || !cell.defined) {
             td.style.background = 'color-mix(in oklab, var(--status-err) 12%, transparent)';
@@ -104,7 +104,7 @@
             td.appendChild(addBtn);
           } else {
             const wrap = document.createElement('div');
-            wrap.style.cssText = 'display:flex; align-items:center; gap:4px;';
+            wrap.classList.add('s-d-flex', 's-ai-center', 's-gap-2xs');
             const input = document.createElement('input');
             input.type = cell.secret ? 'password' : 'text';
             input.className = 'kv-input';
@@ -206,17 +206,17 @@
 
     const modalHtml = `
       <div id="profileDoctorModal" class="modal-backdrop hidden">
-        <div class="modal modal-large" style="max-width:960px;">
+        <div class="modal modal-large s-maxw-960">
           <div class="modal-header">
             <h3>Profile Doctor — Matriz Comparativa &amp; Checkup</h3>
-            <button id="btnCloseProfileDoctorModal" class="btn-icon" type="button" title="Fechar">✕</button>
+            <button id="btnCloseProfileDoctorModal" class="btn-icon" type="button" title="Fechar" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-              <div id="profileDoctorSummary" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          <div class="modal-body s-d-flex s-dir-column s-gap-xs">
+            <div class="s-d-flex s-ai-center s-jc-space-between s-wrap-wrap s-gap-xs">
+              <div class="s-d-flex s-gap-xs s-wrap-wrap" id="profileDoctorSummary"></div>
               <button id="btnProfileDoctorTestConn" type="button" class="btn-small">Testar Conectividade dos Profiles</button>
             </div>
-            <div id="profileDoctorTableHost" style="max-height:420px; overflow:auto; border:1px solid var(--border-color); border-radius:6px;"></div>
+            <div class="s-maxh-420 s-ov-auto s-bd-1-solid-border-color s-r-control" id="profileDoctorTableHost"></div>
           </div>
         </div>
       </div>

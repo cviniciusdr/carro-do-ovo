@@ -11,10 +11,7 @@
     container = document.createElement('div');
     container.id = 'uiToastContainer';
     container.setAttribute('aria-live', 'polite');
-    container.style.cssText = [
-      'position:fixed', 'right:16px', 'bottom:16px', 'z-index:var(--z-toast, 1200)',
-      'display:flex', 'flex-direction:column', 'gap:8px', 'max-width:380px'
-    ].join(';');
+    container.classList.add('ui-toast-stack');
     document.body.appendChild(container);
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -44,15 +41,8 @@
     const el = document.createElement('div');
     el.className = 'ui-toast';
     el.setAttribute('role', typeRole(type));
-    el.style.cssText = [
-      'display:flex', 'align-items:center', 'gap:8px',
-      'padding:8px 12px', 'border-radius:8px',
-      'background:var(--popover)', 'color:var(--popover-foreground)',
-      'border:1px solid var(--border)',
-      `border-left:3px solid ${accentColor}`,
-      'box-shadow:0 8px 24px color-mix(in oklab, var(--color-shadow) 70%, transparent)',
-      'font-size:var(--text-sm)'
-    ].join(';');
+    el.classList.add('ui-toast-card');
+    el.style.borderLeftColor = accentColor;
 
     const msg = document.createElement('span');
     msg.style.flex = '1';
@@ -64,7 +54,7 @@
       actionBtn = document.createElement('button');
       actionBtn.type = 'button';
       actionBtn.textContent = action.label;
-      actionBtn.style.cssText = 'background:none;border:1px solid currentColor;border-radius:4px;color:inherit;padding:2px 8px;cursor:pointer;font-size:var(--text-xs)';
+      actionBtn.classList.add('ui-toast-action');
       actionBtn.addEventListener('click', () => {
         dismiss();
         try { action.run(); } catch (e) { console.error(e); }
@@ -74,9 +64,9 @@
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = '×';
+    closeBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '×';
     closeBtn.setAttribute('aria-label', 'Fechar notificação');
-    closeBtn.style.cssText = 'background:none;border:none;color:inherit;cursor:pointer;font-size:var(--text-lg);line-height:1;padding:0 2px';
+    closeBtn.classList.add('ui-toast-close');
     el.appendChild(closeBtn);
 
     let remaining = durationMs;

@@ -23,7 +23,7 @@
       pill = document.createElement('span');
       pill.className = 'meta-pill';
       pill.dataset.waterfall = '1';
-      pill.style.cssText = 'cursor:pointer;font-size:var(--text-2xs);';
+      pill.classList.add('s-cur-pointer', 's-fs-2xs');
       pill.title = 'Waterfall: DNS / TCP / TLS / TTFB / Download';
       meta.appendChild(pill);
     }

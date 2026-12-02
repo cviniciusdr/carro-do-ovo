@@ -42,33 +42,33 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Mock Server Local (127.0.0.1)</h3>
-            <button id="btnCloseMockModal" class="btn-icon">✕</button>
+            <button id="btnCloseMockModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
-            <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
+            <div class="pane-header s-wrap-wrap s-gap-xs">
               <label>Collection:</label>
-              <select id="mockCollectionSelect" class="select-input" style="min-width:220px;"></select>
+              <select id="mockCollectionSelect" class="select-input s-minw-220"></select>
               <label>Porta:</label>
-              <input id="mockPortInput" type="number" class="text-input" style="width:90px;" value="4000" min="0" max="65535" />
+              <input id="mockPortInput" type="number" class="text-input s-w-90" value="4000" min="0" max="65535" />
               <label>Delay (ms):</label>
-              <input id="mockDelayInput" type="number" class="text-input" style="width:75px;" value="0" min="0" max="30000" />
+              <input id="mockDelayInput" type="number" class="text-input s-w-75" value="0" min="0" max="30000" />
               <label>Erro (%):</label>
-              <input id="mockErrorRateInput" type="number" class="text-input" style="width:65px;" value="0" min="0" max="100" />
+              <input id="mockErrorRateInput" type="number" class="text-input s-w-65" value="0" min="0" max="100" />
               <label title="CRUD em memória (POST/GET/PUT/DELETE)"><input id="mockStatefulInput" type="checkbox" /> Stateful</label>
               <label><input id="mockCorsInput" type="checkbox" checked /> CORS</label>
-              <button id="btnMockStart" class="btn-send" style="height:32px;">Start</button>
+              <button id="btnMockStart" class="btn-send s-h-32">Start</button>
               <button id="btnMockStop" class="btn-small btn-danger-ghost">Stop</button>
-              <button id="btnMockRefresh" class="btn-small">↻ Status</button>
+              <button id="btnMockRefresh" class="btn-small">${window.CDO?.icons?.svg?.('refresh') || ''} Status</button>
             </div>
-            <div id="mockStatusBox" class="chain-box" style="margin-top:8px;">
+            <div id="mockStatusBox" class="chain-box s-mt-xs">
               <div class="chain-box-title">Status</div>
               <div id="mockStatusText" class="badge">Parado</div>
-              <div id="mockUrlText" style="margin-top:8px; font-family:var(--font-mono); word-break:break-all;"></div>
-              <div id="mockRoutesList" style="margin-top:8px; max-height:120px; overflow:auto;"></div>
+              <div class="s-mt-xs s-ff-font-mono s-wb-break-all" id="mockUrlText"></div>
+              <div class="s-mt-xs s-maxh-120 s-ov-auto" id="mockRoutesList"></div>
             </div>
-            <div class="chain-box" style="margin-top:8px;">
+            <div class="chain-box s-mt-xs">
               <div class="chain-box-title">Log de requisições mockadas</div>
-              <div id="mockLogList" class="res-tests-list" style="max-height:180px; overflow:auto;"></div>
+              <div id="mockLogList" class="res-tests-list s-maxh-180 s-ov-auto"></div>
             </div>
           </div>
         </div>
@@ -121,7 +121,7 @@
       for (const entry of logs.slice(-80).reverse()) {
         const row = document.createElement('div');
         row.className = 'test-result-item';
-        row.innerHTML = `<span class="method-badge method-${window.CDO.escape.escapeHtml(entry.method || 'GET')}">${window.CDO.escape.escapeHtml(entry.method || 'GET')}</span><span style="flex:1;">${window.CDO.escape.escapeHtml(entry.path || '')}</span><span class="badge">${window.CDO.escape.escapeHtml(entry.status ?? '')}</span><span class="badge">${window.CDO.escape.escapeHtml(entry.ms ?? 0)} ms</span>`;
+        row.innerHTML = `<span class="method-badge method-${window.CDO.escape.escapeHtml(entry.method || 'GET')}">${window.CDO.escape.escapeHtml(entry.method || 'GET')}</span><span class="s-flex-1">${window.CDO.escape.escapeHtml(entry.path || '')}</span><span class="badge">${window.CDO.escape.escapeHtml(entry.status ?? '')}</span><span class="badge">${window.CDO.escape.escapeHtml(entry.ms ?? 0)} ms</span>`;
         list.appendChild(row);
       }
       if (logs.length === 0) {

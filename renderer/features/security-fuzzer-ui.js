@@ -115,7 +115,7 @@
 
     if (!res?.ok) {
       if (exportBtn) exportBtn.disabled = true;
-      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">✕ ${escapeHtml(res?.error?.code || 'ERRO')}: ${escapeHtml(res?.error?.message || 'Falha ao executar auditoria.')}</div>`;
+      out.innerHTML = `<div class="test-badge-fail s-p-xs">✕ ${escapeHtml(res?.error?.code || 'ERRO')}: ${escapeHtml(res?.error?.message || 'Falha ao executar auditoria.')}</div>`;
       return;
     }
 
@@ -131,24 +131,24 @@
     const gradeColor = res.grade === 'A' ? 'var(--status-ok)' : res.grade === 'B' ? 'var(--color-info)' : res.grade === 'C' ? 'var(--status-warn)' : 'var(--status-err)';
 
     const findingsHtml = findings.length === 0
-      ? '<div class="test-badge-pass" style="padding:8px;">✓ Nenhuma vulnerabilidade detectada pelas sondas selecionadas.</div>'
+      ? '<div class="test-badge-pass s-p-xs">✓ Nenhuma vulnerabilidade detectada pelas sondas selecionadas.</div>'
       : findings.map((f) => {
           const color = SEVERITY_COLORS[f.severity] || 'var(--text-muted)';
           return `
-            <div style="border:1px solid var(--border-color); border-left:4px solid ${color}; border-radius:6px; padding:8px; margin-bottom:8px;">
-              <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                <span style="background:${color}; color:var(--color-paper); font-weight:700; font-size:var(--text-2xs); padding:2px 8px; border-radius:4px;">${escapeHtml(f.severity)}</span>
-                <strong style="font-size:var(--text-xs);">${escapeHtml(f.title)}</strong>
-                <span style="margin-left:auto; font-size:var(--text-2xs); opacity:0.7;">${escapeHtml(f.category)}</span>
+            <div class="s-bd-1-solid-border-color s-r-control s-p-xs s-mb-xs" style="border-left:4px solid ${color};">
+              <div class="s-d-flex s-ai-center s-gap-xs s-mb-2xs">
+                <span class="s-c-paper s-fw-700 s-fs-2xs s-p-3xs-xs s-r-chip" style="background:${color};">${escapeHtml(f.severity)}</span>
+                <strong class="s-fs-xs">${escapeHtml(f.title)}</strong>
+                <span class="s-ml-auto s-fs-2xs s-op-0-7">${escapeHtml(f.category)}</span>
               </div>
-              <div style="font-size:var(--text-2xs); opacity:0.9;">${escapeHtml(f.detail)}</div>
+              <div class="s-fs-2xs s-op-0-9">${escapeHtml(f.detail)}</div>
             </div>
           `;
         }).join('');
 
     out.innerHTML = `
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; padding:8px; border:1px solid var(--border-color); border-radius:6px;">
-        <span style="font-size:var(--text-lg); font-weight:800; color:${gradeColor};">Nota ${escapeHtml(res.grade)}</span>
+      <div class="s-d-flex s-ai-center s-gap-xs s-wrap-wrap s-mb-xs s-p-xs s-bd-1-solid-border-color s-r-control">
+        <span class="s-fs-lg s-fw-800" style="color:${gradeColor};">Nota ${escapeHtml(res.grade)}</span>
         <span class="badge">Sondas: ${res.executedProbes}/${res.totalProbes}</span>
         <span class="badge">Baseline: HTTP ${res.baselineStatus || 'ERR'}</span>
         <span class="badge" style="color:${SEVERITY_COLORS.CRITICAL};">CRITICAL: ${counts.CRITICAL}</span>
@@ -157,7 +157,7 @@
         <span class="badge" style="color:${SEVERITY_COLORS.LOW};">LOW: ${counts.LOW}</span>
         ${res.aborted ? '<span class="badge">Interrompido</span>' : ''}
       </div>
-      <div style="max-height:280px; overflow:auto;">${findingsHtml}</div>
+      <div class="s-maxh-280 s-ov-auto">${findingsHtml}</div>
     `;
   }
 
@@ -230,7 +230,7 @@
     const profileB = profileBId ? profiles.find((p) => p.id === profileBId) || null : null;
 
     if (activeProfile?.isProduction === true || profileB?.isProduction === true) {
-      out.innerHTML = '<div class="test-badge-fail" style="padding:8px;">Bloqueado: Security Fuzzer não pode ser executado com Profile de Produção (FUZZER_FORBIDDEN_IN_PROD).</div>';
+      out.innerHTML = '<div class="test-badge-fail s-p-xs">Bloqueado: Security Fuzzer não pode ser executado com Profile de Produção (FUZZER_FORBIDDEN_IN_PROD).</div>';
       return;
     }
 
@@ -268,7 +268,7 @@
       });
       renderReport(res);
     } catch (err) {
-      out.innerHTML = `<div class="test-badge-fail" style="padding:8px;">✕ Erro IPC: ${escapeHtml(err?.message || err)}</div>`;
+      out.innerHTML = `<div class="test-badge-fail s-p-xs">✕ Erro IPC: ${escapeHtml(err?.message || err)}</div>`;
     } finally {
       currentRunId = null;
       setRunningState(false);
@@ -295,7 +295,7 @@
     slot.appendChild(btn);
 
     const catHtml = CATEGORIES.map((c) => `
-      <label style="display:flex; align-items:center; gap:8px; font-size:var(--text-2xs); cursor:pointer;">
+      <label class="s-d-flex s-ai-center s-gap-xs s-fs-2xs s-cur-pointer">
         <input type="checkbox" class="fuzzer-cat-checkbox" value="${escapeHtml(c.id)}" checked />
         ${escapeHtml(c.label)}
       </label>
@@ -306,26 +306,26 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Auditoria de Segurança Local (OWASP API)</h3>
-            <button id="btnCloseSecurityFuzzerModal" class="btn-icon" type="button" title="Fechar">✕</button>
+            <button id="btnCloseSecurityFuzzerModal" class="btn-icon" type="button" title="Fechar" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
-          <div class="modal-body" style="display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
-              <div style="flex:1; min-width:220px;">
-                <label for="fuzzerProfileBSelect" style="font-size:var(--text-2xs); display:block;">Comparar permissão contra Profile B (Teste BOLA/IDOR):</label>
-                <select id="fuzzerProfileBSelect" class="text-input" style="width:100%;"></select>
+          <div class="modal-body s-d-flex s-dir-column s-gap-xs">
+            <div class="s-d-flex s-gap-sm s-wrap-wrap s-ai-flex-end">
+              <div class="s-flex-1 s-minw-220">
+                <label class="s-fs-2xs s-d-block" for="fuzzerProfileBSelect">Comparar permissão contra Profile B (Teste BOLA/IDOR):</label>
+                <select id="fuzzerProfileBSelect" class="text-input s-w-100"></select>
               </div>
               <div>
-                <label for="fuzzerConcurrencyInput" style="font-size:var(--text-2xs); display:block;">Concorrência (1–10):</label>
-                <input id="fuzzerConcurrencyInput" type="number" class="text-input" min="1" max="10" value="3" style="width:90px;" />
+                <label class="s-fs-2xs s-d-block" for="fuzzerConcurrencyInput">Concorrência (1–10):</label>
+                <input id="fuzzerConcurrencyInput" type="number" class="text-input s-w-90" min="1" max="10" value="3" />
               </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px; padding:8px; border:1px solid var(--border-color); border-radius:6px;">
+            <div class="s-d-grid s-cols-repeat-auto-fit-minmax-240-1fr s-gap-xs s-p-xs s-bd-1-solid-border-color s-r-control">
               ${catHtml}
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div class="s-d-flex s-gap-xs s-ai-center">
               <button id="btnStartFuzzer" type="button" class="btn-primary btn-small">Iniciar Auditoria</button>
               <button id="btnStopFuzzer" type="button" class="btn-small" disabled>Parar</button>
-              <button id="btnExportFuzzerMd" type="button" class="btn-small" style="margin-left:auto;" disabled>Exportar Markdown</button>
+              <button id="btnExportFuzzerMd" type="button" class="btn-small s-ml-auto" disabled>Exportar Markdown</button>
             </div>
             <div id="fuzzerOutput"></div>
           </div>

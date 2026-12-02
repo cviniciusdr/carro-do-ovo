@@ -23,7 +23,7 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Git Sync — Repositório Remoto</h3>
-            <button id="btnCloseGitSyncModal" class="btn-icon">✕</button>
+            <button id="btnCloseGitSyncModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
             <div id="gitConnectForm" class="env-profile-config-card">
@@ -51,7 +51,7 @@
                     <option value="system">Usar credenciais do Git do sistema</option>
                   </select>
                 </div>
-                <div id="gitUserPassFields" class="chain-grid" style="grid-column:1/-1;">
+                <div id="gitUserPassFields" class="chain-grid s-col-1-1">
                   <div>
                     <label>Usuário:</label>
                     <input id="gitUsername" type="text" class="text-input" placeholder="usuario ou oauth2" />
@@ -74,33 +74,33 @@
                   <input id="gitAutoSync" type="number" class="text-input" min="0" step="5" placeholder="0" />
                 </div>
               </div>
-              <div class="chain-actions" style="margin-top:8px;">
+              <div class="chain-actions s-mt-xs">
                 <button id="btnGitTestConnection" class="btn-small">Testar conexão</button>
-                <button id="btnGitConnect" class="btn-send" style="height:32px;">Conectar</button>
+                <button id="btnGitConnect" class="btn-send s-h-32">Conectar</button>
               </div>
-              <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:8px;">
+              <div class="s-fs-xs s-c-secondary s-mt-xs">
                 Credenciais ficam somente no cofre local (AES-256-GCM). A senha nunca vai para a URL, para <code>.git/config</code> ou para o repositório.
               </div>
             </div>
 
-            <div id="gitRepoPanel" class="env-profile-config-card hidden" style="margin-top:8px;">
-              <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
+            <div id="gitRepoPanel" class="env-profile-config-card hidden s-mt-xs">
+              <div class="pane-header s-wrap-wrap s-gap-xs">
                 <strong id="gitRepoTitle"></strong>
                 <span id="gitRepoBadge" class="badge"></span>
               </div>
-              <div id="gitRepoDetail" style="margin-top:8px; font-size:var(--text-xs); color:var(--text-secondary); font-family:var(--font-mono);"></div>
-              <div class="chain-actions" style="margin-top:8px;">
-                <button id="btnGitSyncNow" class="btn-send" style="height:32px;">Sincronizar</button>
-                <button id="btnGitPull" class="btn-small">⬇ Pull</button>
+              <div class="s-mt-xs s-fs-xs s-c-secondary s-ff-font-mono" id="gitRepoDetail"></div>
+              <div class="chain-actions s-mt-xs">
+                <button id="btnGitSyncNow" class="btn-send s-h-32">Sincronizar</button>
+                <button id="btnGitPull" class="btn-small">${window.CDO?.icons?.svg?.('download') || ''} Pull</button>
                 <button id="btnGitPush" class="btn-small">Push</button>
-                <button id="btnGitStatus" class="btn-small">↻ Status</button>
-                <button id="btnGitDisconnect" class="btn-small btn-danger-ghost">✖ Desconectar</button>
+                <button id="btnGitStatus" class="btn-small">${window.CDO?.icons?.svg?.('refresh') || ''} Status</button>
+                <button id="btnGitDisconnect" class="btn-small btn-danger-ghost">Desconectar</button>
               </div>
             </div>
 
-            <div id="gitConflictBox" class="chain-box hidden" style="margin-top:8px; border-color:var(--status-err);">
+            <div id="gitConflictBox" class="chain-box hidden s-mt-xs s-border-color-err">
               <div class="chain-box-title">Conflito de merge</div>
-              <div id="gitConflictFiles" style="font-family:var(--font-mono); font-size:var(--text-xs); margin:8px 0;"></div>
+              <div class="s-ff-font-mono s-fs-xs s-m-xs-0" id="gitConflictFiles"></div>
               <div class="chain-actions">
                 <button id="btnGitKeepLocal" class="btn-small btn-danger">Manter local (force push)</button>
                 <button id="btnGitKeepRemote" class="btn-small">Manter remoto</button>
@@ -108,7 +108,7 @@
               </div>
             </div>
 
-            <pre id="gitSyncLog" class="response-pre" style="min-height:100px; margin-top:8px;"></pre>
+            <pre id="gitSyncLog" class="response-pre s-minh-100 s-mt-xs"></pre>
           </div>
         </div>
       </div>

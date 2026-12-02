@@ -152,7 +152,8 @@ function renderCookieJarModal() {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'btn-icon';
-    delBtn.textContent = '✕';
+    delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    delBtn.setAttribute('aria-label', 'Remover');
     delBtn.addEventListener('click', () => {
       state.cookies.splice(idx, 1);
       renderCookieJarModal();
@@ -447,7 +448,7 @@ function openCollectionConfigModal(col) {
         badge.className = `method-badge method-${it.method || 'GET'}`;
         badge.textContent = it.method || 'GET';
         const nameEl = document.createElement('span');
-        nameEl.style.fontSize = '12px';
+        nameEl.style.fontSize = 'var(--text-xs)';
         nameEl.style.overflow = 'hidden';
         nameEl.style.textOverflow = 'ellipsis';
         nameEl.style.whiteSpace = 'nowrap';
@@ -592,7 +593,7 @@ function renderCommandPaletteList(query = '') {
     row.innerHTML = `
       <div>
         <strong>${escapeHtml(item.label)}</strong>
-        <span style="color:var(--text-secondary); font-size:var(--text-2xs); margin-left:8px;">${escapeHtml(item.sub || '')}</span>
+        <span class="s-c-secondary s-fs-2xs s-ml-xs">${escapeHtml(item.sub || '')}</span>
       </div>
       <span class="badge">${escapeHtml(item.category)}</span>
     `;
@@ -714,7 +715,7 @@ function initDevToolboxModal() {
   const renderTs = () => {
     if (!tsInput || !tsResult) return;
     const raw = tsInput.value.trim();
-    if (!raw) { tsResult.textContent = 'Informe um timestamp ou clique em "Agora"'; return; }
+    if (!raw) { tsResult.textContent = 'Informe um timestamp ou clique em “Agora”'; return; }
     const num = Number(raw);
     let date = null;
     if (Number.isFinite(num)) {
@@ -794,8 +795,8 @@ async function runCompareAB() {
     if (metaBar) {
       metaBar.innerHTML = `
         <span><strong>A:</strong> ${escapeHtml(resA?.status ?? 'ERR')} · ${escapeHtml(resA?.timeMs ?? '?')}ms · ${escapeHtml(selA.selectedOptions[0]?.textContent)}</span>
-        <span style="margin-left:12px;"><strong>B:</strong> ${escapeHtml(resB?.status ?? 'ERR')} · ${escapeHtml(resB?.timeMs ?? '?')}ms · ${escapeHtml(selB.selectedOptions[0]?.textContent)}</span>
-        <span style="margin-left:12px;"><strong>Diff:</strong> ${diffLines.length === 0 ? 'idêntico' : `${diffLines.length} diferença(s)`}</span>`;
+        <span class="s-ml-sm"><strong>B:</strong> ${escapeHtml(resB?.status ?? 'ERR')} · ${escapeHtml(resB?.timeMs ?? '?')}ms · ${escapeHtml(selB.selectedOptions[0]?.textContent)}</span>
+        <span class="s-ml-sm"><strong>Diff:</strong> ${diffLines.length === 0 ? 'idêntico' : `${diffLines.length} diferença(s)`}</span>`;
     }
     if (outPre) {
       outPre.textContent = diffLines.length

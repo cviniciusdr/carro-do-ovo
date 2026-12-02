@@ -6,34 +6,11 @@
 
   const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-  function ensureStyles() {
-    if (document.getElementById('uiDialogStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'uiDialogStyles';
-    style.textContent = `
-      .ui-dialog-overlay{position:fixed;inset:0;background:color-mix(in oklab, var(--color-shadow) 100%, transparent);backdrop-filter:blur(2px);z-index:var(--z-dialog,1000);display:flex;align-items:center;justify-content:center}
-      .ui-dialog{background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:460px;width:90%;box-shadow:0 16px 40px color-mix(in oklab, var(--color-shadow) 90%, transparent)}
-      .ui-dialog h2{margin:0 0 8px;font-size:var(--text-lg)}
-      .ui-dialog p{margin:0 0 8px;font-size:var(--text-sm);white-space:pre-wrap}
-      .ui-dialog .ui-dialog-details{font-size:var(--text-2xs);color:var(--text-secondary);margin:0 0 12px;white-space:pre-wrap;max-height:160px;overflow:auto}
-      .ui-dialog .ui-dialog-input{width:100%;margin-top:8px;padding:8px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);font-size:var(--text-sm);outline:none}
-      .ui-dialog .ui-dialog-input:focus{border-color:var(--blue-btn)}
-      .ui-dialog .ui-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-      .ui-dialog button{padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg-tertiary);color:var(--text-primary);cursor:pointer;font-size:var(--text-sm)}
-      .ui-dialog button:hover{background:var(--bg-elevated)}
-      .ui-dialog button.ui-dialog-confirm{background:var(--blue-btn);border-color:var(--blue-btn);color:var(--color-accent-ink)}
-      .ui-dialog button.ui-dialog-confirm:hover{background:var(--blue-btn-hover)}
-      .ui-dialog button.ui-dialog-danger{background:var(--color-danger-fill);border-color:var(--color-danger-fill);color:var(--color-danger-ink)}
-    `;
-    document.head.appendChild(style);
-  }
-
   function focusables(root) {
     return Array.from(root.querySelectorAll(FOCUSABLE)).filter((el) => !el.disabled && el.offsetParent !== null);
   }
 
   function confirm({ title = 'Confirmar', message = '', confirmLabel = 'Confirmar', danger = false, details = '' } = {}) {
-    ensureStyles();
     return new Promise((resolve) => {
       lastFocused = document.activeElement;
 
@@ -109,7 +86,6 @@
   }
 
   function prompt({ title = 'Informar valor', message = '', defaultValue = '', placeholder = '', confirmLabel = 'OK' } = {}) {
-    ensureStyles();
     return new Promise((resolve) => {
       lastFocused = document.activeElement;
       const ov = document.createElement('div');

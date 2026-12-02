@@ -14,13 +14,13 @@
     barEl = document.createElement('div');
     barEl.id = 'sidebarBatchBar';
     barEl.className = 'hidden';
-    barEl.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:8px 8px;background:var(--bg-elevated);border-bottom:1px solid var(--border-color);font-size:var(--text-2xs);';
+    barEl.classList.add('multiselect-bar');
     barEl.innerHTML = `
-      <span id="sidebarBatchCount" style="font-weight:700;margin-right:auto;"></span>
+      <span class="s-fw-700 s-mr-auto" id="sidebarBatchCount"></span>
       <button type="button" id="btnBatchMove" class="btn-small" title="Mover selecionadas para pasta">Mover</button>
       <button type="button" id="btnBatchRun" class="btn-small" title="Executar selecionadas no Runner">Rodar</button>
       <button type="button" id="btnBatchDelete" class="btn-small btn-danger-ghost" title="Excluir selecionadas">Excluir</button>
-      <button type="button" id="btnBatchClear" class="btn-small" title="Limpar seleção">✕</button>
+      <button type="button" id="btnBatchClear" class="btn-small" title="Limpar seleção" aria-label="Limpar seleção">${window.CDO?.icons?.svg?.('x') || ''}</button>
     `;
     const listEl = document.getElementById('collectionsList');
     if (listEl && listEl.parentNode) {

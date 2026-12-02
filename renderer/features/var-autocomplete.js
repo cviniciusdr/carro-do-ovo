@@ -104,7 +104,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn-small';
-        btn.style.cssText = 'width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; margin-bottom:2px;';
+        btn.classList.add('s-w-100', 's-d-flex', 's-jc-space-between', 's-ai-center', 's-ta-left', 's-mb-3xs');
         if (idx === 0) btn.dataset.selected = 'true';
 
         const left = document.createElement('span');
@@ -113,7 +113,7 @@
 
         const right = document.createElement('span');
         right.textContent = `${v.scope} • ${v.value.slice(0, 28)}`;
-        right.style.cssText = 'font-size:var(--text-2xs); color:var(--text-secondary);';
+        right.classList.add('s-fs-2xs', 's-c-secondary');
 
         btn.append(left, right);
         btn.addEventListener('click', () => {

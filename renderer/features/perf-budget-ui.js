@@ -23,7 +23,7 @@
     const badge = document.createElement('span');
     badge.id = 'perfTrendBadge';
     badge.className = 'perf-trend-badge';
-    badge.style.cssText = 'display:inline-flex; align-items:center; gap:8px; margin-left:8px; vertical-align:middle;';
+    badge.classList.add('s-d-inline-flex', 's-ai-center', 's-gap-xs', 's-ml-xs', 's-vertical-align-middle');
 
     const titleText = trend.regressed
       ? `Regressão de latência! Mediana: ${trend.medianMs}ms | P95: ${trend.p95Ms}ms | Δ +${trend.deltaPct}%`
@@ -60,7 +60,7 @@
     if (trend.regressed) {
       const warn = document.createElement('span');
       warn.className = 'perf-regression-label';
-      warn.style.cssText = 'font-size:var(--text-2xs); font-weight:600; color:var(--status-warn);';
+      warn.classList.add('s-fs-2xs', 's-fw-600', 's-c-warn');
       warn.textContent = `+${trend.deltaPct}%`;
       badge.appendChild(warn);
     }

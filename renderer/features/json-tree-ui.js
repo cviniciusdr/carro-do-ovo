@@ -43,9 +43,7 @@
     for (const entry of entries) {
       const pill = document.createElement('span');
       pill.className = 'badge watch-pill';
-      pill.style.cssText = entry.changed
-        ? 'display:inline-flex; align-items:center; gap:4px; border:1px solid var(--status-warn); background:color-mix(in oklab, var(--status-warn) 16%, transparent); font-family:var(--font-mono, monospace); font-size:var(--text-2xs);'
-        : 'display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono, monospace); font-size:var(--text-2xs);';
+      pill.classList.toggle('is-changed', Boolean(entry.changed));
 
       const shortPath = entry.path.replace(/^\$\./, '');
       const text = entry.changed
@@ -59,9 +57,10 @@
       const unpinBtn = document.createElement('button');
       unpinBtn.type = 'button';
       unpinBtn.className = 'btn-icon';
-      unpinBtn.textContent = '×';
+      unpinBtn.innerHTML = window.CDO?.icons?.svg?.('x', 12) || '';
+      unpinBtn.setAttribute('aria-label', `Desafixar ${entry.path}`);
       unpinBtn.title = `Desafixar ${entry.path}`;
-      unpinBtn.style.cssText = 'padding:0 2px; font-size:var(--text-xs);';
+      unpinBtn.classList.add('s-p-0-3xs', 's-fs-xs');
       unpinBtn.addEventListener('click', () => {
         tab.pinnedJsonPaths = (tab.pinnedJsonPaths || []).filter((p) => p !== entry.path);
         window.CDO?.app?.syncTabBackToCollectionItem?.(tab);
@@ -93,22 +92,18 @@
       const node = flatNodes[i];
       const row = document.createElement('div');
       row.className = 'json-tree-row';
-      row.style.cssText = [
-        'position:absolute;',
-        `top:${i * ROW_HEIGHT}px;`,
-        'left:0; right:0;',
-        `height:${ROW_HEIGHT}px;`,
-        `padding-left:${8 + node.depth * 16}px;`,
-        'display:flex; align-items:center; gap:8px;',
-        'font-family:var(--font-mono, monospace); font-size:var(--text-xs); white-space:nowrap;'
-      ].join(' ');
+      row.style.top = `${i * ROW_HEIGHT}px`;
+      row.style.height = `${ROW_HEIGHT}px`;
+      row.style.paddingLeft = `${8 + node.depth * 16}px`;
 
       if (node.collapsible) {
         const toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'btn-icon';
-        toggle.style.cssText = 'width:16px; height:16px; padding:0; font-size:var(--text-2xs); flex-shrink:0;';
-        toggle.textContent = node.collapsed ? '▸' : '▾';
+        toggle.classList.add('s-w-16', 's-h-16', 's-p-0', 's-fs-2xs', 's-shrink-0');
+        toggle.innerHTML = window.CDO?.icons?.svg?.(node.collapsed ? 'chevron-right' : 'chevron-down', 12) || '';
+        toggle.setAttribute('aria-label', node.collapsed ? 'Expandir' : 'Recolher');
+        toggle.setAttribute('aria-expanded', String(!node.collapsed));
         toggle.addEventListener('click', () => {
           if (collapsedPaths.has(node.path)) collapsedPaths.delete(node.path);
           else collapsedPaths.add(node.path);
@@ -117,7 +112,7 @@
         row.appendChild(toggle);
       } else {
         const spacer = document.createElement('span');
-        spacer.style.cssText = 'display:inline-block; width:16px; flex-shrink:0;';
+        spacer.classList.add('s-d-inline-block', 's-w-16', 's-shrink-0');
         row.appendChild(spacer);
       }
 
@@ -141,7 +136,7 @@
       pinBtn.className = 'btn-icon json-tree-hover-btn';
       pinBtn.textContent = 'Fixar';
       pinBtn.title = `Fixar ${node.path} na Watch Bar`;
-      pinBtn.style.cssText = 'font-size:var(--text-2xs); padding:0 4px; opacity:0.65;';
+      pinBtn.classList.add('s-fs-2xs', 's-p-0-2xs', 's-op-0-65');
       pinBtn.addEventListener('click', () => {
         if (!tab) return;
         tab.pinnedJsonPaths = Array.isArray(tab.pinnedJsonPaths) ? tab.pinnedJsonPaths : [];
@@ -160,7 +155,7 @@
       copyBtn.innerHTML = window.CDO?.icons?.svg?.('copy', 12) || 'Copiar';
       copyBtn.setAttribute('aria-label', 'Copiar');
       copyBtn.title = `Copiar caminho e valor (${node.path})`;
-      copyBtn.style.cssText = 'font-size:var(--text-2xs); padding:0 4px; opacity:0.65;';
+      copyBtn.classList.add('s-fs-2xs', 's-p-0-2xs', 's-op-0-65');
       copyBtn.addEventListener('click', () => {
         navigator.clipboard?.writeText(`${node.path}: ${node.preview}`);
       });
@@ -182,7 +177,7 @@
     const btnTree = document.getElementById('btnViewJsonTree');
     const container = document.getElementById('resJsonTreeContainer');
     const pre = document.getElementById('responseBodyPre');
-    const tableBox = document.getElementById('responseTableContainer');
+    const tableBox = document.getElementById('responseTableWrap');
     if (btnTree) btnTree.classList.toggle('active', treeActive);
     if (container) container.classList.toggle('hidden', !treeActive);
     if (treeActive) {
@@ -220,7 +215,8 @@
     if (currentParsed !== undefined && (tab?.response?.sizeBytes || 0) > AUTO_TREE_BYTES) {
       setTreeVisible(true);
     } else if (treeActive && currentParsed !== undefined) {
-      rebuildTreeNodes();
+      // O render da resposta volta a mostrar o <pre>: reaplica a árvore.
+      setTreeVisible(true);
     } else if (treeActive) {
       setTreeVisible(false);
     }
@@ -243,16 +239,16 @@
     const watchBar = document.createElement('div');
     watchBar.id = 'resPinnedWatchBar';
     watchBar.className = 'hidden';
-    watchBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; padding:8px 8px; margin-bottom:4px; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-secondary);';
+    watchBar.classList.add('json-watch-bar');
     resTabBody.insertBefore(watchBar, pre);
 
     const treeContainer = document.createElement('div');
     treeContainer.id = 'resJsonTreeContainer';
     treeContainer.className = 'hidden';
-    treeContainer.style.cssText = 'position:relative; flex:1; min-height:220px; overflow:auto; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-primary);';
+    treeContainer.classList.add('json-tree-container');
     const treeInner = document.createElement('div');
     treeInner.id = 'resJsonTreeInner';
-    treeInner.style.cssText = 'position:relative; width:100%;';
+    treeInner.classList.add('s-position-relative', 's-w-100');
     treeContainer.appendChild(treeInner);
     resTabBody.insertBefore(treeContainer, pre);
 

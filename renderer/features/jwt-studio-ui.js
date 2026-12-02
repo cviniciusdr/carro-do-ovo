@@ -55,7 +55,7 @@
     if (!bearerPane || !bearerInput || !inspectorBox || document.getElementById('btnToggleJwtStudio')) return;
 
     const btnRow = document.createElement('div');
-    btnRow.style.cssText = 'display:flex; align-items:center; justify-content:flex-end; margin-top:8px; gap:8px;';
+    btnRow.classList.add('s-d-flex', 's-ai-center', 's-jc-flex-end', 's-mt-xs', 's-gap-xs');
     const toggleBtn = document.createElement('button');
     toggleBtn.id = 'btnToggleJwtStudio';
     toggleBtn.type = 'button';
@@ -66,11 +66,11 @@
     bearerPane.appendChild(btnRow);
 
     const studioHtml = `
-      <div id="jwtStudioEditPane" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:8px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label for="jwtStudioAlgSelect" style="font-size:var(--text-xs);">Algoritmo:</label>
-            <select id="jwtStudioAlgSelect" class="select-input" style="width:auto;">
+      <div id="jwtStudioEditPane" class="hidden s-mt-xs s-pt-xs s-bdt-1-solid-border-color s-d-flex s-dir-column s-gap-xs">
+        <div class="s-d-flex s-ai-center s-jc-space-between s-wrap-wrap s-gap-xs">
+          <div class="s-d-flex s-ai-center s-gap-xs">
+            <label class="s-fs-xs" for="jwtStudioAlgSelect">Algoritmo:</label>
+            <select id="jwtStudioAlgSelect" class="select-input s-w-auto">
               <option value="HS256">HS256</option>
               <option value="HS384">HS384</option>
               <option value="HS512">HS512</option>
@@ -79,35 +79,35 @@
               <option value="none">none</option>
             </select>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="s-d-flex s-ai-center s-gap-xs s-wrap-wrap">
             <button id="btnJwtQuickExp1h" type="button" class="btn-small">+1h exp</button>
             <button id="btnJwtQuickExpire" type="button" class="btn-small">Expirar (-5m)</button>
             <button id="btnJwtQuickIatNow" type="button" class="btn-small">iat = agora</button>
           </div>
         </div>
-        <div id="jwtStudioNoneWarn" class="hidden" style="padding:8px 8px; border-radius:6px; border:1px solid var(--status-warn); background:color-mix(in oklab, var(--status-warn) 12%, transparent); color:var(--status-warn); font-size:var(--text-xs);">
+        <div id="jwtStudioNoneWarn" class="hidden s-p-xs-xs s-r-control s-bd-1-solid-warn s-bg-status-warn-12 s-c-warn s-fs-xs">
           Aviso: algoritmo <code>none</code> é inseguro (sem assinatura criptográfica). Use apenas para testes de segurança.
         </div>
-        <div class="chain-grid" style="grid-template-columns: 1fr 2fr; gap:8px;">
+        <div class="chain-grid s-cols-1fr-2fr s-gap-xs">
           <div>
-            <label for="jwtStudioHeaderInput" style="font-size:var(--text-2xs);">Header JSON:</label>
-            <textarea id="jwtStudioHeaderInput" class="text-input" rows="5" style="font-family:var(--font-mono, monospace); font-size:var(--text-2xs);"></textarea>
+            <label class="s-fs-2xs" for="jwtStudioHeaderInput">Header JSON:</label>
+            <textarea id="jwtStudioHeaderInput" class="text-input s-ff-font-mono s-fs-2xs" rows="5"></textarea>
           </div>
           <div>
-            <label for="jwtStudioPayloadInput" style="font-size:var(--text-2xs);">Payload / Claims JSON:</label>
-            <textarea id="jwtStudioPayloadInput" class="text-input" rows="5" style="font-family:var(--font-mono, monospace); font-size:var(--text-2xs);"></textarea>
+            <label class="s-fs-2xs" for="jwtStudioPayloadInput">Payload / Claims JSON:</label>
+            <textarea id="jwtStudioPayloadInput" class="text-input s-ff-font-mono s-fs-2xs" rows="5"></textarea>
           </div>
         </div>
         <div>
-          <label for="jwtStudioKeyInput" style="font-size:var(--text-2xs);">Segredo HMAC ou Chave PEM (suporta <code>{{vault.chave}}</code>):</label>
-          <textarea id="jwtStudioKeyInput" class="text-input" rows="2" placeholder="Segredo HMAC, Chave PEM (PKCS#8) ou {{vault.*}}" style="font-family:var(--font-mono, monospace); font-size:var(--text-2xs);"></textarea>
+          <label class="s-fs-2xs" for="jwtStudioKeyInput">Segredo HMAC ou Chave PEM (suporta <code>{{vault.chave}}</code>):</label>
+          <textarea id="jwtStudioKeyInput" class="text-input s-ff-font-mono s-fs-2xs" rows="2" placeholder="Segredo HMAC, Chave PEM (PKCS#8) ou {{vault.*}}"></textarea>
         </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="s-d-flex s-ai-center s-jc-space-between s-wrap-wrap s-gap-xs">
+          <div class="s-d-flex s-gap-xs s-wrap-wrap">
             <button id="btnJwtStudioSign" type="button" class="btn-primary btn-small">Assinar e Aplicar</button>
             <button id="btnJwtStudioVerify" type="button" class="btn-small">Verificar Assinatura</button>
           </div>
-          <span id="jwtStudioVerifyStatus" style="font-size:var(--text-xs); font-weight:600;"></span>
+          <span class="s-fs-xs s-fw-600" id="jwtStudioVerifyStatus"></span>
         </div>
       </div>
     `;

@@ -57,28 +57,28 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Proxy Interceptor Local</h3>
-            <button id="btnCloseCaptureModal" class="btn-icon">✕</button>
+            <button id="btnCloseCaptureModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
             <div class="env-profile-config-card">
-              <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
+              <div class="pane-header s-wrap-wrap s-gap-xs">
                 <label>Porta:</label>
-                <input id="capturePortInput" type="number" class="text-input" style="width:90px;" value="8888" min="0" max="65535" />
-                <button id="btnCaptureStart" class="btn-send" style="height:32px;">Start</button>
+                <input id="capturePortInput" type="number" class="text-input s-w-90" value="8888" min="0" max="65535" />
+                <button id="btnCaptureStart" class="btn-send s-h-32">Start</button>
                 <button id="btnCaptureStop" class="btn-small btn-danger-ghost">Stop</button>
                 <button id="btnCaptureClear" class="btn-small">Limpar</button>
               </div>
-              <div id="captureProxyUrl" style="margin-top:8px; font-family:var(--font-mono); word-break:break-all;"></div>
-              <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:8px;">
+              <div class="s-mt-xs s-ff-font-mono s-wb-break-all" id="captureProxyUrl"></div>
+              <div class="s-fs-xs s-c-secondary s-mt-xs">
                 Configure o proxy do sistema, navegador ou emulador para <code>127.0.0.1</code> na porta acima. Túnel <code>CONNECT</code> registra só metadados (HTTPS fica criptografado).
               </div>
             </div>
-            <div class="pane-header" style="margin-top:8px; flex-wrap:wrap; gap:8px;">
+            <div class="pane-header s-mt-xs s-wrap-wrap s-gap-xs">
               <label>Salvar em Collection:</label>
-              <select id="captureSaveCollectionSelect" class="select-input" style="min-width:180px;"></select>
+              <select id="captureSaveCollectionSelect" class="select-input s-minw-180"></select>
               <input id="captureFilterInput" type="text" class="kv-input" placeholder="Filtrar método/host/status..." />
             </div>
-            <div id="captureEntriesList" class="res-tests-list" style="min-height:220px; max-height:380px; overflow:auto;"></div>
+            <div id="captureEntriesList" class="res-tests-list s-minh-220 s-maxh-380 s-ov-auto"></div>
           </div>
         </div>
       </div>
@@ -124,13 +124,13 @@
         const method = entry.method || (isConnect ? 'CONNECT' : 'GET');
         row.innerHTML = `
           <span class="method-badge method-${window.CDO.escape.escapeHtml(method)}">${window.CDO.escape.escapeHtml(method)}</span>
-          <span style="flex:1; min-width:220px; word-break:break-all;">${window.CDO.escape.escapeHtml(entry.url || '')}</span>
+          <span class="s-flex-1 s-minw-220 s-wb-break-all">${window.CDO.escape.escapeHtml(entry.url || '')}</span>
           <span class="badge">${window.CDO.escape.escapeHtml(entry.status ?? '')}</span>
           <span class="badge">${window.CDO.escape.escapeHtml(entry.timeMs ?? 0)} ms</span>
           ${isConnect ? '<span class="badge">HTTPS criptografado</span>' : ''}
         `;
         const actions = document.createElement('div');
-        actions.style.cssText = 'display:flex; gap:8px; margin-left:auto;';
+        actions.classList.add('s-d-flex', 's-gap-xs', 's-ml-auto');
 
         const openBtn = document.createElement('button');
         openBtn.className = 'btn-small';
@@ -207,7 +207,7 @@
     function showEntryDetail(entry) {
       const pre = document.createElement('pre');
       pre.className = 'response-pre';
-      pre.style.cssText = 'margin-top:8px; max-height:260px; overflow:auto;';
+      pre.classList.add('s-mt-xs', 's-maxh-260', 's-ov-auto');
       const maskedReq = Object.fromEntries(Object.entries(entry.reqHeaders || {}).map(([k, v]) => [k, maskValue(k, v)]));
       const maskedRes = Object.fromEntries(Object.entries(entry.resHeaders || {}).map(([k, v]) => [k, maskValue(k, v)]));
       pre.textContent = JSON.stringify(

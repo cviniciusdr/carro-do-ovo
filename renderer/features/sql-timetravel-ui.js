@@ -78,44 +78,38 @@
 
     section = document.createElement('details');
     section.id = 'sqlTimeTravelSection';
-    section.style.cssText = [
-      'flex-shrink:0',
-      'border-top:1px solid var(--border-color)',
-      'background:color-mix(in oklab, var(--color-shadow) 24%, transparent)',
-      'padding:8px 8px',
-      'font-size:var(--text-xs)'
-    ].join(';');
+    section.classList.add('tt-section');
 
     section.innerHTML = `
-      <summary style="cursor:pointer;font-weight:600;user-select:none;display:flex;align-items:center;gap:8px;">
-        <span>↺ SQL Time-Travel (Snapshot &amp; Rollback)</span>
-        <span id="ttStatusPill" style="font-size:var(--text-2xs);font-weight:400;opacity:0.75;"></span>
+      <summary class="s-cur-pointer s-fw-600 s-us-none s-d-flex s-ai-center s-gap-xs">
+        <span>SQL Time-Travel (Snapshot &amp; Rollback)</span>
+        <span class="s-fs-2xs s-fw-400 s-op-0-75" id="ttStatusPill"></span>
       </summary>
-      <div id="ttProdWarning" class="hidden" style="margin-top:8px;padding:8px 8px;border-radius:6px;background:color-mix(in oklab, var(--status-err) 14%, transparent);border:1px solid color-mix(in oklab, var(--status-err) 45%, transparent);color:#fca5a5;font-size:var(--text-2xs);">
+      <div id="ttProdWarning" class="hidden s-mt-xs s-p-xs-xs s-r-control s-bg-status-err-14 s-bd-1-solid-status-err-45 s-c-err s-fs-2xs">
         Bloqueado em Produção: Auto-Rollback e Rollback manual são proibidos quando <code>profile.isProduction === true</code>.
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px;margin-top:8px;align-items:end;">
-        <label style="display:flex;align-items:center;gap:8px;padding-bottom:4px;">
+      <div class="s-d-grid s-cols-repeat-auto-fit-minmax-170-1fr s-gap-xs s-mt-xs s-ai-end">
+        <label class="s-d-flex s-ai-center s-gap-xs s-pb-2xs">
           <input id="ttEnabled" type="checkbox" />
           <span>Ativar Snapshot Pré-Request</span>
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span style="font-size:var(--text-2xs);opacity:0.8;">Tabela</span>
+        <label class="s-d-flex s-dir-column s-gap-2xs">
+          <span class="s-fs-2xs s-op-0-8">Tabela</span>
           <input id="ttTable" type="text" class="kv-input" placeholder="orders" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span style="font-size:var(--text-2xs);opacity:0.8;">Coluna PK (default: id)</span>
+        <label class="s-d-flex s-dir-column s-gap-2xs">
+          <span class="s-fs-2xs s-op-0-8">Coluna PK (default: id)</span>
           <input id="ttPkColumn" type="text" class="kv-input" placeholder="id" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span style="font-size:var(--text-2xs);opacity:0.8;">Condição WHERE</span>
+        <label class="s-d-flex s-dir-column s-gap-2xs">
+          <span class="s-fs-2xs s-op-0-8">Condição WHERE</span>
           <input id="ttWhereSql" type="text" class="kv-input" placeholder="id = $1" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span style="font-size:var(--text-2xs);opacity:0.8;">Parâmetros (JSON)</span>
+        <label class="s-d-flex s-dir-column s-gap-2xs">
+          <span class="s-fs-2xs s-op-0-8">Parâmetros (JSON)</span>
           <input id="ttWhereParams" type="text" class="kv-input" placeholder='["{{order_id}}"]' />
         </label>
-        <label style="display:flex;align-items:center;gap:8px;padding-bottom:4px;">
+        <label class="s-d-flex s-ai-center s-gap-xs s-pb-2xs">
           <input id="ttAutoRollback" type="checkbox" />
           <span>Auto-Rollback após avaliar Assertions</span>
         </label>
@@ -312,7 +306,7 @@
     btn.id = 'btnSqlTimeTravelRollback';
     btn.type = 'button';
     btn.className = 'btn-small';
-    btn.textContent = `↺ Reverter Banco p/ Estado Pré-Request (${rowCount} linhas)`;
+    btn.textContent = `Reverter Banco p/ Estado Pré-Request (${rowCount} linhas)`;
 
     const profile = app.getActiveProfile?.();
     if (profile?.isProduction === true) {

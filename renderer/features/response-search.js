@@ -32,6 +32,10 @@
       return;
     }
 
+    // Sem corpo para buscar: não troca o desenho dos estados vazio, loading e erro.
+    const state = document.getElementById('res-tab-body')?.dataset.state;
+    if (state && state !== 'full') return;
+
     const { html, count } = ts().highlight(bodyText(), q, 'res-search-hit');
     bodyPre.innerHTML = html;
     bodyPre.classList.add('res-search-active');
@@ -58,14 +62,6 @@
   }
 
   function init() {
-    const st = document.createElement('style');
-    st.textContent = `
-      #responseBodyPre mark.res-search-hit{background:color-mix(in oklab, var(--color-warning) 35%, transparent);color:var(--color-ink);border-radius:2px;padding:0 2px}
-      #responseBodyPre mark.res-search-current{background:var(--status-warn);color:var(--color-accent-ink);outline:1px solid var(--status-warn)}
-      #responseBodyPre.res-search-active{white-space:pre-wrap;word-break:break-word}
-    `;
-    document.head.appendChild(st);
-
     document.getElementById('resBodySearchInput')?.addEventListener('input', (e) => {
       app().state.responseBodySearch = e.target.value;
       apply();

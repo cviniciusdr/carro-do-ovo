@@ -142,7 +142,7 @@
     const entries = diskEntries();
     if (entries.length === 0) {
       const ico = window.CDO?.icons?.svg?.('trash', 24) || '';
-      container.innerHTML = `<div class="empty-hint" style="padding:24px 12px;"><div style="margin-bottom:8px;opacity:.5;">${ico}</div><div>Lixeira vazia.</div><div style="font-size:var(--text-2xs);margin-top:4px;opacity:.75;">Itens excluídos ficam aqui por 30 dias.</div></div>`;
+      container.innerHTML = `<div class="empty-hint s-p-lg-sm"><div class="s-mb-xs s-op-5">${ico}</div><div>Lixeira vazia.</div><div class="s-fs-2xs s-mt-2xs s-op-75">Itens excluídos ficam aqui por 30 dias.</div></div>`;
       return;
     }
     if (hasSecretsNote()) {
@@ -156,7 +156,7 @@
       row.className = 'kv-row';
       row.style.gridTemplateColumns = '1fr auto auto';
       const label = document.createElement('span');
-      label.style.fontSize = '12px';
+      label.style.fontSize = 'var(--text-xs)';
       label.style.overflow = 'hidden';
       label.style.textOverflow = 'ellipsis';
       label.style.whiteSpace = 'nowrap';

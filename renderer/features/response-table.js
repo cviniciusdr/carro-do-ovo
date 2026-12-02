@@ -18,7 +18,7 @@
     const tableWrap = document.createElement('div');
     tableWrap.id = 'responseTableWrap';
     tableWrap.className = 'hidden';
-    tableWrap.style.cssText = 'flex:1; overflow:auto; border:1px solid var(--border-color); border-radius:6px; padding:8px; background:var(--bg-secondary);';
+    tableWrap.classList.add('res-table-wrap');
     tabBody.appendChild(tableWrap);
 
     let tableActive = false;
@@ -59,7 +59,7 @@
 
       tableWrap.innerHTML = '';
       const bar = document.createElement('div');
-      bar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
+      bar.classList.add('s-d-flex', 's-jc-space-between', 's-ai-center', 's-mb-xs');
       const info = document.createElement('span');
       info.className = 'badge';
       info.textContent = `${rows.length} linha(s) × ${tableData.columns.length} coluna(s)`;
@@ -80,13 +80,17 @@
       tableWrap.appendChild(bar);
 
       const table = document.createElement('table');
-      table.style.cssText = 'width:100%; border-collapse:collapse; font-size:var(--text-xs); font-family:var(--font-mono);';
+      table.classList.add('cdo-res-table');
       const thead = document.createElement('thead');
       const trHead = document.createElement('tr');
       tableData.columns.forEach((col, idx) => {
         const th = document.createElement('th');
-        th.style.cssText = 'text-align:left; padding:8px 8px; border-bottom:1px solid var(--border-color); cursor:pointer; user-select:none;';
-        th.textContent = sortState.colIdx === idx ? `${col} ${sortState.dir === 'asc' ? '▲' : '▼'}` : col;
+        th.classList.add('cdo-res-table-head');
+        th.textContent = col;
+        if (sortState.colIdx === idx) {
+          th.setAttribute('aria-sort', sortState.dir === 'asc' ? 'ascending' : 'descending');
+          th.insertAdjacentHTML('beforeend', window.CDO?.icons?.svg?.(sortState.dir === 'asc' ? 'chevron-up' : 'chevron-down', 12) || '');
+        }
         th.addEventListener('click', () => {
           if (sortState.colIdx === idx) {
             sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
@@ -106,7 +110,7 @@
         const tr = document.createElement('tr');
         rows[i].forEach((cell) => {
           const td = document.createElement('td');
-          td.style.cssText = 'padding:4px 8px; border-bottom:1px solid var(--border-color); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+          td.classList.add('cdo-res-table-cell');
           td.textContent = cell === null || cell === undefined ? '' : String(cell);
           tr.appendChild(td);
         });
@@ -138,6 +142,14 @@
       btnTable.classList.remove('active');
       renderTable();
     });
+
+    // A visão em árvore substitui a tabela: sem isto a próxima resposta a traz de volta.
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest?.('#btnViewJsonTree')) return;
+      tableActive = false;
+      btnTable.classList.remove('active');
+      tableWrap.classList.add('hidden');
+    }, true);
 
     if (window.CDO?.hookBus) {
       window.CDO.hookBus.on('response:rendered', renderTable);

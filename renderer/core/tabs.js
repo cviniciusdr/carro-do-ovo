@@ -224,7 +224,8 @@ function renderTabsBar() {
     if (!tab.pinned && state.tabs.length > 1) {
       const closeBtn = document.createElement('button');
       closeBtn.className = 'req-tab-close';
-      closeBtn.textContent = '✕';
+      closeBtn.innerHTML = window.CDO?.icons?.svg?.('x', 12) || '';
+      closeBtn.setAttribute('aria-label', 'Fechar aba');
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         closeTab(tab.id);
@@ -281,8 +282,8 @@ function updateUrlInterpolatedPreview(tab = getActiveTab()) {
     const unresolvedMatch = resolved.match(/\{\{[^}]+\}\}/);
     const vaultBadge = hasVaultRefs ? ' <span class="badge">vault</span>' : '';
     txt.innerHTML = unresolvedMatch
-      ? `Preview URL: <span style="color:var(--text-primary);">${escapeHtml(resolved)}</span>${vaultBadge} <span style="color:var(--status-err); margin-left:8px;">(Variável ${escapeHtml(unresolvedMatch[0])} não definida no Profile/Collection)</span>`
-      : `Preview URL: <span style="color:var(--status-ok);">${escapeHtml(resolved)}</span>${vaultBadge}`;
+      ? `Preview URL: <span class="s-c-primary">${escapeHtml(resolved)}</span>${vaultBadge} <span class="s-c-err s-ml-xs">(Variável ${escapeHtml(unresolvedMatch[0])} não definida no Profile/Collection)</span>`
+      : `Preview URL: <span class="s-c-ok">${escapeHtml(resolved)}</span>${vaultBadge}`;
   } else {
     txt.textContent = `URL: ${rawUrl}`;
   }
@@ -316,8 +317,8 @@ function renderVarAutocompletePopover(filterTerm = '') {
     item.className = 'tree-item';
     item.style.justifyContent = 'space-between';
     item.innerHTML = `
-      <span><strong style="color:var(--accent); font-family:var(--font-mono);">{{${escapeHtml(v.key)}}}</strong> <span style="font-size:var(--text-2xs); color:var(--text-secondary);">= ${escapeHtml(v.value || '(vazio)')}</span></span>
-      <span class="badge" style="white-space:nowrap; flex-shrink:0;">${escapeHtml(v.scope)}</span>
+      <span><strong class="s-c-accent s-ff-font-mono">{{${escapeHtml(v.key)}}}</strong> <span class="s-fs-2xs s-c-secondary">= ${escapeHtml(v.value || '(vazio)')}</span></span>
+      <span class="badge s-ws-nowrap s-shrink-0">${escapeHtml(v.scope)}</span>
     `;
     item.addEventListener('click', () => {
       const tab = getActiveTab();

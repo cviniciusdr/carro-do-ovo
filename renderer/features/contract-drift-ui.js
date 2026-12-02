@@ -40,20 +40,9 @@
     const banner = document.createElement('div');
     banner.id = 'contractDriftBanner';
     banner.className = `contract-drift-banner ${hasBreaking ? 'drift-breaking' : 'drift-info'}`;
-    banner.style.cssText = [
-      'margin: 8px 0;',
-      'padding: 8px 8px;',
-      'border-radius: 6px;',
-      `border: 1px solid ${hasBreaking ? 'var(--status-err)' : 'var(--status-warn)'};`,
-      `background: ${hasBreaking ? 'color-mix(in oklab, var(--status-err) 12%, transparent)' : 'color-mix(in oklab, var(--status-warn) 12%, transparent)'};`,
-      'font-size: var(--text-xs);',
-      'display: flex;',
-      'flex-direction: column;',
-      'gap: 8px;'
-    ].join(' ');
 
     const topRow = document.createElement('div');
-    topRow.style.cssText = 'display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;';
+    topRow.classList.add('s-d-flex', 's-ai-center', 's-jc-space-between', 's-wrap-wrap', 's-gap-xs');
 
     const summary = document.createElement('span');
     summary.style.fontWeight = '600';
@@ -62,7 +51,7 @@
       : `Contract Drift (não-destrutivo): ${infoCount} adição(ões) de campo`;
 
     const actions = document.createElement('div');
-    actions.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+    actions.classList.add('s-d-flex', 's-ai-center', 's-gap-xs', 's-wrap-wrap');
 
     const btnDetails = document.createElement('button');
     btnDetails.type = 'button';
@@ -89,7 +78,7 @@
     const detailsList = document.createElement('pre');
     detailsList.id = 'contractDriftDetails';
     detailsList.className = 'hidden';
-    detailsList.style.cssText = 'margin:0; padding:8px 8px; border-radius:4px; background:color-mix(in oklab, var(--color-shadow) 40%, transparent); font-size:var(--text-2xs); white-space:pre-wrap; max-height:160px; overflow-y:auto;';
+    detailsList.classList.add('s-m-0', 's-p-xs-xs', 's-r-chip', 's-bg-color-shadow-40', 's-fs-2xs', 's-ws-pre-wrap', 's-maxh-160', 's-ovy-auto');
     detailsList.textContent = diffs.map(formatDiffLine).join('\n');
     banner.appendChild(detailsList);
 
@@ -167,10 +156,10 @@
           <div class="modal modal-large">
             <div class="modal-header">
               <h3>Detalhes do Contract Drift</h3>
-              <button id="btnCloseContractDriftModal" class="btn-icon" type="button" title="Fechar">✕</button>
+              <button id="btnCloseContractDriftModal" class="btn-icon" type="button" title="Fechar" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
             </div>
             <div class="modal-body">
-              <pre id="contractDriftModalPre" class="response-pre" style="min-height:200px; max-height:420px; white-space:pre-wrap;"></pre>
+              <pre id="contractDriftModalPre" class="response-pre s-minh-200 s-maxh-420 s-ws-pre-wrap"></pre>
             </div>
           </div>
         </div>

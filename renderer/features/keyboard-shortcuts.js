@@ -190,7 +190,8 @@
     header.innerHTML = '<h3>Atalhos de teclado</h3>';
     const closeBtn = document.createElement('button');
     closeBtn.className = 'btn-icon';
-    closeBtn.textContent = '✕';
+    closeBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+    closeBtn.setAttribute('aria-label', 'Fechar');
     closeBtn.setAttribute('aria-label', 'Fechar');
     header.appendChild(closeBtn);
     modal.appendChild(header);
@@ -207,15 +208,15 @@
     });
     byCat.forEach((items, cat) => {
       const h = document.createElement('div');
-      h.style.cssText = 'font-weight:600;margin:12px 0 4px;color:var(--text-secondary)';
+      h.classList.add('s-fw-600', 's-m-sm-0-2xs', 's-c-secondary');
       h.textContent = cat;
       body.appendChild(h);
       items.forEach((it) => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;padding:4px 0;font-size:var(--text-sm)';
+        row.classList.add('s-d-flex', 's-jc-space-between', 's-p-2xs-0', 's-fs-sm');
         const k = document.createElement('kbd');
         k.textContent = it.keys;
-        k.style.cssText = 'background:var(--bg-tertiary);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:var(--text-2xs)';
+        k.classList.add('s-bg-bg-tertiary', 's-bd-1-solid-border', 's-r-chip', 's-p-3xs-xs', 's-fs-2xs');
         row.appendChild(document.createTextNode(it.title));
         row.appendChild(k);
         body.appendChild(row);
@@ -263,7 +264,7 @@
 
     const warn = document.createElement('div');
     warn.id = 'keybindingsConflictWarn';
-    warn.style.cssText = 'display:none;color:var(--status-warn);font-size:var(--text-xs);margin-bottom:8px';
+    warn.classList.add('s-d-none', 's-c-warn', 's-fs-xs', 's-mb-xs');
     card.appendChild(warn);
 
     const list = document.createElement('div');
@@ -322,12 +323,12 @@
     });
     byCat.forEach((items, cat) => {
       const h = document.createElement('div');
-      h.style.cssText = 'font-weight:600;margin:8px 0 4px;color:var(--text-secondary);font-size:var(--text-xs)';
+      h.classList.add('s-fw-600', 's-m-xs-0-2xs', 's-c-secondary', 's-fs-xs');
       h.textContent = cat;
       list.appendChild(h);
       items.forEach((c) => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 0;font-size:var(--text-sm)';
+        row.classList.add('s-d-flex', 's-ai-center', 's-gap-xs', 's-p-2xs-0', 's-fs-sm');
         const label = document.createElement('span');
         label.style.flex = '1';
         label.textContent = c.title;

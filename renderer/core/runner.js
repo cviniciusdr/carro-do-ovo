@@ -60,13 +60,13 @@ async function runCollectionSequentially(col) {
 
       const row = document.createElement('div');
       row.className = 'test-result-item';
-      const iterBadge = iterations.length > 1 ? `<span class="badge" style="margin-right:4px;">#${iterIdx + 1}</span>` : '';
+      const iterBadge = iterations.length > 1 ? `<span class="badge s-mr-2xs">#${iterIdx + 1}</span>` : '';
       const capturesText = captures.length > 0 ? ` | Capturas: ${captures.map((c) => `{{${escapeHtml(c.varName)}}}=${escapeHtml(c.value)}`).join(', ')}` : '';
       row.innerHTML = `
         ${iterBadge}
         <span class="${allPassed ? 'test-badge-pass' : 'test-badge-fail'}">${allPassed ? 'PASS' : 'FAIL'}</span>
         <span class="method-badge method-${escapeHtml(tempTab.method)}">${escapeHtml(tempTab.method)}</span>
-        <span style="flex:1;"><strong>${escapeHtml(tempTab.name)}</strong> — Status ${escapeHtml(res.status)} (${escapeHtml(res.timeMs)} ms)${capturesText}</span>
+        <span class="s-flex-1"><strong>${escapeHtml(tempTab.name)}</strong> — Status ${escapeHtml(res.status)} (${escapeHtml(res.timeMs)} ms)${capturesText}</span>
       `;
       resultsList.appendChild(row);
     }

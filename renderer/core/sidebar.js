@@ -19,7 +19,7 @@ function renderSidebarCore() {
       const row = document.createElement('div');
       row.className = 'tree-item';
       row.style.cursor = 'pointer';
-      row.innerHTML = `<span class="method-badge method-${item.method || 'GET'}">${item.method || 'GET'}</span> <span style="font-size:var(--text-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${icon} ${escapeHtml(item.name || item.url || '')}</span>`;
+      row.innerHTML = `<span class="method-badge method-${item.method || 'GET'}">${item.method || 'GET'}</span> <span class="s-fs-xs s-ov-hidden s-to-ellipsis s-ws-nowrap">${icon} ${escapeHtml(item.name || item.url || '')}</span>`;
       row.addEventListener('click', () => openRequestInTab(item, collectionId));
       return row;
     };
@@ -31,7 +31,7 @@ function renderSidebarCore() {
         sec.className = 'collection-group';
         const head = document.createElement('div');
         head.className = 'collection-header';
-        head.innerHTML = `<span style="font-size:var(--text-2xs);font-weight:600;color:var(--text-secondary);padding:4px 2px;">${title}</span>`;
+        head.innerHTML = `<span class="s-fs-2xs s-fw-600 s-c-secondary s-p-2xs-3xs">${title}</span>`;
         sec.appendChild(head);
         const wrap = document.createElement('div');
         ids.slice(0, 10).forEach((id) => {
@@ -41,7 +41,7 @@ function renderSidebarCore() {
         sec.appendChild(wrap);
         return sec;
       };
-      if (favIds.length) colList.appendChild(mkSection('Favoritos', favIds, '★'));
+      if (favIds.length) colList.appendChild(mkSection('Favoritos', favIds, window.CDO?.icons?.svg?.('star', 12) || '★'));
       if (recIds.length) colList.appendChild(mkSection('Recentes', recIds, '•'));
     }
   }
@@ -50,16 +50,16 @@ function renderSidebarCore() {
   if (!filterTerm && (!state.collections || state.collections.length === 0)) {
     const welcome = document.createElement('div');
     welcome.className = 'empty-hint';
-    welcome.style.cssText = 'padding:16px 8px;text-align:center;';
+    welcome.classList.add('s-p-md-xs', 's-ta-center');
     welcome.innerHTML = `
-      <div style="font-size:var(--text-xl);margin-bottom:8px;">Bem-vindo ao Ovo Frito</div>
-      <div style="margin-bottom:8px;">Cliente HTTP local-first. Comece rápido:</div>
-      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+      <div class="s-fs-xl s-mb-xs">Bem-vindo ao Ovo Frito</div>
+      <div class="s-mb-xs">Cliente HTTP local-first. Comece rápido:</div>
+      <div class="s-d-flex s-dir-column s-gap-xs s-ai-center">
         <button class="btn-small" id="onboardNewCollection">+ Criar Collection</button>
         <button class="btn-small" id="onboardImport">Importar (.ovo, cURL, OpenAPI)</button>
         <button class="btn-small" id="onboardBlankTab">＋ Nova aba em branco</button>
       </div>
-      <div style="margin-top:8px;font-size:var(--text-2xs);opacity:.7;">Dica: pressione Ctrl+K para a paleta de comandos.</div>`;
+      <div class="s-mt-xs s-fs-2xs s-op-7">Dica: pressione Ctrl+K para a paleta de comandos.</div>`;
     colList.appendChild(welcome);
     welcome.querySelector('#onboardNewCollection')?.addEventListener('click', () => document.getElementById('btnNewCollection')?.click());
     welcome.querySelector('#onboardImport')?.addEventListener('click', () => document.getElementById('btnOpenImportModal')?.click());
@@ -213,7 +213,8 @@ function renderSidebarCore() {
       titleSpan.style.textOverflow = 'ellipsis';
       titleSpan.style.whiteSpace = 'nowrap';
       titleSpan.title = 'Clique para expandir/recolher • Duplo-clique para renomear';
-      titleSpan.textContent = `${isCollapsed ? '▸' : '▾'} ${col.name}`;
+      titleSpan.textContent = col.name;
+      titleSpan.insertAdjacentHTML?.('afterbegin', window.CDO?.icons?.svg?.(isCollapsed ? 'chevron-right' : 'chevron-down', 12) || '');
       titleSpan.addEventListener('click', () => {
         state.collapsedCollections[col.id] = !state.collapsedCollections[col.id];
         renderSidebar();
@@ -260,7 +261,7 @@ function renderSidebarCore() {
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'btn-add-req-inline';
-    moreBtn.textContent = '⋯';
+    moreBtn.innerHTML = window.CDO?.icons?.svg?.('more') || '⋯';
     moreBtn.title = `Mais ações para ${col.name}`;
     moreBtn.setAttribute('aria-label', `Mais ações para ${col.name}`);
 
@@ -426,7 +427,8 @@ function renderSidebarCore() {
 
       const delBtn = document.createElement('button');
       delBtn.className = 'tree-item-delete';
-      delBtn.textContent = '✕';
+      delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+      delBtn.setAttribute('aria-label', 'Remover');
       delBtn.title = 'Remover da Collection';
       delBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -510,8 +512,9 @@ function renderSidebarCore() {
         const fTitle = document.createElement('span');
         fTitle.className = 'folder-title';
         fTitle.title = `${folderPath} • Clique para expandir/recolher • Duplo-clique para renomear`;
-        fTitle.textContent = `${isFolderCollapsed ? '▸' : '▾'} ${folderNode.name}`;
+        fTitle.textContent = folderNode.name;
       fTitle.insertAdjacentHTML('afterbegin', window.CDO?.icons?.svg?.(isFolderCollapsed ? 'folder' : 'folder-open', 13) || '');
+        fTitle.insertAdjacentHTML?.('afterbegin', window.CDO?.icons?.svg?.(isFolderCollapsed ? 'chevron-right' : 'chevron-down', 12) || '');
         fTitle.addEventListener('click', () => {
           state.collapsedFolders[folderKey] = !state.collapsedFolders[folderKey];
           renderSidebar();
@@ -721,7 +724,8 @@ function renderSidebarCore() {
 
         const delBtn = document.createElement('button');
         delBtn.className = 'tree-item-delete';
-        delBtn.textContent = '✕';
+        delBtn.innerHTML = window.CDO?.icons?.svg?.('x') || '';
+        delBtn.setAttribute('aria-label', 'Remover');
         delBtn.title = 'Remover do histórico desta requisição';
         delBtn.addEventListener('click', async (e) => {
           e.stopPropagation();

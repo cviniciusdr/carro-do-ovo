@@ -26,21 +26,21 @@
         <div class="modal modal-large">
           <div class="modal-header">
             <h3>Documentação Estática da Collection</h3>
-            <button id="btnCloseApiDocsModal" class="btn-icon">✕</button>
+            <button id="btnCloseApiDocsModal" class="btn-icon" aria-label="Fechar">${window.CDO?.icons?.svg?.('x') || ''}</button>
           </div>
           <div class="modal-body">
-            <div class="pane-header" style="flex-wrap:wrap; gap:8px;">
+            <div class="pane-header s-wrap-wrap s-gap-xs">
               <label>Collection:</label>
-              <select id="apiDocsCollectionSelect" class="select-input" style="min-width:220px;"></select>
+              <select id="apiDocsCollectionSelect" class="select-input s-minw-220"></select>
               <label>Formato:</label>
               <select id="apiDocsFormatSelect" class="select-input">
                 <option value="markdown">Markdown (API_DOCS.md)</option>
                 <option value="html">HTML single-file</option>
               </select>
               <button id="btnApiDocsPreview" class="btn-small">Preview</button>
-              <button id="btnApiDocsDownload" class="btn-send" style="height:32px;">Baixar</button>
+              <button id="btnApiDocsDownload" class="btn-send s-h-32">Baixar</button>
             </div>
-            <pre id="apiDocsPreviewPre" class="response-pre" style="min-height:280px; max-height:460px; overflow:auto;"></pre>
+            <pre id="apiDocsPreviewPre" class="response-pre s-minh-280 s-maxh-460 s-ov-auto"></pre>
           </div>
         </div>
       </div>
