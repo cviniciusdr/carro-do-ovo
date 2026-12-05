@@ -180,3 +180,59 @@ describe('ssh-tunnel service lifecycle & SSH_ASKPASS', () => {
     assert.equal(svc.getStatus().connected, false);
   });
 });
+
+describe('ssh-tunnel AWS EC2 (SSM) bastion', () => {
+  const awsConfig = (overrides = {}) => validConfig({
+    mode: 'aws_ssm',
+    bastionHost: '',
+    awsInstanceId: 'i-0abc1234def567890',
+    awsProfile: 'staging',
+    awsRegion: 'sa-east-1',
+    ...overrides
+  });
+
+  it('targets the instance ID through an SSM ProxyCommand', () => {
+    const args = buildSshArgs(awsConfig());
+    assert.equal(args[args.length - 1], 'ubuntu@i-0abc1234def567890');
+    assert.ok(args.some((a) => a.startsWith('ProxyCommand=aws ssm start-session --target %h')));
+    assert.ok(!args.some((a) => a.includes('staging') || a.includes('sa-east-1')));
+  });
+
+  it('rejects invalid instance ID and region', () => {
+    assert.throws(() => validateSshConfig(awsConfig({ awsInstanceId: 'i-123; rm -rf /' })), /EC2/);
+    assert.throws(() => validateSshConfig(awsConfig({ awsRegion: 'sa east 1' })), /Região/);
+    assert.throws(() => validateSshConfig(awsConfig({ mode: 'outro' })), /Modo/);
+  });
+
+  it('passes AWS profile and region to ssh via env', async () => {
+    let env = null;
+    const svc = createSshTunnelService({
+      spawnFn: (_cmd, _args, opts) => { env = opts.env; return createFakeChild(); },
+      probeFn: async () => {}
+    });
+    await svc.connect({ id: 'prof_aws', sshTunnel: awsConfig() });
+    assert.equal(env.AWS_PROFILE, 'staging');
+    assert.equal(env.AWS_REGION, 'sa-east-1');
+    await svc.stop();
+  });
+
+  it('awsLogin runs `aws sso login --profile` and reports failure', async () => {
+    let call = null;
+    const mk = (code) => createSshTunnelService({
+      spawnFn: (cmd, args) => {
+        call = { cmd, args };
+        const child = createFakeChild();
+        queueMicrotask(() => {
+          if (code) child.stderr.emit('data', 'Error: profile not found');
+          child.emit('exit', code);
+        });
+        return child;
+      }
+    });
+    const ok = await mk(0).awsLogin({ awsProfile: 'staging' });
+    assert.equal(ok.ok, true);
+    assert.deepEqual(call, { cmd: 'aws', args: ['sso', 'login', '--profile', 'staging'] });
+    await assert.rejects(mk(1).awsLogin({ awsProfile: 'staging' }), /profile not found/);
+    await assert.rejects(mk(0).awsLogin({ awsProfile: '--debug' }), /não pode iniciar/);
+  });
+});

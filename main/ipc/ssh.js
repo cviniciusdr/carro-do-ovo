@@ -31,16 +31,22 @@ function handleSshTest(sshTunnel, payload) {
   return guard(sshTunnel, (p) => sshTunnel.testConnection(p.profile || p))(payload);
 }
 
+function handleSshAwsLogin(sshTunnel, payload) {
+  return guard(sshTunnel, (p) => sshTunnel.awsLogin(p.sshTunnel || p))(payload);
+}
+
 function registerSshHandlers({ ipcMain, sshTunnel }) {
   ipcMain.handle('pm:ssh:connect', (_event, payload) => handleSshConnect(sshTunnel, payload));
   ipcMain.handle('pm:ssh:disconnect', (_event, payload) => handleSshDisconnect(sshTunnel, payload));
   ipcMain.handle('pm:ssh:status', (_event, payload) => handleSshStatus(sshTunnel, payload));
   ipcMain.handle('pm:ssh:test', (_event, payload) => handleSshTest(sshTunnel, payload));
+  ipcMain.handle('pm:ssh:awsLogin', (_event, payload) => handleSshAwsLogin(sshTunnel, payload));
 }
 
 registerSshHandlers.handleSshConnect = handleSshConnect;
 registerSshHandlers.handleSshDisconnect = handleSshDisconnect;
 registerSshHandlers.handleSshStatus = handleSshStatus;
 registerSshHandlers.handleSshTest = handleSshTest;
+registerSshHandlers.handleSshAwsLogin = handleSshAwsLogin;
 
 module.exports = registerSshHandlers;

@@ -9,6 +9,11 @@ const { CdoError } = require('../errors');
 
 const CONTROL_OR_SPACE_RE = /[\s\x00-\x1f\x7f]/;
 
+const EC2_INSTANCE_ID_RE = /^i-[0-9a-f]{8,17}$/;
+const AWS_REGION_RE = /^[a-z]{2}(-[a-z]+)+-\d$/;
+// %h = instance ID (validado), %p = porta; profile/região vão por env, nunca na linha.
+const SSM_PROXY_COMMAND = 'ProxyCommand=aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p';
+
 const ASKPASS_JS = `'use strict';
 process.stdout.write(String(process.env.OVO_SSH_PASSPHRASE || ''));
 `;
@@ -44,7 +49,26 @@ function validateSshConfig(sshTunnel) {
     throw new CdoError('SSH_INVALID_CONFIG', 'Configuração sshTunnel inválida.');
   }
 
-  const bastionHost = assertSafeToken(sshTunnel.bastionHost, 'bastionHost', { required: true });
+  const mode = sshTunnel.mode || 'host';
+  if (mode !== 'host' && mode !== 'aws_ssm') {
+    throw new CdoError('SSH_INVALID_CONFIG', `Modo de bastion inválido: ${mode}.`);
+  }
+  let bastionHost;
+  let awsProfile = '';
+  let awsRegion = '';
+  if (mode === 'aws_ssm') {
+    bastionHost = String(sshTunnel.awsInstanceId || '').trim();
+    if (!EC2_INSTANCE_ID_RE.test(bastionHost)) {
+      throw new CdoError('SSH_INVALID_CONFIG', 'ID da instância EC2 inválido (ex.: i-0abc1234def567890).');
+    }
+    awsProfile = assertSafeToken(sshTunnel.awsProfile, 'awsProfile', { required: false });
+    awsRegion = String(sshTunnel.awsRegion || '').trim();
+    if (awsRegion && !AWS_REGION_RE.test(awsRegion)) {
+      throw new CdoError('SSH_INVALID_CONFIG', `Região AWS inválida: ${awsRegion} (ex.: us-east-1).`);
+    }
+  } else {
+    bastionHost = assertSafeToken(sshTunnel.bastionHost, 'bastionHost', { required: true });
+  }
   const bastionPort = sshTunnel.bastionPort === undefined || sshTunnel.bastionPort === null || sshTunnel.bastionPort === ''
     ? 22
     : assertValidPort(sshTunnel.bastionPort, 'bastionPort');
@@ -86,6 +110,10 @@ function validateSshConfig(sshTunnel) {
 
   return {
     enabled: Boolean(sshTunnel.enabled),
+    mode,
+    awsInstanceId: mode === 'aws_ssm' ? bastionHost : '',
+    awsProfile,
+    awsRegion,
     bastionHost,
     bastionPort,
     username,
@@ -109,6 +137,10 @@ function buildSshArgs(sshTunnel, { askPassEnabled = false } = {}) {
   args.push('-o', 'ServerAliveInterval=15');
   args.push('-o', 'ServerAliveCountMax=3');
   args.push('-o', `StrictHostKeyChecking=${cfg.strictHostKey}`);
+
+  if (cfg.mode === 'aws_ssm') {
+    args.push('-o', SSM_PROXY_COMMAND);
+  }
 
   if (!askPassEnabled) {
     args.push('-o', 'BatchMode=yes');
@@ -324,6 +356,8 @@ function createSshTunnelService({
     delete env.SSH_ASKPASS;
     delete env.SSH_ASKPASS_REQUIRE;
     delete env.OVO_SSH_PASSPHRASE;
+    if (resolvedCfg.awsProfile) env.AWS_PROFILE = resolvedCfg.awsProfile;
+    if (resolvedCfg.awsRegion) env.AWS_REGION = resolvedCfg.awsRegion;
     if (askPassEnabled) {
       env.SSH_ASKPASS = ensureAskpassWrapper();
       env.SSH_ASKPASS_REQUIRE = 'force';
@@ -478,7 +512,33 @@ function createSshTunnelService({
     return { ok: true, available: true, version: det.version, bastionHost: cfg.bastionHost };
   }
 
+  // Abre o navegador para o login SSO da AWS e espera o CLI terminar.
+  async function awsLogin(sshTunnel) {
+    const awsProfile = assertSafeToken(sshTunnel?.awsProfile, 'awsProfile', { required: false });
+    const args = ['sso', 'login'];
+    if (awsProfile) args.push('--profile', awsProfile);
+    return new Promise((resolve, reject) => {
+      let errOut = '';
+      let child;
+      try {
+        child = spawnFn('aws', args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      } catch (err) {
+        return reject(new CdoError('AWS_CLI_NOT_FOUND', `AWS CLI (aws) não encontrado: ${err.message}`));
+      }
+      child.stderr?.on('data', (d) => { errOut += String(d); });
+      child.once('error', (err) => {
+        reject(new CdoError('AWS_CLI_NOT_FOUND', `AWS CLI (aws) não encontrado: ${err.message}`));
+      });
+      child.once('exit', (code) => {
+        if (code === 0) return resolve({ ok: true, awsProfile });
+        const last = errOut.trim().split(/\r?\n/).pop() || `exit ${code}`;
+        reject(new CdoError('AWS_LOGIN_FAILED', `Login AWS falhou: ${last}`));
+      });
+    });
+  }
+
   return {
+    awsLogin,
     detect,
     connect,
     disconnect,

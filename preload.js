@@ -63,7 +63,8 @@ const ALLOWED_INVOKE_CHANNELS = new Set([
   'pm:ssh:connect',
   'pm:ssh:disconnect',
   'pm:ssh:status',
-  'pm:ssh:test'
+  'pm:ssh:test',
+  'pm:ssh:awsLogin'
 ]);
 
 const ALLOWED_SEND_CHANNELS = new Set([]);
