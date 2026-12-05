@@ -121,7 +121,7 @@ O que cada ferramenta faz:
 - **Teste de carga:** muitas requests ao mesmo tempo, com tempos p50/p95/p99.
 - **Race condition:** dispara várias cópias no mesmo instante para achar falhas de concorrência.
 - **Auditoria de segurança:** testa falhas comuns da OWASP API (sem auth, IDOR, mass assignment, injeção, headers).
-- **Túnel SSH** (no Profile): acessa banco ou API atrás de um servidor SSH.
+- **Túnel SSH** (no Profile): acessa banco ou API atrás de um servidor SSH. Também pode usar uma instância EC2 como bastion: faça o login AWS pelo botão e informe o ID da instância (precisa do AWS CLI e do Session Manager plugin).
 - **Git e sincronizar com pasta:** guardam a Collection como arquivos `.ovo` para versionar.
 
 ---

@@ -5,7 +5,7 @@ const { loadAllStores } = require('./storage');
 const { handleJwtSign, handleJwtVerify } = require('./jwt');
 const { handleRaceRun } = require('./race');
 const { handleFuzzerStart, handleFuzzerStop } = require('./fuzzer');
-const { handleSshConnect, handleSshDisconnect, handleSshStatus, handleSshTest } = require('./ssh');
+const { handleSshConnect, handleSshDisconnect, handleSshStatus, handleSshTest, handleSshAwsLogin } = require('./ssh');
 
 /**
  * Dispatch dos canais IPC suportados no modo web (server-fallback.js).
@@ -137,6 +137,9 @@ async function dispatchWebIpc(ctx, channel, payload) {
   }
   if (channel === 'pm:ssh:test') {
     return await handleSshTest(ctx.sshTunnel, payload);
+  }
+  if (channel === 'pm:ssh:awsLogin') {
+    return await handleSshAwsLogin(ctx.sshTunnel, payload);
   }
 
   return null;

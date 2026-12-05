@@ -513,6 +513,7 @@ button > .cdo-icon { pointer-events: none; }
 .s-h-440:not(#_) { height: 440px; }
 .s-h-400:not(#_) { height: 400px; }
 .s-d-grid:not(#_) { display: grid; }
+.s-d-contents:not(#_) { display: contents; }
 .s-cols-24-1-4fr-2fr-90-auto:not(#_) { grid-template-columns: 24px 1.4fr 2fr 90px auto; }
 .s-c-paper:not(#_) { color: var(--color-paper); }
 .s-fw-700:not(#_) { font-weight: 700; }

@@ -14,6 +14,10 @@
   function defaultSshTunnel() {
     return {
       enabled: false,
+      mode: 'host',
+      awsInstanceId: '',
+      awsProfile: '',
+      awsRegion: '',
       bastionHost: '',
       bastionPort: 22,
       username: '',
@@ -71,6 +75,10 @@
 
     return {
       enabled: Boolean(document.getElementById('sshEnabledCheckbox')?.checked),
+      mode: document.getElementById('sshModeSelect')?.value || 'host',
+      awsInstanceId: document.getElementById('sshAwsInstanceIdInput')?.value?.trim() || '',
+      awsProfile: document.getElementById('sshAwsProfileInput')?.value?.trim() || '',
+      awsRegion: document.getElementById('sshAwsRegionInput')?.value?.trim() || '',
       bastionHost: document.getElementById('sshBastionHostInput')?.value?.trim() || '',
       bastionPort: Number(document.getElementById('sshBastionPortInput')?.value || 22),
       username: document.getElementById('sshUsernameInput')?.value?.trim() || '',
@@ -94,6 +102,13 @@
     const badgeEl = document.getElementById('sshTestStatusBadge');
 
     if (enabledEl) enabledEl.checked = Boolean(cfg.enabled);
+    const modeEl = document.getElementById('sshModeSelect');
+    if (modeEl) modeEl.value = cfg.mode || 'host';
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setVal('sshAwsInstanceIdInput', cfg.awsInstanceId);
+    setVal('sshAwsProfileInput', cfg.awsProfile);
+    setVal('sshAwsRegionInput', cfg.awsRegion);
+    applyModeVisibility();
     if (hostEl) hostEl.value = cfg.bastionHost || '';
     if (portEl) portEl.value = cfg.bastionPort ?? 22;
     if (userEl) userEl.value = cfg.username || '';
@@ -104,6 +119,12 @@
     if (badgeEl) badgeEl.textContent = '';
 
     renderForwardsRows(cfg.forwards);
+  }
+
+  function applyModeVisibility() {
+    const isAws = document.getElementById('sshModeSelect')?.value === 'aws_ssm';
+    document.getElementById('sshHostFields')?.classList.toggle('hidden', isAws);
+    document.getElementById('sshAwsFields')?.classList.toggle('hidden', !isAws);
   }
 
   function injectProfileModalSection() {
@@ -127,14 +148,43 @@
           </label>
           <button id="btnTestSshTunnel" type="button" class="btn-small">Testar SSH</button>
         </div>
-        <div class="chain-grid s-cols-1-4fr-90-1fr s-gap-xs">
-          <div>
-            <label for="sshBastionHostInput">Bastion Host:</label>
-            <input id="sshBastionHostInput" type="text" class="text-input" placeholder="bastion.staging.empresa.com" />
+        <div>
+          <label for="sshModeSelect">Bastion:</label>
+          <select id="sshModeSelect" class="select-input w-full">
+            <option value="host">Host SSH (endereço e porta)</option>
+            <option value="aws_ssm">Instância EC2 na AWS (Session Manager)</option>
+          </select>
+        </div>
+        <div id="sshAwsFields" class="hidden">
+          <div class="chain-grid s-cols-1fr-1-4fr-1fr s-gap-xs">
+            <div>
+              <label for="sshAwsInstanceIdInput">ID da instância EC2:</label>
+              <input id="sshAwsInstanceIdInput" type="text" class="text-input" placeholder="i-0abc1234def567890" />
+            </div>
+            <div>
+              <label for="sshAwsProfileInput">Profile AWS (opcional):</label>
+              <input id="sshAwsProfileInput" type="text" class="text-input" placeholder="default" />
+            </div>
+            <div>
+              <label for="sshAwsRegionInput">Região (opcional):</label>
+              <input id="sshAwsRegionInput" type="text" class="text-input" placeholder="us-east-1" />
+            </div>
           </div>
-          <div>
-            <label for="sshBastionPortInput">Porta:</label>
-            <input id="sshBastionPortInput" type="number" class="text-input" min="1" max="65535" value="22" />
+          <div class="s-d-flex s-ai-center s-gap-xs s-mt-2xs">
+            <button id="btnSshAwsLogin" type="button" class="btn-small">Login AWS (SSO)</button>
+            <span id="sshAwsLoginStatus" class="s-fs-2xs s-c-secondary">Precisa do AWS CLI e do Session Manager plugin instalados.</span>
+          </div>
+        </div>
+        <div class="chain-grid s-cols-1-4fr-90-1fr s-gap-xs">
+          <div id="sshHostFields" class="s-d-contents">
+            <div>
+              <label for="sshBastionHostInput">Bastion Host:</label>
+              <input id="sshBastionHostInput" type="text" class="text-input" placeholder="bastion.staging.empresa.com" />
+            </div>
+            <div>
+              <label for="sshBastionPortInput">Porta:</label>
+              <input id="sshBastionPortInput" type="number" class="text-input" min="1" max="65535" value="22" />
+            </div>
           </div>
           <div>
             <label for="sshUsernameInput">Usuário SSH:</label>
@@ -194,6 +244,17 @@
         remotePort: 5432
       });
       renderForwardsRows(current.forwards);
+    });
+
+    document.getElementById('sshModeSelect')?.addEventListener('change', applyModeVisibility);
+
+    document.getElementById('btnSshAwsLogin')?.addEventListener('click', async () => {
+      const statusEl = document.getElementById('sshAwsLoginStatus');
+      if (statusEl) statusEl.textContent = 'Abrindo o navegador para o login...';
+      const res = await ipc()?.invoke('pm:ssh:awsLogin', {
+        sshTunnel: { awsProfile: document.getElementById('sshAwsProfileInput')?.value?.trim() || '' }
+      });
+      if (statusEl) statusEl.textContent = res?.ok ? 'Login AWS feito.' : `Erro: ${res?.error?.message || 'falha'}`;
     });
 
     document.getElementById('btnTestSshTunnel')?.addEventListener('click', async () => {

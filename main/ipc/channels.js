@@ -61,7 +61,8 @@ const INVOKE_CHANNELS = [
   'pm:ssh:connect',
   'pm:ssh:disconnect',
   'pm:ssh:status',
-  'pm:ssh:test'
+  'pm:ssh:test',
+  'pm:ssh:awsLogin'
 ];
 
 const SEND_CHANNELS = [];
