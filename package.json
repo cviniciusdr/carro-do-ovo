@@ -1,7 +1,7 @@
 {
   "name": "ovo-frito",
   "productName": "Ovo Frito — 100% Local-First API Client",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Ovo Frito — Cliente HTTP portátil 100% Local-First com exportação nativa .ovo",
   "author": {
     "name": "cviniciusdr",
