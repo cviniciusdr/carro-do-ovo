@@ -17,6 +17,10 @@ const { createGitRunner } = require('./services/git-runner');
 const { createDbEngine } = require('./db-engine');
 const { createSecurityFuzzerService } = require('./services/security-fuzzer');
 const { createSshTunnelService } = require('./services/ssh-tunnel');
+const { createGrpcClient } = require('./services/grpc-client');
+const { createEnvWatcher } = require('./services/env-watcher');
+const { createBulkDataFactory } = require('./services/bulk-data-factory');
+const { createRealtimeClient } = require('./services/realtime-client');
 
 /**
  * Composition root compartilhado por main.js (Electron) e server-fallback.js (web).
@@ -33,7 +37,7 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
   const mockServer = createMockServer({ storage });
   const loadRunner = createLoadRunner({ httpEngine });
   const folderSync = createFolderSync({ storage });
-  const proxyInterceptor = createProxyInterceptor({ httpEngine });
+  const proxyInterceptor = createProxyInterceptor({ httpEngine, vault });
   const oauthTokenManager = createOAuthTokenManager({ httpEngine, vault, broadcast });
   httpEngine.setOAuthTokenManager(oauthTokenManager);
   const oauthPkce = createOAuthPkce({ openExternal, httpEngine, oauthTokenManager });
@@ -43,6 +47,10 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
   const gitSync = createGitSync({ storage, vault, folderSync, syncDirs, gitRunner, dataDir, broadcast });
   const securityFuzzer = createSecurityFuzzerService({ httpEngine, broadcast });
   const sshTunnel = createSshTunnelService({ vault, broadcast });
+  const grpcClient = createGrpcClient({ vault, broadcast });
+  const envWatcher = createEnvWatcher({ broadcast });
+  const bulkDataFactory = createBulkDataFactory({ dbEngine, broadcast });
+  const realtimeClient = createRealtimeClient({ vault, cookieJar, broadcast });
 
   serviceManager.register('mock', mockServer);
   serviceManager.register('load', { stop: () => loadRunner.stopAll(), status: () => loadRunner.status() });
@@ -54,6 +62,9 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
   serviceManager.register('gitsync', { stop: () => gitSync.stop(), status: () => ({ ok: true, repos: gitSync.listRepos().length }) });
   serviceManager.register('fuzzer', securityFuzzer);
   serviceManager.register('ssh', sshTunnel);
+  serviceManager.register('grpc', grpcClient);
+  serviceManager.register('envfile', envWatcher);
+  serviceManager.register('realtime', realtimeClient);
 
   mockServer.on('log', (entry) => broadcast('pm:mock:log', entry));
   folderSync.on('changed', (payload) => broadcast('pm:sync:changed', payload));
@@ -79,6 +90,10 @@ function createAppContext({ dataDir, broadcast = () => {}, openExternal = () => 
     gitSync,
     securityFuzzer,
     sshTunnel,
+    grpcClient,
+    envWatcher,
+    bulkDataFactory,
+    realtimeClient,
     broadcast
   };
 }

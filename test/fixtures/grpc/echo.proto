@@ -1,0 +1,21 @@
+syntax = "proto3";
+package echo;
+
+service Echo {
+  rpc Say (Msg) returns (Msg);
+  rpc Fail (Msg) returns (Msg);
+  rpc Slow (Msg) returns (Msg);
+  rpc Server (Msg) returns (stream Msg);
+  rpc Client (stream Msg) returns (Msg);
+  rpc Bidi (stream Msg) returns (stream Msg);
+}
+
+message Msg {
+  string text = 1;
+  int32 count = 2;
+  Inner inner = 3;
+}
+
+message Inner {
+  repeated string tags = 1;
+}

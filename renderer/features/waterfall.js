@@ -28,6 +28,23 @@
       meta.appendChild(pill);
     }
     pill.textContent = `DNS ${fmt(timings.dnsMs)} · TCP ${fmt(timings.connectMs)} · TLS ${fmt(timings.tlsMs)} · TTFB ${fmt(timings.ttfbMs)} · DL ${fmt(timings.downloadMs)}`;
+
+    const tlsInfo = tab?.response?.tlsInfo;
+    let certPill = meta.querySelector('[data-x509]');
+    if (!tlsInfo) {
+      certPill?.remove();
+    } else {
+      if (!certPill) {
+        certPill = document.createElement('span');
+        certPill.className = 'meta-pill';
+        certPill.dataset.x509 = '1';
+        meta.appendChild(certPill);
+      }
+      const warn = typeof tlsInfo.daysRemaining === 'number' && tlsInfo.daysRemaining <= 14;
+      certPill.textContent = `TLS ${tlsInfo.protocol || ''} · ${tlsInfo.daysRemaining ?? '?'}d`;
+      certPill.title = `Subject: ${tlsInfo.subject}\nIssuer: ${tlsInfo.issuer}\nValidade: ${tlsInfo.validTo}\nSAN: ${tlsInfo.subjectAltName}\nSHA-256: ${tlsInfo.fingerprint256}`;
+      if (warn) certPill.style.color = 'var(--danger-color, #ef4444)';
+    }
   }
 
   function init() {

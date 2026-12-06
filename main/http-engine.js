@@ -3,9 +3,13 @@
 const http = require('http');
 const https = require('https');
 const tls = require('tls');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const net = require('node:net');
 const { isTextual } = require('../renderer/lib/content-sniff');
 const { signAwsRequest, parseDigestChallenge, buildDigestAuthorization, randomCnonce } = require('./auth-signers');
 const { resolveVaultRefs, maskSecrets } = require('./vault-resolver');
+const { resolveInlineFunctions } = require('./inline-functions');
 
 function sanitizeHeaderValue(str) {
   return String(str ?? '').replace(/[\r\n]+/g, ' ').replace(/"/g, "'").trim();
@@ -57,19 +61,32 @@ function shouldBypassProxy(hostname, bypassListStr) {
 }
 
 function buildMtlsOptions(mtlsCfg) {
-  if (!mtlsCfg || !mtlsCfg.enabled || !mtlsCfg.certBase64) return {};
-  const buf = Buffer.from(mtlsCfg.certBase64, 'base64');
-  const lower = String(mtlsCfg.fileName || '').toLowerCase();
+  if (!mtlsCfg || !mtlsCfg.enabled) return {};
   const opts = {};
-  if (lower.endsWith('.pfx') || lower.endsWith('.p12')) {
-    opts.pfx = buf;
-  } else {
-    opts.cert = buf;
+  if (mtlsCfg.certBase64) {
+    const buf = Buffer.from(mtlsCfg.certBase64, 'base64');
+    const lower = String(mtlsCfg.fileName || '').toLowerCase();
+    if (lower.endsWith('.pfx') || lower.endsWith('.p12')) opts.pfx = buf;
+    else opts.cert = buf;
   }
-  if (mtlsCfg.passphrase) {
-    opts.passphrase = String(mtlsCfg.passphrase);
-  }
+  if (mtlsCfg.pfxPath && fs.existsSync(mtlsCfg.pfxPath)) opts.pfx = fs.readFileSync(mtlsCfg.pfxPath);
+  if (mtlsCfg.clientCertPath && fs.existsSync(mtlsCfg.clientCertPath)) opts.cert = fs.readFileSync(mtlsCfg.clientCertPath);
+  if (mtlsCfg.clientKeyPath && fs.existsSync(mtlsCfg.clientKeyPath)) opts.key = fs.readFileSync(mtlsCfg.clientKeyPath);
+  if (mtlsCfg.caPem) opts.ca = Buffer.from(String(mtlsCfg.caPem), 'utf8');
+  else if (mtlsCfg.caPemPath && fs.existsSync(mtlsCfg.caPemPath)) opts.ca = fs.readFileSync(mtlsCfg.caPemPath);
+  if (mtlsCfg.passphrase) opts.passphrase = String(mtlsCfg.passphrase);
   return opts;
+}
+
+function matchHostOverride(hostname, overrides = []) {
+  const target = String(hostname || '').toLowerCase();
+  for (const ov of overrides || []) {
+    if (!ov || ov.enabled === false || !ov.host || !ov.targetIp) continue;
+    if (String(ov.host).trim().toLowerCase() === target) {
+      return { targetIp: String(ov.targetIp).trim(), targetPort: ov.targetPort ? Number(ov.targetPort) : null };
+    }
+  }
+  return null;
 }
 
 function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initialTokenManager }) {
@@ -140,7 +157,7 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
     const authCfg = spec.auth;
     const managed = isOAuthManagedAuth(authCfg);
     if (managed) {
-      const tokenRes = await oauthTokenManager.getToken(authCfg, { forceRefresh });
+      const tokenRes = await oauthTokenManager.getToken(authCfg, { forceRefresh, network: spec.network });
       if (!tokenRes || tokenRes.ok !== true) {
         return oauthErrorResult(tokenRes?.error);
       }
@@ -172,8 +189,27 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
         body: ''
       };
     }
-    const res = await sendWithOAuth(vaultResult.spec);
-    return maskSecrets(res, vaultResult.secrets);
+    let inlineResult;
+    try {
+      inlineResult = resolveInlineFunctions(vaultResult.spec, {
+        vault,
+        allowedDir: requestSpec.allowedDir || null
+      });
+    } catch (err) {
+      return {
+        ok: false,
+        error: { code: err.code || 'INLINE_FUNC_ERROR', message: err.message },
+        status: 0,
+        statusText: 'Inline Function Error',
+        timeMs: 0,
+        sizeBytes: 0,
+        headers: {},
+        cookies: [],
+        body: ''
+      };
+    }
+    const res = await sendWithOAuth(inlineResult.spec);
+    return maskSecrets(res, [...vaultResult.secrets, ...inlineResult.secrets]);
   }
 
   function executeResolvedRequest(requestSpec) {
@@ -207,6 +243,7 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
       const timeoutMs = requestSpec.timeoutMs || 30000;
       const elapsedMs = () => Math.round(Number(process.hrtime.bigint() - startTime) / 1e6);
       const timings = { dnsMs: null, connectMs: null, tlsMs: null, ttfbMs: null, downloadMs: null };
+      let tlsInfo = null;
       let socketReadyAt = 0;
       let ttfbAt = null;
       const attachSocketTimings = (req) => {
@@ -229,6 +266,24 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
             const now = elapsedMs();
             timings.tlsMs = connectAt === null ? null : Math.max(0, now - connectAt);
             socketReadyAt = now;
+            try {
+              const peer = typeof socket.getPeerCertificate === 'function' ? socket.getPeerCertificate(false) : null;
+              if (peer && peer.raw && typeof crypto.X509Certificate === 'function') {
+                const x509 = new crypto.X509Certificate(peer.raw);
+                const daysRemaining = Math.floor((new Date(x509.validTo).getTime() - Date.now()) / 86400000);
+                tlsInfo = {
+                  protocol: typeof socket.getProtocol === 'function' ? socket.getProtocol() : null,
+                  cipher: typeof socket.getCipher === 'function' ? socket.getCipher()?.name : null,
+                  subject: x509.subject,
+                  issuer: x509.issuer,
+                  validFrom: x509.validFrom,
+                  validTo: x509.validTo,
+                  daysRemaining,
+                  subjectAltName: x509.subjectAltName || '',
+                  fingerprint256: x509.fingerprint256
+                };
+              }
+            } catch {}
           });
         });
       };
@@ -510,6 +565,7 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
             statusText: res.statusMessage || '',
             timeMs,
             timings: { ...timings, totalMs: timeMs },
+            tlsInfo,
             sizeBytes: fullBuffer.length,
             contentType,
             bodyEncoding,
@@ -645,16 +701,30 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
       }
 
       const transport = isHttps ? https : http;
+      const hostOverride = matchHostOverride(parsedUrl.hostname, netConfig.hostOverrides);
+      const effectivePort = hostOverride?.targetPort || parsedUrl.port || (isHttps ? 443 : 80);
+      if (hostOverride && !Object.keys(headers).some((k) => k.toLowerCase() === 'host')) {
+        headers['Host'] = parsedUrl.host;
+      }
       const options = {
         protocol: parsedUrl.protocol,
         hostname: parsedUrl.hostname,
-        port: parsedUrl.port || (isHttps ? 443 : 80),
+        port: effectivePort,
         path: parsedUrl.pathname + parsedUrl.search,
         method,
         headers,
         timeout: timeoutMs,
         rejectUnauthorized,
-        ...(isHttps ? mtlsOptions : {})
+        ...(isHttps ? { servername: parsedUrl.hostname, ...mtlsOptions } : {}),
+        ...(hostOverride
+          ? {
+              lookup: (_h, opts, cb) => {
+                const family = net.isIP(hostOverride.targetIp) === 6 ? 6 : 4;
+                if (opts && opts.all) return cb(null, [{ address: hostOverride.targetIp, family }]);
+                return cb(null, hostOverride.targetIp, family);
+              }
+            }
+          : {})
       };
 
       const req = transport.request(options, handleResponse);

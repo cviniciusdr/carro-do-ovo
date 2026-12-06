@@ -495,6 +495,16 @@ function sanitizeHistoryForExport(history, secretValues = []) {
 }
 
 
+function exporterSanitizeGrpc(grpc, secretRegex) {
+  const cfg = grpc || {};
+  return {
+    ...cfg,
+    metadata: sanitizeHeadersForExport(cfg.metadata || [], secretRegex, ''),
+    message: secretRegex && typeof cfg.message === 'string' ? exporterRedactSecretsInText(cfg.message, secretRegex) : cfg.message
+  };
+}
+
+
 function generateOvoContent(tab) {
   if (!tab) return '';
   const linkedCol =
@@ -512,6 +522,7 @@ function generateOvoContent(tab) {
     exportedAt: new Date().toISOString(),
     request: {
       name: tab.name || 'Requisição',
+      ...(tab.protocol === 'grpc' ? { protocol: 'grpc', grpc: exporterSanitizeGrpc(tab.grpc, secretRegex) } : {}),
       folder: tab.folder || '',
       method: tab.method || 'GET',
       url: cleanUrl,
@@ -563,6 +574,7 @@ function exportCollectionAsOvo(col) {
       id: col.id,
       name: col.name,
       folders: Array.isArray(col.folders) ? col.folders : [],
+      ...(col.perfBudget ? { perfBudget: col.perfBudget } : {}),
       auth: exporterSanitizeAuthSecrets(col.auth || { type: 'none' }, secretRegex),
       variables: (Array.isArray(col.variables) ? col.variables : []).map((v) =>
         v?.secret
@@ -573,6 +585,7 @@ function exportCollectionAsOvo(col) {
       ),
       items: (col.items || []).map((it) => ({
         ...it,
+        ...(it.protocol === 'grpc' ? { grpc: exporterSanitizeGrpc(it.grpc, secretRegex) } : {}),
         url: secretRegex && typeof it.url === 'string' ? exporterRedactSecretsInText(it.url, secretRegex) : it.url,
         params: Array.isArray(it.params) ? exporterSanitizeParamsForOvo(it.params, secretRegex) : it.params,
         headers: sanitizeHeadersForExport(it.headers || [], secretRegex, ''),
@@ -631,6 +644,7 @@ function exportWorkspaceAsOvo() {
       ),
       items: (col.items || []).map((it) => ({
         ...it,
+        ...(it.protocol === 'grpc' ? { grpc: exporterSanitizeGrpc(it.grpc, secretRegex) } : {}),
         url: secretRegex && typeof it.url === 'string' ? exporterRedactSecretsInText(it.url, secretRegex) : it.url,
         params: Array.isArray(it.params) ? exporterSanitizeParamsForOvo(it.params, secretRegex) : it.params,
         headers: sanitizeHeadersForExport(it.headers || [], secretRegex, ''),

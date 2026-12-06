@@ -656,12 +656,13 @@ function createCollectionFromRequests(requests, { name = 'Collection .http', var
       secret: Boolean(v.secret)
     }));
   const items = (Array.isArray(requests) ? requests : [])
-    .map((spec) => normalizeRequestSpecToTab(spec))
-    .filter(Boolean)
-    .map((tab) => ({
+    .map((spec) => ({ spec, tab: normalizeRequestSpecToTab(spec) }))
+    .filter(({ tab }) => Boolean(tab))
+    .map(({ spec, tab }) => ({
       id: safeUid('req'),
       name: tab.name,
-      folder: '',
+      folder: spec.folder || '',
+      ...(spec.mockExamples ? { mockExamples: spec.mockExamples } : {}),
       method: tab.method,
       url: tab.url,
       params: tab.params,
@@ -680,7 +681,7 @@ function createCollectionFromRequests(requests, { name = 'Collection .http', var
   return {
     id: safeUid('col'),
     name: name || 'Collection .http',
-    folders: [],
+    folders: [...new Set(items.map((it) => it.folder).filter(Boolean))],
     variables: normVars,
     items
   };

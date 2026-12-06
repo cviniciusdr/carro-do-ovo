@@ -68,7 +68,12 @@
                 <button id="btnCaptureStop" class="btn-small btn-danger-ghost">Stop</button>
                 <button id="btnCaptureClear" class="btn-small">Limpar</button>
               </div>
+              <div class="pane-header s-wrap-wrap s-gap-xs s-mt-xs">
+                <label class="check-row s-fs-xs"><input type="checkbox" id="captureMitmEnabled" /> <span>HTTPS MITM (Cofre aberto)</span></label>
+                <input id="captureMitmHosts" type="text" class="kv-input s-flex-1" placeholder="Allowlist de hosts: api.dev.local, *.staging.interno" />
+              </div>
               <div class="s-mt-xs s-ff-font-mono s-wb-break-all" id="captureProxyUrl"></div>
+              <button type="button" id="btnCaptureCaCert" class="btn-small s-mt-xs hidden">Baixar certificado da CA</button>
               <div class="s-fs-xs s-c-secondary s-mt-xs">
                 Configure o proxy do sistema, navegador ou emulador para <code>127.0.0.1</code> na porta acima. Túnel <code>CONNECT</code> registra só metadados (HTTPS fica criptografado).
               </div>
@@ -266,8 +271,22 @@
 
     document.getElementById('btnCaptureStart')?.addEventListener('click', async () => {
       if (!isElectron()) return;
-      const res = await invoke('pm:capture:start', { port: Number(document.getElementById('capturePortInput')?.value || 8888), host: '127.0.0.1' });
+      const res = await invoke('pm:capture:start', {
+        port: Number(document.getElementById('capturePortInput')?.value || 8888),
+        host: '127.0.0.1',
+        mitmEnabled: Boolean(document.getElementById('captureMitmEnabled')?.checked),
+        mitmHosts: String(document.getElementById('captureMitmHosts')?.value || '').split(',').map((h) => h.trim()).filter(Boolean)
+      });
       if (res?.ok) {
+        const caBtn = document.getElementById('btnCaptureCaCert');
+        caBtn.classList.toggle('hidden', !res.caCertPem);
+        caBtn.onclick = () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([res.caCertPem], { type: 'application/x-pem-file' }));
+          a.download = 'ovo-frito-ca.crt';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        };
         document.getElementById('captureProxyUrl').textContent = `Proxy: ${res.url} (somente loopback)`;
         if (statusEl()) statusEl().textContent = `Proxy interceptor ativo em ${res.url}`;
       } else {

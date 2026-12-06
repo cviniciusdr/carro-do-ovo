@@ -4,6 +4,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createCliRunner, toJUnit } = require('./main/cli-runner');
+const { loadDataRows, loadProfile } = require('./main/cli-data');
+const { toHtml } = require('./main/cli-report-html');
 
 function usage() {
   return `Uso:
@@ -12,7 +14,12 @@ function usage() {
 Opções:
   --var KEY=VALUE        Variável extra (repetível)
   --env-file <path>      Arquivo .env simples (KEY=VALUE por linha)
-  --report json|junit    Formato do relatório (padrão: json)
+  --data <arquivo>       .csv ou .json; uma iteração por linha
+  --profile <nome|id>    Usa as variáveis de um Profile de profiles.json
+  --folder <caminho>     Roda só essa pasta (repetível)
+  --seed <valor>         Seed determinística para geradores sintéticos
+  --contract <spec>      Valida respostas contra OpenAPI (.yaml/.json)
+  --report json|junit|html  Formato do relatório (padrão: json)
   --output <path>        Gravar relatório em arquivo
   --stop-on-failure      Para na primeira falha
   --timeout <ms>         Timeout por requisição (padrão: 30000)
@@ -32,6 +39,16 @@ function parseArgs(argv) {
       if (idx > 0) args.var = args.var || {}, args.var[kv.slice(0, idx)] = kv.slice(idx + 1);
     } else if (a === '--env-file') {
       args.envFile = argv[++i];
+    } else if (a === '--data') {
+      args.data = argv[++i] || '';
+    } else if (a === '--profile') {
+      args.profile = argv[++i] || '';
+    } else if (a === '--folder') {
+      args.folders = [...(args.folders || []), argv[++i] || ''];
+    } else if (a === '--seed') {
+      args.seed = argv[++i];
+    } else if (a === '--contract') {
+      args.contract = argv[++i];
     } else if (a === '--report') {
       args.report = argv[++i] || 'json';
     } else if (a === '--output') {
@@ -87,9 +104,28 @@ async function main() {
     }
   }
 
-  const variables = { ...readEnvFile(args.envFile), ...(args.var || {}) };
-  const runner = createCliRunner({ dataDir: args.dataDir, variables, timeoutMs: args.timeout, vaultPassword });
-  const results = await runner.runFile(target, { stopOnFailure: Boolean(args.stopOnFailure) });
+  let dataRows = null;
+  let profile = null;
+  try {
+    if (args.data !== undefined) dataRows = loadDataRows(args.data);
+    if (args.profile !== undefined) profile = loadProfile(args.profile, args.dataDir);
+  } catch (err) {
+    process.stderr.write(`${err.message}\n`);
+    process.exit(2);
+  }
+  if (profile?.sshTunnel) process.stderr.write('Aviso: o túnel SSH do Profile não é aberto pela CLI.\n');
+
+  const variables = { ...(profile?.variables || {}), ...readEnvFile(args.envFile), ...(args.var || {}) };
+  const runner = createCliRunner({
+    dataDir: args.dataDir,
+    variables,
+    database: profile?.database || null,
+    timeoutMs: args.timeout,
+    vaultPassword,
+    seed: args.seed
+  });
+  const startedAt = new Date();
+  const results = await runner.runFile(target, { stopOnFailure: Boolean(args.stopOnFailure), dataRows, folders: args.folders || [], contractPath: args.contract || null });
 
   const vaultLocked = results.filter((r) => r.error && (r.error.code === 'VAULT_LOCKED' || r.error.code === 'VAULT_KEY_NOT_FOUND'));
   if (vaultLocked.length > 0) {
@@ -99,7 +135,18 @@ async function main() {
     );
   }
 
-  const report = args.report === 'junit' ? toJUnit(results, path.basename(target)) : JSON.stringify({ target, results }, null, 2);
+  let report;
+  if (args.report === 'junit') report = toJUnit(results, path.basename(target));
+  else if (args.report === 'html') {
+    report = toHtml(results, {
+      target: path.basename(target),
+      startedAt: startedAt.toISOString(),
+      durationMs: Date.now() - startedAt.getTime(),
+      profileName: profile?.name || null,
+      seed: runner.seed ?? null,
+      secrets: profile?.secrets || []
+    });
+  } else report = JSON.stringify({ target, seed: runner.seed ?? null, results }, null, 2);
   if (args.output) {
     fs.mkdirSync(path.dirname(path.resolve(args.output)), { recursive: true });
     fs.writeFileSync(path.resolve(args.output), report, 'utf8');
@@ -111,6 +158,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  process.stderr.write(`${err?.stack || err}\n`);
-  process.exit(1);
+  process.stderr.write(`${err?.exitCode ? err.message : err?.stack || err}\n`);
+  process.exit(err?.exitCode || 1);
 });

@@ -65,7 +65,7 @@ function createOAuthTokenManager({ httpEngine, vault, broadcast = () => {}, now 
     }
   }
 
-  function tokenEndpointRequest(tokenUrl, params) {
+  function tokenEndpointRequest(tokenUrl, params, network = null) {
     return httpEngine.executeHttpRequest({
       method: 'POST',
       url: tokenUrl,
@@ -79,12 +79,13 @@ function createOAuthTokenManager({ httpEngine, vault, broadcast = () => {}, now 
           .filter(([, v]) => v !== undefined && v !== null && v !== '')
           .map(([key, value]) => ({ key, value: String(value), enabled: true }))
       },
+      ...(network ? { network } : {}),
       timeoutMs: 30000
     });
   }
 
-  async function requestToken(authCfg, params) {
-    const res = await tokenEndpointRequest(authCfg.tokenUrl, params);
+  async function requestToken(authCfg, params, network = null) {
+    const res = await tokenEndpointRequest(authCfg.tokenUrl, params, network);
     if (!res || res.ok !== true) {
       const err = res?.error;
       const message = typeof err === 'string' ? err : err?.message || res?.statusText || 'Falha no endpoint de token';
@@ -140,7 +141,7 @@ function createOAuthTokenManager({ httpEngine, vault, broadcast = () => {}, now 
     };
   }
 
-  async function runOriginalGrant(authCfg) {
+  async function runOriginalGrant(authCfg, network = null) {
     const grantType = authCfg.grantType || 'client_credentials';
     if (grantType === 'password') {
       return requestToken(authCfg, {
@@ -148,23 +149,23 @@ function createOAuthTokenManager({ httpEngine, vault, broadcast = () => {}, now 
         username: authCfg.username,
         password: authCfg.password,
         ...baseGrantParams(authCfg)
-      });
+      }, network);
     }
     if (grantType === 'authorization_code') {
       return { ok: false, error: { code: 'OAUTH_REAUTH_REQUIRED', message: 'É necessário autorizar via PKCE novamente' } };
     }
-    return requestToken(authCfg, { grant_type: 'client_credentials', ...baseGrantParams(authCfg) });
+    return requestToken(authCfg, { grant_type: 'client_credentials', ...baseGrantParams(authCfg) }, network);
   }
 
-  async function refreshGrant(authCfg, refreshToken) {
+  async function refreshGrant(authCfg, refreshToken, network = null) {
     return requestToken(authCfg, {
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
       ...baseGrantParams(authCfg)
-    });
+    }, network);
   }
 
-  async function doGetToken(authCfg, { forceRefresh = false } = {}) {
+  async function doGetToken(authCfg, { forceRefresh = false, network = null } = {}) {
     const cacheKey = cacheKeyFor(authCfg);
     let entry = cache.get(cacheKey);
     if (!entry) {
@@ -180,7 +181,7 @@ function createOAuthTokenManager({ httpEngine, vault, broadcast = () => {}, now 
     }
 
     if (entry?.refreshToken) {
-      const refreshed = await refreshGrant(authCfg, entry.refreshToken);
+      const refreshed = await refreshGrant(authCfg, entry.refreshToken, network);
       if (refreshed.ok) {
         const stored = storeTokens(authCfg, refreshed.tokens);
         return { ok: true, accessToken: stored.accessToken, expiresAt: stored.expiresAt, tokenType: stored.tokenType };
@@ -191,7 +192,7 @@ function createOAuthTokenManager({ httpEngine, vault, broadcast = () => {}, now 
       // invalid_grant → cai para o grant original abaixo
     }
 
-    const grantRes = await runOriginalGrant(authCfg);
+    const grantRes = await runOriginalGrant(authCfg, network);
     if (!grantRes.ok) return { ok: false, error: grantRes.error };
     const stored = storeTokens(authCfg, grantRes.tokens);
     return { ok: true, accessToken: stored.accessToken, expiresAt: stored.expiresAt, tokenType: stored.tokenType };

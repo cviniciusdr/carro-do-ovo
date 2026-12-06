@@ -1565,8 +1565,10 @@ async function init() {
     if (profile) {
       profile.name = document.getElementById('profileNameInput').value.trim() || 'Profile';
       readEnvModalDbConfigInto(profile);
+      if (typeof readProfileNetworkInto === 'function') readProfileNetworkInto(profile);
       await persistStore('profiles');
       await persistStore('settings');
+      if (window.CDO?.envSync?.syncAllProfilesEnvFiles) await window.CDO.envSync.syncAllProfilesEnvFiles();
     }
     document.getElementById('profileModal').classList.add('hidden');
     renderAll();
@@ -1657,9 +1659,10 @@ async function init() {
           runnerDatasetRows = Array.isArray(parsed) ? parsed : [parsed];
         }
         if (badge) badge.textContent = `${f.name} (${runnerDatasetRows.length} iterações)`;
-      } catch {
+      } catch (err) {
         runnerDatasetRows = [];
         if (badge) badge.textContent = 'Arquivo inválido';
+        window.CDO?.toast?.show({ message: err.message, type: 'warn' });
       }
     };
     reader.readAsText(f);
@@ -1727,6 +1730,13 @@ async function init() {
       };
       col.preRequestScript = document.getElementById('colPreRequestScriptInput')?.value || '';
       col.postResponseScript = document.getElementById('colPostResponseScriptInput')?.value || '';
+      const budget = {};
+      for (const [id, key] of [['colBudgetTimeMsInput', 'timeMs'], ['colBudgetTtfbMsInput', 'ttfbMs'], ['colBudgetSizeInput', 'sizeBytes']]) {
+        const n = Number(document.getElementById(id)?.value);
+        if (Number.isInteger(n) && n > 0) budget[key] = n;
+      }
+      if (Object.keys(budget).length) col.perfBudget = budget;
+      else delete col.perfBudget;
     }
     await persistStore('collections');
     document.getElementById('collectionConfigModal')?.classList.add('hidden');
@@ -1943,6 +1953,7 @@ async function init() {
     const newReqId = uid('req');
     targetCol.items.push({
       id: newReqId,
+      ...(tab.protocol === 'grpc' ? { protocol: 'grpc', grpc: structuredClone(tab.grpc || {}) } : {}),
       name: tab.name || tab.url,
       folder: folderName,
       method: tab.method,
@@ -2087,6 +2098,22 @@ async function init() {
     if (raw.startsWith('{') || raw.startsWith('[')) {
       try {
         const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.log?.entries)) {
+          const options = await window.CDO.harUi.askImportOptions();
+          if (!options) return;
+          const { name, requests, warnings } = window.CDO.har.parseHar(parsed, options);
+          if (!requests.length) {
+            document.getElementById('statusMessage').textContent = 'HAR sem requisições para importar com essas opções.';
+            return;
+          }
+          const col = createCollectionFromRequests(requests, { name });
+          state.collections.push(col);
+          await persistStore('collections');
+          document.getElementById('importModal').classList.add('hidden');
+          document.getElementById('statusMessage').textContent = `HAR importado: ${col.items.length} requisições. ${warnings.join(' ')}`;
+          renderAll();
+          return;
+        }
         if (parsed.openapi || parsed.swagger || parsed.paths) {
           const col = convertOpenApiToCarteiro(parsed);
           state.collections.push(col);

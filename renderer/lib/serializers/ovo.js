@@ -49,7 +49,8 @@
           : null,
       scenarios: Array.isArray(item.scenarios) ? item.scenarios : [],
       pinnedJsonPaths: Array.isArray(item.pinnedJsonPaths) ? item.pinnedJsonPaths : [],
-      sqlTimeTravel: item.sqlTimeTravel && typeof item.sqlTimeTravel === 'object' ? item.sqlTimeTravel : null
+      sqlTimeTravel: item.sqlTimeTravel && typeof item.sqlTimeTravel === 'object' ? item.sqlTimeTravel : null,
+      ...(item.protocol === 'grpc' ? { protocol: 'grpc', grpc: item.grpc || {} } : {})
     };
     return JSON.stringify(sortKeysDeep(clean), null, 2) + '\n';
   }
@@ -81,7 +82,8 @@
           : null,
       scenarios: Array.isArray(obj.scenarios) ? obj.scenarios : [],
       pinnedJsonPaths: Array.isArray(obj.pinnedJsonPaths) ? obj.pinnedJsonPaths : [],
-      sqlTimeTravel: obj.sqlTimeTravel && typeof obj.sqlTimeTravel === 'object' ? obj.sqlTimeTravel : null
+      sqlTimeTravel: obj.sqlTimeTravel && typeof obj.sqlTimeTravel === 'object' ? obj.sqlTimeTravel : null,
+      ...(obj.protocol === 'grpc' ? { protocol: 'grpc', grpc: obj.grpc || {} } : {})
     };
   }
 
@@ -99,7 +101,15 @@
       name: col.name,
       auth: col.auth || { type: 'none' },
       folders: col.folders || [],
-      variables: cleanVars
+      variables: cleanVars,
+      ...(col.perfBudget ? { perfBudget: col.perfBudget } : {}),
+      ...(col.folderAuth ? { folderAuth: col.folderAuth } : {}),
+      ...(col.folderHeaders ? { folderHeaders: col.folderHeaders } : {}),
+      ...(col.folderAssertions ? { folderAssertions: col.folderAssertions } : {}),
+      ...(col.folderScripts ? { folderScripts: col.folderScripts } : {}),
+      ...(Array.isArray(col.defaultHeaders) && col.defaultHeaders.length ? { defaultHeaders: col.defaultHeaders } : {}),
+      ...(Array.isArray(col.defaultAssertions) && col.defaultAssertions.length ? { defaultAssertions: col.defaultAssertions } : {}),
+      ...(Array.isArray(col.customGenerators) && col.customGenerators.length ? { customGenerators: col.customGenerators } : {})
     };
     return JSON.stringify(sortKeysDeep(clean), null, 2) + '\n';
   }

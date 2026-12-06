@@ -8,7 +8,7 @@ const { evaluateAssertions } = require('../../renderer/lib/assertions');
 function createLoadRunner({ httpEngine }) {
   const activeRuns = new Map();
 
-  async function start({ runId = `run_${Date.now()}`, spec, variables = {}, concurrency = 5, iterations = 10, durationMs = 0, assertions = [], onProgress } = {}) {
+  async function start({ runId = `run_${Date.now()}`, spec, variables = {}, concurrency = 5, iterations = 10, durationMs = 0, assertions = [], budget = null, onProgress } = {}) {
     const workers = Math.max(1, Math.min(200, Number(concurrency) || 1));
     const maxDurationMs = Math.min(300000, Number(durationMs) || 0);
     const totalIterations = maxDurationMs > 0 ? Infinity : Math.max(1, Number(iterations) || 1);
@@ -63,7 +63,14 @@ function createLoadRunner({ httpEngine }) {
       activeRuns.delete(runId);
     }
 
-    return { runId, aborted, ...stats.snapshot() };
+    const snapshot = stats.snapshot();
+    const p95Ms = Number(budget?.p95Ms) || 0;
+    return {
+      runId,
+      aborted,
+      ...snapshot,
+      ...(p95Ms > 0 ? { budget: { p95Ms, actual: snapshot.p95, passed: snapshot.p95 <= p95Ms } } : {})
+    };
   }
 
   function stop(runId) {

@@ -20,6 +20,7 @@
             <input id="sseUrlInput" class="text-input s-flex-1 s-minw-260" placeholder="https://.../events" />
             <button id="btnSseStart" class="btn-send s-h-32">Start Stream</button>
             <button id="btnSseStop" class="btn-small btn-danger-ghost">Stop</button>
+            <label class="check-row s-fs-xs"><input type="checkbox" id="sseUseMainEngine" checked /> <span>Motor Main (mTLS/Vault/DNS)</span></label>
           </div>
           <div id="sseEventsList" class="res-header-row s-dir-column s-ai-stretch s-mt-xs s-maxh-360 s-ov-auto"></div>
         </div>
@@ -28,6 +29,7 @@
     const modal = document.getElementById('sseModal');
     const list = document.getElementById('sseEventsList');
     let controller = null;
+    let mainSseId = null;
 
     function addEvent(text) {
       const row = document.createElement('div');
@@ -37,24 +39,60 @@
       list.scrollTop = list.scrollHeight;
     }
 
+    if (typeof app()?.ipc?.subscribe === 'function') {
+      app().ipc.subscribe('pm:sse:event', (_event, ev) => {
+        if (!ev || ev.id !== mainSseId) return;
+        if (ev.type === 'open') addEvent(`[status] ${ev.status}`);
+        else if (ev.type === 'message') addEvent(ev.event && ev.event !== 'message' ? `[${ev.event}] ${ev.data}` : ev.data);
+        else if (ev.type === 'error') addEvent(`[error] ${ev.error || ''}`);
+        else if (ev.type === 'close') { addEvent('[closed]'); mainSseId = null; }
+      });
+    }
+
     btn.addEventListener('click', () => {
       const t = app()?.getActiveTab?.();
       document.getElementById('sseUrlInput').value = t?.url || '';
       modal.classList.remove('hidden');
     });
-    document.getElementById('btnCloseSseModal').onclick = () => { try { controller?.abort(); } catch {} controller = null; modal.classList.add('hidden'); };
+    document.getElementById('btnCloseSseModal').onclick = async () => {
+      if (mainSseId) { try { await app()?.ipc?.invoke('pm:sse:close', { id: mainSseId }); } catch {} mainSseId = null; }
+      try { controller?.abort(); } catch {} controller = null; modal.classList.add('hidden');
+    };
     modal.addEventListener('click', (e) => { if (e.target === modal) document.getElementById('btnCloseSseModal').click(); });
 
-    document.getElementById('btnSseStop').onclick = () => { try { controller?.abort(); } catch {} controller = null; addEvent('[stream stopped]'); };
+    document.getElementById('btnSseStop').onclick = async () => {
+      if (mainSseId) { try { await app()?.ipc?.invoke('pm:sse:close', { id: mainSseId }); } catch {} mainSseId = null; }
+      try { controller?.abort(); } catch {} controller = null; addEvent('[stream stopped]');
+    };
 
     document.getElementById('btnSseStart').onclick = async () => {
       const a = app(); const t = a?.getActiveTab?.();
       const url = app()?.interpolateVariables?.(document.getElementById('sseUrlInput').value.trim()) || document.getElementById('sseUrlInput').value.trim();
       if (!url) return;
+      if (mainSseId) { try { await a?.ipc?.invoke('pm:sse:close', { id: mainSseId }); } catch {} mainSseId = null; }
       try { controller?.abort(); } catch {}
-      controller = new AbortController();
       list.innerHTML = '';
       addEvent(`[connecting] ${url}`);
+
+      const useMain = document.getElementById('sseUseMainEngine')?.checked && typeof a?.ipc?.invoke === 'function';
+      if (useMain) {
+        const prof = a?.getActiveProfile?.();
+        const res = await a.ipc.invoke('pm:sse:connect', {
+          url,
+          headers: t?.headers || [],
+          auth: a.resolveEffectiveTabAuth?.(t) || { type: 'none' },
+          network: {
+            ignoreCertErrors: Boolean(a.state?.settings?.network?.ignoreCertErrors),
+            hostOverrides: prof?.hostOverrides || [],
+            mtls: prof?.mtls?.enabled ? prof.mtls : (a.state?.settings?.network?.mtls || {})
+          }
+        }).catch((err) => ({ ok: false, error: err.message }));
+        if (res?.ok) mainSseId = res.id;
+        else addEvent(`[error] ${res?.error || 'Falha ao iniciar SSE no main'}`);
+        return;
+      }
+
+      controller = new AbortController();
       const headers = { Accept: 'text/event-stream' };
       for (const h of t?.headers || []) {
         if (h?.enabled !== false && h?.key) headers[h.key] = a.interpolateVariables(h.value || '');

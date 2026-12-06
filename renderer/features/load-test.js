@@ -127,6 +127,8 @@
                 <input id="loadDurationInput" type="number" class="text-input s-w-110" value="0" min="0" max="300000" />
                 <label>Concorrência:</label>
                 <input id="loadConcurrencyInput" type="number" class="text-input s-w-80" value="5" min="1" max="200" />
+                <label for="loadP95Input">p95 máximo (ms):</label>
+                <input id="loadP95Input" type="number" class="text-input s-w-90" min="0" placeholder="opcional" />
                 <button id="btnLoadStart" class="btn-send s-h-32">Iniciar</button>
                 <button id="btnLoadStop" class="btn-small btn-danger-ghost">Parar</button>
               </div>
@@ -186,6 +188,10 @@
         unsubDone = subscribe('pm:load:done', (snap) => {
           if (!currentRunId || snap.runId === currentRunId) {
             renderProgress(snap);
+            if (snap.budget) {
+              const text = document.getElementById('loadProgressText');
+              if (text) text.textContent += ` • p95 ${snap.budget.passed ? 'dentro' : 'ACIMA'} do limite de ${snap.budget.p95Ms} ms`;
+            }
             const status = document.getElementById('statusMessage');
             if (status) status.textContent = snap.ok === false ? `Carga falhou: ${snap.error || 'erro'}` : `Carga concluída: ${snap.total} requisições, ${snap.failed} erros.`;
           }
@@ -216,7 +222,8 @@
         concurrency: Number(document.getElementById('loadConcurrencyInput')?.value || 5),
         iterations: Number(document.getElementById('loadIterationsInput')?.value || 50),
         durationMs: Number(document.getElementById('loadDurationInput')?.value || 0),
-        assertions
+        assertions,
+        budget: { p95Ms: Number(document.getElementById('loadP95Input')?.value || 0) }
       });
       if (res?.ok && res.runId) {
         currentRunId = res.runId;

@@ -266,8 +266,8 @@ function renderResponseCore(tab) {
   }
 
   if (!res.ok && (res.status === 0 || res.error?.code === 'OFFLINE_SNAPSHOT_MISSING')) {
-    metaContainer.innerHTML = `<span class="meta-pill meta-err">Erro: ${escapeHtml(res.statusText || 'Falha de Rede')}</span><span>${escapeHtml(res.timeMs || 0)} ms</span>`;
-    setResponseState('error');
+    metaContainer.innerHTML = `<span class="meta-pill ${res.error?.code === 'GRPC_STREAM' ? 'meta-ok' : 'meta-err'}">${res.error?.code === 'GRPC_STREAM' ? '' : 'Erro: '}${escapeHtml(res.statusText || 'Falha de Rede')}</span><span>${escapeHtml(res.timeMs || 0)} ms</span>`;
+    setResponseState(res.error?.code === 'GRPC_STREAM' ? 'full' : 'error');
     bodyPre.textContent = (res.error && (res.error.message || res.error)) || 'Erro desconhecido ao executar a requisição.';
     headersGrid.innerHTML = '';
     cookiesGrid.innerHTML = '';

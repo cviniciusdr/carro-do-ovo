@@ -2,6 +2,18 @@
   const api = factory();
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
+    if (!globalThis.__cdoLoadingSubGens) {
+      globalThis.__cdoLoadingSubGens = true;
+      try {
+        require('./generators-bank-br');
+        require('./generators-docs-br');
+        require('./generators-logistics-br');
+        require('./generators-time-tech');
+        require('./persona-br');
+      } finally {
+        globalThis.__cdoLoadingSubGens = false;
+      }
+    }
   } else {
     root.CDO = root.CDO || {};
     root.CDO.generatorsBr = api;
@@ -20,7 +32,7 @@
     });
   }
 
-  function generateRandomCpf(rng = Math.random) {
+  function generateRandomCpf(rng = Math.random, args = []) {
     const digits = Array.from({ length: 9 }, () => Math.floor(rng() * 10));
     let sum1 = 0;
     for (let i = 0; i < 9; i++) sum1 += digits[i] * (10 - i);
@@ -31,7 +43,11 @@
     for (let i = 0; i < 10; i++) sum2 += digits[i] * (11 - i);
     const d2 = sum2 % 11 < 2 ? 0 : 11 - (sum2 % 11);
     digits.push(d2);
-    return digits.join('');
+    const raw = digits.join('');
+    if (Array.isArray(args) && (args[0] === 'mask' || args[0] === true)) {
+      return `${raw.slice(0, 3)}.${raw.slice(3, 6)}.${raw.slice(6, 9)}-${raw.slice(9)}`;
+    }
+    return raw;
   }
 
   function validateCpf(cpf) {
@@ -48,7 +64,7 @@
     return digits[10] === d2;
   }
 
-  function generateRandomCnpj(rng = Math.random) {
+  function generateRandomCnpj(rng = Math.random, args = []) {
     const digits = Array.from({ length: 8 }, () => Math.floor(rng() * 10));
     digits.push(0, 0, 0, 1);
     const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
@@ -62,14 +78,22 @@
     for (let i = 0; i < 13; i++) sum2 += digits[i] * w2[i];
     const d2 = sum2 % 11 < 2 ? 0 : 11 - (sum2 % 11);
     digits.push(d2);
-    return digits.join('');
+    const raw = digits.join('');
+    if (Array.isArray(args) && (args[0] === 'mask' || args[0] === true)) {
+      return `${raw.slice(0, 2)}.${raw.slice(2, 5)}.${raw.slice(5, 8)}/${raw.slice(8, 12)}-${raw.slice(12)}`;
+    }
+    return raw;
   }
 
-  function generateRandomCelular(rng = Math.random) {
+  function generateRandomCelular(rng = Math.random, args = []) {
     const ddds = ['11', '21', '31', '41', '51', '61', '71', '81', '85'];
     const ddd = ddds[Math.floor(rng() * ddds.length)];
     const rest = Array.from({ length: 8 }, () => Math.floor(rng() * 10)).join('');
-    return `${ddd}9${rest}`;
+    const raw = `${ddd}9${rest}`;
+    if (Array.isArray(args) && (args[0] === 'mask' || args[0] === true)) {
+      return `(${ddd}) 9${rest.slice(0, 4)}-${rest.slice(4)}`;
+    }
+    return raw;
   }
 
   function generateRandomName(rng = Math.random) {
@@ -291,9 +315,21 @@
 
   const GENERATOR_MAP = Object.fromEntries(REGISTRY.map((g) => [g.token, g.generate]));
 
+  function registerGenerators(entries = []) {
+    if (!Array.isArray(entries)) return;
+    for (const entry of entries) {
+      if (!entry || !entry.token || typeof entry.generate !== 'function') continue;
+      const idx = REGISTRY.findIndex((g) => g.token === entry.token);
+      if (idx >= 0) REGISTRY[idx] = entry;
+      else REGISTRY.push(entry);
+      GENERATOR_MAP[entry.token] = entry.generate;
+    }
+  }
+
   return {
     REGISTRY,
     GENERATOR_MAP,
+    registerGenerators,
     generateUuidV4,
     generateRandomCpf,
     validateCpf,

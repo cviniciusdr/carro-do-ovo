@@ -6,6 +6,8 @@ const { handleJwtSign, handleJwtVerify } = require('./jwt');
 const { handleRaceRun } = require('./race');
 const { handleFuzzerStart, handleFuzzerStop } = require('./fuzzer');
 const { handleSshConnect, handleSshDisconnect, handleSshStatus, handleSshTest, handleSshAwsLogin } = require('./ssh');
+const { handleGrpc, CHANNELS: GRPC_CHANNELS } = require('./grpc');
+const { handleEvalGeneratorJs } = require('./scripts');
 
 /**
  * Dispatch dos canais IPC suportados no modo web (server-fallback.js).
@@ -141,6 +143,36 @@ async function dispatchWebIpc(ctx, channel, payload) {
   if (channel === 'pm:ssh:awsLogin') {
     return await handleSshAwsLogin(ctx.sshTunnel, payload);
   }
+
+  if (GRPC_CHANNELS.includes(channel)) {
+    return await handleGrpc(channel, ctx.grpcClient, payload);
+  }
+  if (channel === 'pm:envfile:pick') {
+    return { ok: false, canceled: true, paths: [], error: { code: 'UNSUPPORTED_IN_WEB_MODE', message: 'Seletor nativo indisponível no modo web.' } };
+  }
+  if (channel === 'pm:envfile:read') {
+    return ctx.envWatcher.readFiles(payload?.paths || []);
+  }
+  if (channel === 'pm:envfile:watch') {
+    return ctx.envWatcher.watchProfile(payload?.profileId, payload?.paths || []);
+  }
+  if (channel === 'pm:generators:evalJs') {
+    return handleEvalGeneratorJs(payload);
+  }
+  if (channel === 'pm:datagen:exportFile') {
+    try { return await ctx.bulkDataFactory.exportToFile(payload || {}); } catch (err) { return { ok: false, error: { code: err.code || 'DATAGEN_ERROR', message: err.message } }; }
+  }
+  if (channel === 'pm:datagen:seedTable') {
+    try { return await ctx.bulkDataFactory.seedTable(payload || {}); } catch (err) { return { ok: false, error: { code: err.code || 'SEED_ERROR', message: err.message } }; }
+  }
+  if (channel === 'pm:datagen:cancel') {
+    return ctx.bulkDataFactory.cancel(payload?.jobId);
+  }
+  if (channel === 'pm:ws:connect') return ctx.realtimeClient.connectWs(payload || {});
+  if (channel === 'pm:ws:send') return ctx.realtimeClient.sendWs(payload?.id, payload?.message);
+  if (channel === 'pm:ws:close') return ctx.realtimeClient.closeWs(payload?.id);
+  if (channel === 'pm:sse:connect') return ctx.realtimeClient.connectSse(payload || {});
+  if (channel === 'pm:sse:close') return ctx.realtimeClient.closeSse(payload?.id);
 
   return null;
 }

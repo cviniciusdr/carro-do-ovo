@@ -44,6 +44,7 @@
   function resolveResponseSourceValue(response, parsedJson, sourceExpr, dbContext = null) {
     const src = String(sourceExpr || '').trim();
     if (src === 'status') return response?.status;
+    if (src === 'grpcStatus') return response?.grpcStatusName;
     if (src === 'timeMs') return response?.timeMs;
     if (src === 'sizeBytes') {
       if (!response || typeof response !== 'object') return undefined;
@@ -88,6 +89,12 @@
       const actual = resolveResponseSourceValue(response, parsedJson, rule.source, dbContext);
       const target = rule.target;
       let passed = false;
+
+      // Timing que não existe (ex.: TLS em HTTP) não reprova o budget herdado da Collection.
+      if (rule.origin === 'collection-budget' && actual === undefined) {
+        results.push({ source: rule.source, operator: rule.operator, target, actual: 'n/a', passed: true });
+        continue;
+      }
 
       switch (rule.operator) {
         case '==':
