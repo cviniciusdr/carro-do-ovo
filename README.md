@@ -161,6 +161,15 @@ node cli.js run ./minha-collection --report junit --output junit.xml
 | `--data-dir <path>` | Pasta de dados |
 | `--vault-password-env <VAR>` | Nome da variável de ambiente com a senha do cofre |
 
+Opções para dados e relatório:
+
+| Opção | Faz |
+| :--- | :--- |
+| `--data <arquivo>` | Roda uma vez por linha de um `.csv` ou `.json` |
+| `--profile <nome>` | Usa as variáveis de um Profile |
+| `--folder <nome>` | Roda só uma pasta (repetível) |
+| `--report html` | Relatório em HTML (além de `json` e `junit`) |
+
 Sai com código `1` se alguma request falhar.
 
 ---
@@ -177,6 +186,35 @@ Sai com código `1` se alguma request falhar.
 
 - OAuth PKCE só no app desktop (não na versão web).
 - WebSocket e SSE não passam pelo proxy configurado no app.
+
+
+---
+
+## 15. Metas, exemplos, HAR e gRPC
+
+- **Metas de desempenho:** na edição da Collection, defina tempo, TTFB e tamanho máximos. Valem para todas as requests dela. O teste de carga aceita uma meta de p95.
+- **Exemplos:** salve respostas na request e veja na aba **Exemplos**. O Mock Server usa o exemplo marcado como padrão.
+- **HAR:** importe um `.har` do navegador em **Workspace → Importar** (ou arraste o arquivo). Exporte o histórico pela aba de histórico. Tokens e cookies são removidos.
+- **gRPC:** escolha **gRPC** ao lado da URL e use `grpc://host:porta` ou `grpcs://`. Informe o caminho do `.proto` (ou marque reflection), carregue os serviços, escolha o método e envie. Com streaming, as mensagens aparecem na aba gRPC. Para testar, use a origem `grpcStatus` (ex.: `== OK`). A linha de comando roda só chamadas unary.
+- Limites do gRPC: certificado de cliente só em PEM sem senha; não usa o proxy configurado no app.
+
+
+---
+
+## 16. Massa de teste, ambientes e rede
+
+- **Dados falsos brasileiros:** use `{{$randomChavePixEVP}}`, `{{$randomPIS}}`, `{{$dataBR}}` e outros. `{{$persona.nome}}`, `{{$persona.cpf}}` e `{{$persona.endereco.cidade}}` vêm da mesma pessoa dentro de uma request. Na linha de comando, `--seed <valor>` repete os mesmos dados.
+- **Geradores:** crie os seus em **Ferramentas → Geradores**.
+- **Bulk Massa:** gera de 1 a 100 mil linhas em CSV, JSON ou SQL, ou insere no banco do Profile. Informe o caminho completo do arquivo. A inserção é bloqueada em Profile de Produção.
+- **Arquivo .env:** no Profile, use **Vincular .env**. Mudanças no arquivo são relidas e os valores não são salvos.
+- **Pastas:** autenticação, headers e testes definidos na pasta valem para as requests dela.
+- **Comparar Profiles:** envia a mesma request em dois Profiles e mostra as diferenças.
+- **Filtro na resposta:** escreva algo como `.items[0].id` e transforme em teste ou captura.
+- **Códigos na hora do envio:** `{{$totp(vault.chave)}}`, `{{$hmacSha256(vault.chave, request.body)}}`.
+- **CORS:** o botão **CORS** simula a checagem do navegador.
+- **OpenAPI:** **OpenAPI Sync** atualiza a Collection a partir do contrato sem apagar seus testes. Na linha de comando, `--contract api.yaml` valida as respostas.
+- **DNS e certificado por Profile:** aponte um host para outro IP (`api.corp.internal -> 127.0.0.1:8443`) e informe os arquivos de mTLS.
+- **Captura HTTPS:** com o Cofre aberto, marque **HTTPS MITM**, liste os hosts e baixe o certificado da CA. Instale-o só na máquina de teste e remova depois: quem tiver a chave pode ler o tráfego de quem confia nela.
 
 ---
 
