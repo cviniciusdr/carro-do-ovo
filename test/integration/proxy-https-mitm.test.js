@@ -11,7 +11,7 @@ describe('CARD-14: captura HTTPS (MITM)', () => {
     const secrets = new Map();
     let upstream;
     const proxy = createProxyInterceptor({
-      httpEngine: { executeHttpRequest: async (spec) => { upstream = spec; return { status: 200, statusText: 'OK', body: 'interceptado' }; } },
+      httpEngine: { forwardRequest: async (spec) => { upstream = spec; return { status: 200, statusText: 'OK', body: 'interceptado' }; } },
       vault: {
         status: () => ({ unlocked: true }),
         getSecret: (k) => ({ ok: secrets.has(k), value: secrets.get(k) }),

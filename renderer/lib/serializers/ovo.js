@@ -22,6 +22,29 @@
     return val;
   }
 
+  const SENSITIVE_KEY = /authorization|cookie|token|secret|passw|api[-_]?key/i;
+  // Só uma referência {{...}}, com esquema opcional ("Bearer {{vault.x}}"), pode ir para o disco.
+  const ONLY_REF = /^\s*(?:(?:Bearer|Basic|Token)\s+)?\{\{[^{}]+\}\}\s*$/i;
+  const safeValue = (value) => (ONLY_REF.test(String(value ?? '')) ? value : '');
+
+  function scrubHeaderRows(rows) {
+    if (!Array.isArray(rows)) return rows;
+    return rows.map((h) => (h && SENSITIVE_KEY.test(String(h.key || '')) ? { ...h, value: safeValue(h.value) } : h));
+  }
+
+  function mapValues(obj, fn) {
+    return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]));
+  }
+
+  function scrubAuthFields(auth) {
+    if (!auth || typeof auth !== 'object') return auth;
+    const out = { ...auth };
+    for (const field of ['token', 'password', 'clientSecret', 'keyValue', 'secret', 'accessToken', 'refreshToken', 'apiKey']) {
+      if (out[field]) out[field] = safeValue(out[field]);
+    }
+    return out;
+  }
+
   function serializeRequest(item) {
     const clean = {
       kind: 'ovo-frito-request',
@@ -103,11 +126,11 @@
       folders: col.folders || [],
       variables: cleanVars,
       ...(col.perfBudget ? { perfBudget: col.perfBudget } : {}),
-      ...(col.folderAuth ? { folderAuth: col.folderAuth } : {}),
-      ...(col.folderHeaders ? { folderHeaders: col.folderHeaders } : {}),
+      ...(col.folderAuth ? { folderAuth: mapValues(col.folderAuth, scrubAuthFields) } : {}),
+      ...(col.folderHeaders ? { folderHeaders: mapValues(col.folderHeaders, scrubHeaderRows) } : {}),
       ...(col.folderAssertions ? { folderAssertions: col.folderAssertions } : {}),
       ...(col.folderScripts ? { folderScripts: col.folderScripts } : {}),
-      ...(Array.isArray(col.defaultHeaders) && col.defaultHeaders.length ? { defaultHeaders: col.defaultHeaders } : {}),
+      ...(Array.isArray(col.defaultHeaders) && col.defaultHeaders.length ? { defaultHeaders: scrubHeaderRows(col.defaultHeaders) } : {}),
       ...(Array.isArray(col.defaultAssertions) && col.defaultAssertions.length ? { defaultAssertions: col.defaultAssertions } : {}),
       ...(Array.isArray(col.customGenerators) && col.customGenerators.length ? { customGenerators: col.customGenerators } : {})
     };

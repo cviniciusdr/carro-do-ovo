@@ -72,7 +72,7 @@ function createProxyInterceptor({ httpEngine, vault = null, maxEntries = 500, ma
           .filter(([k]) => !['host', 'proxy-connection', 'content-length'].includes(k.toLowerCase()))
           .map(([key, value]) => ({ key, value: Array.isArray(value) ? value.join(', ') : String(value), enabled: true }));
 
-        const result = await httpEngine.executeHttpRequest({
+        const result = await httpEngine.forwardRequest({
           method: req.method,
           url: targetUrl,
           headers: headersArr,
@@ -144,7 +144,7 @@ function createProxyInterceptor({ httpEngine, vault = null, maxEntries = 500, ma
             return idx > 0 ? { key: l.slice(0, idx).trim(), value: l.slice(idx + 1).trim(), enabled: true } : null;
           }).filter(Boolean);
           const targetUrl = `https://${targetHost}${Number(targetPort) === 443 ? '' : `:${targetPort}`}${reqPath}`;
-          const res = await httpEngine.executeHttpRequest({
+          const res = await httpEngine.forwardRequest({
             method: reqMethod,
             url: targetUrl,
             headers: reqHeaders,

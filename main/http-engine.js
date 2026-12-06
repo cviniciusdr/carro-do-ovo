@@ -316,8 +316,9 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
         }
       }
 
-      if (cookieJar && !Object.keys(headers).some((k) => k.toLowerCase() === 'cookie')) {
-        const jarCookieHeader = cookieJar.getHeaderForHost(
+      const jar = requestSpec.useCookieJar === false ? null : cookieJar;
+      if (jar && !Object.keys(headers).some((k) => k.toLowerCase() === 'cookie')) {
+        const jarCookieHeader = jar.getHeaderForHost(
           parsedUrl.hostname,
           parsedUrl.pathname || '/',
           parsedUrl.protocol === 'https:'
@@ -484,7 +485,7 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
             ? requestSpec.headers.filter((h) => sameOrigin || !['authorization', 'cookie'].includes(String(h?.key || '').toLowerCase()))
             : [];
           const nextAuth = sameOrigin ? requestSpec.auth : { type: 'none' };
-          return executeHttpRequest({
+          return executeResolvedRequest({
             ...requestSpec,
             method: nextMethod,
             url: nextUrl.toString(),
@@ -519,7 +520,7 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
                 cookies: [],
                 body: ''
               });
-              executeHttpRequest({
+              executeResolvedRequest({
                 ...requestSpec,
                 __digestRetried: true,
                 auth: { ...authCfg, digestAuthorization }
@@ -555,8 +556,8 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
           const bodyEncoding = textual ? 'utf8' : 'base64';
           const bodyText = fullBuffer.toString(bodyEncoding);
           const setCookieRaw = res.headers?.['set-cookie'] || [];
-          const newCookies = cookieJar
-            ? cookieJar.updateFromResponse(parsedUrl.hostname, Array.isArray(setCookieRaw) ? setCookieRaw : [setCookieRaw])
+          const newCookies = jar
+            ? jar.updateFromResponse(parsedUrl.hostname, Array.isArray(setCookieRaw) ? setCookieRaw : [setCookieRaw])
             : [];
 
           resolve({
@@ -741,8 +742,14 @@ function createHttpEngine({ storage, cookieJar, vault, oauthTokenManager: initia
     });
   }
 
+  // Para tráfego de terceiros (proxy): sem Cofre, funções inline, OAuth, cookies do app nem redirects.
+  function forwardRequest(requestSpec) {
+    return executeResolvedRequest({ ...requestSpec, followRedirects: false, useCookieJar: false });
+  }
+
   return {
     executeHttpRequest,
+    forwardRequest,
     resolveNetworkSettings,
     setOAuthTokenManager,
     buildMultipartBuffer,
