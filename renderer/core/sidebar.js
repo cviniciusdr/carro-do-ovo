@@ -550,6 +550,16 @@ function renderSidebarCore() {
         await createNewFolderInCollection(folderPath);
       });
 
+      const cfgFolderBtn = document.createElement('button');
+      cfgFolderBtn.className = 'tree-item-delete';
+      cfgFolderBtn.innerHTML = window.CDO?.icons?.svg?.('settings', 13) || '⚙';
+      cfgFolderBtn.title = `Configurar Herança da Pasta "${folderPath}"`;
+      cfgFolderBtn.setAttribute('aria-label', `Configurar pasta ${folderPath}`);
+      cfgFolderBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFolderInheritanceModal(col, folderPath);
+      });
+
       const renFolderBtn = document.createElement('button');
       renFolderBtn.className = 'tree-item-delete';
       renFolderBtn.innerHTML = window.CDO?.icons?.svg?.('edit', 13) || '✎';
@@ -608,6 +618,7 @@ function renderSidebarCore() {
 
       fActions.appendChild(addReqInFolderBtn);
       fActions.appendChild(addSubFolderBtn);
+      fActions.appendChild(cfgFolderBtn);
       fActions.appendChild(renFolderBtn);
       fActions.appendChild(delFolderBtn);
       fRow.appendChild(fActions);
@@ -643,6 +654,83 @@ function renderSidebarCore() {
     group.appendChild(itemsWrap);
     colList.appendChild(group);
   });
+
+function openFolderInheritanceModal(col, folderPath) {
+  let modal = document.getElementById('folderInheritanceModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'folderInheritanceModal';
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:640px;width:92vw;">
+        <div class="modal-header">
+          <h3 id="fiModalTitle">Herança da Pasta</h3>
+          <button type="button" class="btn-small" id="btnCloseFiModal">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:8px;">
+            <select id="fiAuthType" class="select-input">
+              <option value="inherit">Herdar do nível acima</option>
+              <option value="none">No Auth</option>
+              <option value="bearer">Bearer Token</option>
+            </select>
+            <input id="fiAuthToken" class="kv-input" style="flex:1;" placeholder="Token (se Bearer)" />
+          </div>
+          <label class="s-fs-xs">Headers padrão da pasta (<code>Chave: Valor</code>, 1 por linha):</label>
+          <textarea id="fiHeadersInput" class="code-textarea" rows="3" placeholder="X-Tenant: {{tenant}}"></textarea>
+          <label class="s-fs-xs">Assertions herdadas (JSON array opcional):</label>
+          <textarea id="fiAssertionsInput" class="code-textarea" rows="3" placeholder='[{"enabled":true,"source":"status","operator":"==","target":"200"}]'></textarea>
+          <button type="button" id="btnSaveFiModal" class="btn-send">Salvar Herança</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.querySelector('#btnCloseFiModal').addEventListener('click', () => modal.classList.add('hidden'));
+  }
+  modal.querySelector('#fiModalTitle').textContent = `Pasta: ${folderPath}`;
+  const curAuth = col.folderAuth?.[folderPath] || { type: 'inherit', token: '' };
+  modal.querySelector('#fiAuthType').value = curAuth.type || 'inherit';
+  modal.querySelector('#fiAuthToken').value = curAuth.token || '';
+  modal.querySelector('#fiHeadersInput').value = (col.folderHeaders?.[folderPath] || [])
+    .filter((h) => h && h.key)
+    .map((h) => `${h.key}: ${h.value ?? ''}`)
+    .join('\n');
+  modal.querySelector('#fiAssertionsInput').value = col.folderAssertions?.[folderPath]
+    ? JSON.stringify(col.folderAssertions[folderPath], null, 2)
+    : '';
+
+  modal.querySelector('#btnSaveFiModal').onclick = async () => {
+    col.folderAuth = col.folderAuth || {};
+    col.folderAuth[folderPath] = {
+      type: modal.querySelector('#fiAuthType').value,
+      token: modal.querySelector('#fiAuthToken').value
+    };
+    col.folderHeaders = col.folderHeaders || {};
+    col.folderHeaders[folderPath] = modal.querySelector('#fiHeadersInput').value
+      .split(/\r?\n/)
+      .map((line) => {
+        const idx = line.indexOf(':');
+        return idx > 0 ? { key: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim(), enabled: true } : null;
+      })
+      .filter(Boolean);
+    const rawAsserts = modal.querySelector('#fiAssertionsInput').value.trim();
+    if (rawAsserts) {
+      try {
+        const parsed = JSON.parse(rawAsserts);
+        if (Array.isArray(parsed)) {
+          col.folderAssertions = col.folderAssertions || {};
+          col.folderAssertions[folderPath] = parsed;
+        }
+      } catch {
+        window.CDO?.toast?.show?.({ message: 'JSON inválido em Assertions herdadas', type: 'error' });
+        return;
+      }
+    }
+    await persistStore('collections');
+    modal.classList.add('hidden');
+    window.CDO?.toast?.show?.({ message: `Herança salva para "${folderPath}"`, type: 'success' });
+  };
+  modal.classList.remove('hidden');
+}
 
   // Profiles List na Sidebar (menu exclusivo de variáveis via modal)
   const profileList = document.getElementById('profilesList');
@@ -789,6 +877,7 @@ function openRequestInTab(item, collectionId = null) {
     pinnedJsonPaths: Array.isArray(item.pinnedJsonPaths) ? structuredClone(item.pinnedJsonPaths) : [],
     sqlTimeTravel: item.sqlTimeTravel && typeof item.sqlTimeTravel === 'object' ? structuredClone(item.sqlTimeTravel) : null,
     ignoreDiffPaths: item.ignoreDiffPaths || '',
+    ...(item.protocol === 'grpc' ? { protocol: 'grpc', grpc: structuredClone(item.grpc || {}) } : {}),
     assertions: item.assertions || [{ source: 'status', operator: '==', target: '200', enabled: true }],
     captures: item.captures || [],
     preDbQueries: Array.isArray(item.preDbQueries) ? item.preDbQueries : [],
@@ -833,6 +922,8 @@ async function syncTabBackToCollectionItem(tab, { includeHistory = true } = {}) 
   item.pinnedJsonPaths = Array.isArray(tab.pinnedJsonPaths) ? structuredClone(tab.pinnedJsonPaths) : [];
   item.sqlTimeTravel = tab.sqlTimeTravel && typeof tab.sqlTimeTravel === 'object' ? structuredClone(tab.sqlTimeTravel) : null;
   item.ignoreDiffPaths = tab.ignoreDiffPaths || '';
+  item.protocol = tab.protocol === 'grpc' ? 'grpc' : undefined;
+  item.grpc = tab.protocol === 'grpc' ? structuredClone(tab.grpc || {}) : undefined;
   item.assertions = structuredClone(tab.assertions);
   item.captures = structuredClone(tab.captures);
   item.preDbQueries = Array.isArray(tab.preDbQueries) ? structuredClone(tab.preDbQueries) : [];

@@ -63,6 +63,7 @@
     out.auth = scrubAuth(out.auth);
     if (out.auth && SECRET_AUTH_FIELDS.some((f) => f in (tab.auth || {}))) stats.droppedSecrets++;
     out.headers = scrubHeaders(out.headers);
+    if (out.grpc) out.grpc = { ...out.grpc, metadata: scrubHeaders(out.grpc.metadata) };
     out.params = Array.isArray(out.params) ? out.params.map((p) => ({ ...p })) : out.params;
     if (out.response) out.response = scrubResponse(out.response, maxBodyBytes, stats);
     if (Array.isArray(out.history)) {
@@ -71,6 +72,7 @@
         const hh = { ...h };
         hh.auth = scrubAuth(hh.auth);
         hh.headers = scrubHeaders(hh.headers);
+        if (hh.grpc) hh.grpc = { ...hh.grpc, metadata: scrubHeaders(hh.grpc.metadata) };
         if (hh.response) hh.response = scrubResponse(hh.response, maxBodyBytes, stats);
         if (hh.requestSent) hh.requestSent = { ...hh.requestSent, resolvedAuth: scrubAuth(hh.requestSent.resolvedAuth) };
         return hh;

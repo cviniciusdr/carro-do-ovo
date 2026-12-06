@@ -8,20 +8,8 @@ let runnerDatasetRows = [];
 
 
 function parseRunnerCsvData(csvText) {
-  const lines = csvText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
-  return lines.slice(1).map((line) => {
-    const vals = line.split(',').map((v) => v.trim().replace(/^"|"$/g, ''));
-    const obj = {};
-    headers.forEach((h, i) => {
-      if (h) obj[h] = vals[i] ?? '';
-    });
-    return obj;
-  });
+  const csv = typeof window !== 'undefined' && window.CDO?.csv ? window.CDO.csv : require('../lib/csv');
+  return csv.parseCsv(csvText).rows;
 }
 
 

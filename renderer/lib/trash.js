@@ -56,6 +56,11 @@
         h && SENSITIVE_HEADERS.has(String(h.key || '').toLowerCase()) ? { ...h, value: '' } : h
       ));
     }
+    if (Array.isArray(clone.grpc?.metadata)) {
+      clone.grpc.metadata = clone.grpc.metadata.map((m) => (
+        m && SENSITIVE_HEADERS.has(String(m.key || '').toLowerCase()) ? { ...m, value: '' } : m
+      ));
+    }
     if (clone.database && typeof clone.database === 'object') {
       clone.database = { ...clone.database, password: '', connectionString: '' };
     }
@@ -93,6 +98,15 @@
         if (!Array.isArray(col.items)) col.items = [];
         const idx = Number.isInteger(origin.index) ? origin.index : col.items.length;
         col.items.splice(Math.min(idx, col.items.length), 0, item);
+        return { ok: true, store: 'collections' };
+      }
+      case 'mockExample': {
+        const target = state.collections.find((c) => c.id === origin.collectionId)?.items?.find((it) => it.id === origin.itemId);
+        if (!target) return { ok: false, reason: 'collection-missing' };
+        if (!Array.isArray(target.mockExamples)) target.mockExamples = [];
+        const idx = Number.isInteger(origin.index) ? origin.index : target.mockExamples.length;
+        const isDefault = Boolean(item.isDefault) && !target.mockExamples.some((e) => e.isDefault);
+        target.mockExamples.splice(Math.min(idx, target.mockExamples.length), 0, { ...item, isDefault });
         return { ok: true, store: 'collections' };
       }
       case 'profile':

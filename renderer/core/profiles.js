@@ -268,12 +268,12 @@ function getAllAvailableVariables(tab = getActiveTab()) {
  * + Referências entre Requisições/Sessões `{{@NomeRequest.json.token}}`
  * + Variáveis Dinâmicas (`{{$uuid}}`, `{{$timestamp}}`, `{{$isoDate}}`, `{{$randomCPF}}`, `{{$randomCNPJ}}`, etc.)
  */
-function interpolateVariables(str) {
+function interpolateVariables(str, opts = {}) {
   if (typeof str !== 'string' || !str.includes('{{')) return str;
   const map = {};
 
   // 1. Variáveis da Collection (menor precedência)
-  const activeTab = getActiveTab();
+  const activeTab = opts.tab || getActiveTab();
   if (activeTab && activeTab.collectionId) {
     const col = state.collections.find((c) => c.id === activeTab.collectionId);
     if (col && Array.isArray(col.variables)) {
@@ -285,13 +285,20 @@ function interpolateVariables(str) {
     }
   }
 
-  // 2. Variáveis do Profile ativo
-  const profile = getActiveProfile();
+  // 2. Variáveis do Profile ativo (ou profile explícito em Multi-Profile Run)
+  const profile = opts.profile || getActiveProfile();
   if (profile && Array.isArray(profile.variables)) {
     for (const v of profile.variables) {
       if (v && v.enabled !== false && v.key) {
         map[v.key.trim()] = v.value ?? '';
       }
+    }
+  }
+
+  // 2b. Variáveis de .env vinculadas ao Profile (somente em memória)
+  if (profile && state.runtimeEnvFileVars && state.runtimeEnvFileVars[profile.id]) {
+    for (const [ek, ev] of Object.entries(state.runtimeEnvFileVars[profile.id])) {
+      map[ek.trim()] = String(ev ?? '');
     }
   }
 
@@ -309,20 +316,33 @@ function interpolateVariables(str) {
     }
   }
 
+  const interpLib = window.CDO?.interpolate;
+  const genMap = {
+    ...(window.CDO?.generatorsBr?.GENERATOR_MAP || {}),
+    ...(window.CDO?.customGenerators?.getActiveMap?.(activeTab?.collectionId) || {})
+  };
+  const rng = opts.rng || state.activeSeedRng || Math.random;
+  const context = opts.context || state.activeExecContext || null;
+
   return str.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (match, varName) => {
     const k = varName.trim();
     if (k.startsWith('vault.')) return match;
-    if (k === '$guid' || k === '$uuid') return generateUuidV4();
-    if (k === '$timestamp') return String(Math.floor(Date.now() / 1000));
-    if (k === '$isoTimestamp' || k === '$isoDate') return new Date().toISOString();
-    if (k === '$randomInt') return String(Math.floor(Math.random() * 1000));
-    if (k === '$randomEmail') return generateRandomEmail();
-    if (k === '$randomName') return generateRandomName();
-    if (k === '$randomCPF') return generateRandomCpf();
-    if (k === '$randomCNPJ') return generateRandomCnpj();
-    if (k === '$randomCelular') return generateRandomCelular();
-    if (window.CDO?.generatorsBr?.GENERATOR_MAP && typeof window.CDO.generatorsBr.GENERATOR_MAP[k] === 'function') {
-      return String(window.CDO.generatorsBr.GENERATOR_MAP[k]());
+    if (k.startsWith('$')) {
+      if (interpLib?.parseDynamicExpr && interpLib?.evaluateDynamicExpr) {
+        const parsed = interpLib.parseDynamicExpr(k);
+        const evaluated = interpLib.evaluateDynamicExpr(parsed, { generators: genMap, rng, context });
+        if (evaluated !== undefined) return evaluated;
+      }
+      if (k === '$guid' || k === '$uuid') return generateUuidV4();
+      if (k === '$timestamp') return String(Math.floor(Date.now() / 1000));
+      if (k === '$isoTimestamp' || k === '$isoDate') return new Date().toISOString();
+      if (k === '$randomInt') return String(Math.floor(Math.random() * 1000));
+      if (k === '$randomEmail') return generateRandomEmail();
+      if (k === '$randomName') return generateRandomName();
+      if (k === '$randomCPF') return generateRandomCpf();
+      if (k === '$randomCNPJ') return generateRandomCnpj();
+      if (k === '$randomCelular') return generateRandomCelular();
+      if (typeof genMap[k] === 'function') return String(genMap[k](rng));
     }
 
     if (k.startsWith('@')) {
@@ -370,7 +390,15 @@ function isVariableDefined(rawKey) {
   if (!k) return false;
 
   if (DYNAMIC_VAR_KEYS.has(k)) return true;
-  if (window.CDO?.generatorsBr?.GENERATOR_MAP && typeof window.CDO.generatorsBr.GENERATOR_MAP[k] === 'function') return true;
+  if (k.startsWith('$')) {
+    const interpLib = window.CDO?.interpolate;
+    const parsed = interpLib?.parseDynamicExpr ? interpLib.parseDynamicExpr(k) : { name: k };
+    if (DYNAMIC_VAR_KEYS.has(parsed.name)) return true;
+    if (window.CDO?.generatorsBr?.GENERATOR_MAP && typeof window.CDO.generatorsBr.GENERATOR_MAP[parsed.name] === 'function') return true;
+    const activeTab = getActiveTab();
+    if (window.CDO?.customGenerators?.hasToken?.(parsed.name, activeTab?.collectionId)) return true;
+    if (['$totp', '$hmacSha256', '$hmacSha256Base64', '$sha256', '$base64', '$base64Url', '$file'].includes(parsed.name)) return true;
+  }
 
   if (k.startsWith('@')) {
     const expr = k.slice(1).trim();

@@ -291,9 +291,19 @@ async function evaluateAssertionsAndCaptures(tab, response) {
   }
 
   // 3. Avalia Assertions Declarativas (suportando status, json.*, header.*, dbResult.rows.0.*, dbResult.rowCount, dbResults.<nome>.*)
-  for (const a of tab.assertions || []) {
+  const col = typeof state === 'undefined' ? null : state.collections?.find((c) => c.id === tab.collectionId);
+  const budget = col?.perfBudget;
+  const declared = typeof window !== 'undefined' && window.CDO?.folderInheritance?.resolveInheritedAssertions
+    ? window.CDO.folderInheritance.resolveInheritedAssertions(tab, col)
+    : (tab.assertions || []);
+  const withBudget = budget ? window.CDO.perfBudget.withCollectionBudget(declared, budget) : declared;
+  for (const a of withBudget) {
     if (!a || a.enabled === false || !a.source) continue;
     const actual = resolveResponseSourceValue(response, parsedJson, a.source, tab.dbContext);
+    if (a.origin === 'collection-budget' && actual === undefined) {
+      assertionOutcomes.push({ source: a.source, operator: a.operator, target: a.target, actual: 'n/a', passed: true });
+      continue;
+    }
     const op = a.operator || '==';
     const expected = interpolateVariables(String(a.target ?? ''));
     let passed = false;
@@ -584,8 +594,61 @@ async function executePostResponseScript(tab, response, parsedJson) {
 }
 
 
+function buildExecutableRequestForProfile(tab, profile) {
+  const activeCol = tab?.collectionId ? state.collections?.find((c) => c.id === tab.collectionId) : null;
+  const rawHeaders = window.CDO?.folderInheritance?.resolveInheritedHeaders
+    ? window.CDO.folderInheritance.resolveInheritedHeaders(tab, activeCol)
+    : (tab.headers || []);
+  const interp = (s) => interpolateVariables(String(s ?? ''), { tab, profile });
+  let resolvedUrl = interp(tab.url || '');
+  if (window.CDO?.pathVars?.applyPathVars && Array.isArray(tab.pathVars) && tab.pathVars.length > 0) {
+    resolvedUrl = window.CDO.pathVars.applyPathVars(resolvedUrl, tab.pathVars, interp);
+  }
+  const resolvedHeaders = rawHeaders.map((h) => ({
+    key: interp(h.key || ''),
+    value: interp(h.value || ''),
+    enabled: h.enabled !== false
+  }));
+  const effectiveAuth = resolveEffectiveTabAuth(tab);
+  const resolvedAuth = {
+    type: effectiveAuth?.type || 'none',
+    token: interp(effectiveAuth?.token || ''),
+    username: interp(effectiveAuth?.username || ''),
+    password: interp(effectiveAuth?.password || ''),
+    keyName: interp(effectiveAuth?.keyName || ''),
+    keyValue: interp(effectiveAuth?.keyValue || ''),
+    addTo: effectiveAuth?.addTo || 'header'
+  };
+  const resolvedBody = {
+    mode: tab.body?.mode || 'none',
+    raw: interp(tab.body?.raw || ''),
+    urlencoded: (tab.body?.urlencoded || []).map((u) => ({ key: interp(u.key || ''), value: interp(u.value || ''), enabled: u.enabled !== false })),
+    formdata: (tab.body?.formdata || []).map((f) => ({ ...f, key: interp(f.key || ''), value: interp(f.value || '') }))
+  };
+  return {
+    method: tab.method || 'GET',
+    url: resolvedUrl,
+    headers: resolvedHeaders,
+    auth: resolvedAuth,
+    body: resolvedBody,
+    followRedirects: tab.followRedirects !== false,
+    maxRedirects: Number.isFinite(Number(tab.maxRedirects)) ? Number(tab.maxRedirects) : 10,
+    timeoutMs: Number(state.settings?.timeoutMs) || 30000
+  };
+}
+
 /* Execução de uma Requisição (usada tanto pelo botão Send quanto pelo Collection Runner) */
 async function executeTabRequestObject(tab) {
+  // Restaura o contexto (persona por execução) mesmo se a execução falhar.
+  const prevExecContext = state.activeExecContext;
+  try {
+    return await runTabRequestInContext(tab);
+  } finally {
+    state.activeExecContext = prevExecContext;
+  }
+}
+
+async function runTabRequestInContext(tab) {
   const latestStore = await IPC.invoke('pm:storage:loadAll');
   if (latestStore.profiles) state.profiles = latestStore.profiles;
   if (latestStore.cookies) state.cookies = latestStore.cookies;
@@ -599,11 +662,18 @@ async function executeTabRequestObject(tab) {
   // 1. Executa Pre-request Script (pm.*) antes de interpolar variáveis
   await executePreRequestScript(tab);
 
+  state.activeExecContext = {
+    personaScope: window.CDO?.personaBr?.createPersonaScope ? window.CDO.personaBr.createPersonaScope(state.activeSeedRng || Math.random) : null
+  };
+  const activeCol = tab.collectionId ? state.collections?.find((c) => c.id === tab.collectionId) : null;
+  const rawHeaders = window.CDO?.folderInheritance?.resolveInheritedHeaders
+    ? window.CDO.folderInheritance.resolveInheritedHeaders(tab, activeCol)
+    : (tab.headers || []);
   let resolvedUrl = interpolateVariables(tab.url || '');
   if (window.CDO?.pathVars?.applyPathVars && Array.isArray(tab.pathVars) && tab.pathVars.length > 0) {
     resolvedUrl = window.CDO.pathVars.applyPathVars(resolvedUrl, tab.pathVars, interpolateVariables);
   }
-  const resolvedHeaders = (tab.headers || []).map((h) => ({
+  const resolvedHeaders = rawHeaders.map((h) => ({
     key: interpolateVariables(h.key || ''),
     value: interpolateVariables(h.value || ''),
     enabled: h.enabled !== false
@@ -664,8 +734,11 @@ async function executeTabRequestObject(tab) {
   };
 
   const netSettings = ensureNetworkSettings();
+  const activeProfileObj = typeof getActiveProfile === 'function' ? getActiveProfile() : null;
+  const effectiveMtls = activeProfileObj?.mtls?.enabled ? activeProfileObj.mtls : netSettings.mtls;
   const resolvedNetwork = {
     ignoreCertErrors: Boolean(netSettings.ignoreCertErrors),
+    hostOverrides: Array.isArray(activeProfileObj?.hostOverrides) ? activeProfileObj.hostOverrides : [],
     proxy: {
       enabled: Boolean(netSettings.proxy?.enabled),
       protocol: netSettings.proxy?.protocol || 'http',
@@ -676,10 +749,15 @@ async function executeTabRequestObject(tab) {
       bypass: interpolateVariables(netSettings.proxy?.bypass || 'localhost, 127.0.0.1, ::1')
     },
     mtls: {
-      enabled: Boolean(netSettings.mtls?.enabled),
-      fileName: netSettings.mtls?.fileName || '',
-      certBase64: netSettings.mtls?.certBase64 || '',
-      passphrase: interpolateVariables(netSettings.mtls?.passphrase || '')
+      enabled: Boolean(effectiveMtls?.enabled),
+      fileName: effectiveMtls?.fileName || '',
+      certBase64: effectiveMtls?.certBase64 || '',
+      caPem: effectiveMtls?.caPem || '',
+      caPemPath: effectiveMtls?.caPemPath || '',
+      clientCertPath: effectiveMtls?.clientCertPath || '',
+      clientKeyPath: effectiveMtls?.clientKeyPath || '',
+      pfxPath: effectiveMtls?.pfxPath || '',
+      passphrase: interpolateVariables(effectiveMtls?.passphrase || '')
     }
   };
 
@@ -776,6 +854,8 @@ async function executeTabRequestObject(tab) {
         message: 'Nenhum snapshot offline gravado para esta requisição.'
       }
     };
+  } else if (tab.protocol === 'grpc') {
+    response = await window.CDO.grpcUi.send(tab, resolvedNetwork);
   } else {
     response = await IPC.invoke('pm:runtime:request', requestSpec);
   }
@@ -864,8 +944,9 @@ async function executeTabRequestObject(tab) {
     id: uid('hist'),
     timestamp: new Date().toISOString(),
     name: tab.name || tab.url,
-    method: tab.method,
+    method: tab.protocol === 'grpc' ? 'GRPC' : tab.method,
     url: tab.url,
+    ...(tab.protocol === 'grpc' ? { protocol: 'grpc', grpc: structuredClone(tab.grpc || {}) } : {}),
     resolvedUrl,
     status: response.status,
     statusText: response.statusText || '',
@@ -939,7 +1020,7 @@ async function sendActiveRequest() {
 
   statusMsg.textContent = response.ok
     ? `Concluído: ${response.status} ${response.statusText} (${response.timeMs} ms) — Salvo no histórico individual da requisição`
-    : `Erro: ${(response.error && (response.error.message || response.error)) || response.statusText}`;
+    : `${response.error?.code === 'GRPC_STREAM' ? '' : 'Erro: '}${(response.error && (response.error.message || response.error)) || response.statusText}`;
 
   renderAll();
 }

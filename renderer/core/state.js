@@ -11,6 +11,10 @@
  */
 
 const IPC = {
+  // Eventos do main só existem no Electron; no modo web não há push.
+  subscribe(channel, listener) {
+    return globalThis.pm?.sdk?.IPC?.subscribe?.(channel, listener) || (() => {});
+  },
   async invoke(channel, payload) {
     if (globalThis.pm && globalThis.pm.sdk && globalThis.pm.sdk.IPC) {
       return await globalThis.pm.sdk.IPC.invoke(channel, payload);
@@ -256,6 +260,7 @@ async function saveSessionState() {
     scenarios: Array.isArray(t.scenarios) ? t.scenarios : [],
     pinnedJsonPaths: Array.isArray(t.pinnedJsonPaths) ? t.pinnedJsonPaths : [],
     sqlTimeTravel: t.sqlTimeTravel && typeof t.sqlTimeTravel === 'object' ? t.sqlTimeTravel : null,
+    ...(t.protocol === 'grpc' ? { protocol: 'grpc', grpc: t.grpc } : {}),
     history: Array.isArray(t.history) ? t.history : [],
     response: t.response,
     testResults: t.testResults

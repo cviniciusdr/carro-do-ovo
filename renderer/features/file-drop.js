@@ -10,7 +10,7 @@
     overlay = document.createElement('div');
     overlay.id = 'fileDropOverlay';
     overlay.classList.add('file-drop-overlay');
-    overlay.innerHTML = '<div class="s-fs-lg s-fw-600 s-c-ink s-bg-color-shadow-100 s-p-sm-lg s-r-radius">Solte o arquivo aqui (.ovo, .bru, cURL, OpenAPI)</div>';
+    overlay.innerHTML = '<div class="s-fs-lg s-fw-600 s-c-ink s-bg-color-shadow-100 s-p-sm-lg s-r-radius">Solte o arquivo aqui (.ovo, .bru, .har, cURL, OpenAPI)</div>';
     document.body.appendChild(overlay);
     return overlay;
   }
@@ -29,9 +29,9 @@
   }
 
   async function handleFiles(files) {
-    const file = Array.from(files || []).find((f) => /\.(ovo|bru|json|txt|http|rest)$/i.test(f.name) || f.type.includes('json') || f.type.includes('text'));
+    const file = Array.from(files || []).find((f) => /\.(ovo|bru|json|txt|http|rest|har)$/i.test(f.name) || f.type.includes('json') || f.type.includes('text'));
     if (!file) {
-      window.CDO?.toast?.show({ message: 'Formato não suportado. Use .ovo, .bru, .json ou texto cURL.', type: 'warn' });
+      window.CDO?.toast?.show({ message: 'Formato não suportado. Use .ovo, .bru, .har, .json ou texto cURL.', type: 'warn' });
       return;
     }
     const text = await file.text();

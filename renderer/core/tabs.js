@@ -53,6 +53,7 @@ function createBlankTab(overrides = {}) {
     pinnedJsonPaths: Array.isArray(overrides.pinnedJsonPaths) ? structuredClone(overrides.pinnedJsonPaths) : [],
     sqlTimeTravel: overrides.sqlTimeTravel && typeof overrides.sqlTimeTravel === 'object' ? structuredClone(overrides.sqlTimeTravel) : null,
     ignoreDiffPaths: overrides.ignoreDiffPaths || '',
+    ...(overrides.protocol === 'grpc' ? { protocol: 'grpc', grpc: structuredClone(overrides.grpc || {}) } : {}),
     assertions: overrides.assertions
       ? structuredClone(overrides.assertions)
       : [{ source: 'status', operator: '==', target: '200', enabled: true }],

@@ -31,6 +31,11 @@
                   <option value="java">Java Record</option>
                   <option value="go">Go Struct</option>
                 </select>
+                <label for="typeGenSourceSelect">Fonte:</label>
+                <select id="typeGenSourceSelect" class="select-input">
+                  <option value="response">Resposta atual</option>
+                  <option value="examples">Todos os exemplos</option>
+                </select>
                 <label for="typeGenRootInput">Nome raiz:</label>
                 <input id="typeGenRootInput" type="text" class="text-input s-maxw-160" value="Root" />
               </div>
@@ -52,8 +57,22 @@
       if (!pre) return;
 
       try {
-        const parsed = JSON.parse(raw);
-        const ir = window.CDO.schemaIr.inferIr(parsed);
+        let ir;
+        if (document.getElementById('typeGenSourceSelect')?.value === 'examples') {
+          const a = window.CDO?.app;
+          const active = a?.getActiveTab?.();
+          const item = a?.state?.collections?.find((c) => c.id === active?.collectionId)?.items?.find((it) => it.id === active?.collectionItemId);
+          const irs = (item?.mockExamples || []).flatMap((e) => {
+            try { return [window.CDO.schemaIr.inferIr(JSON.parse(e.body))]; } catch { return []; }
+          });
+          if (!irs.length) {
+            pre.textContent = 'Nenhum exemplo com body JSON nesta request.';
+            return;
+          }
+          ir = window.CDO.schemaIr.mergeNodes(irs);
+        } else {
+          ir = window.CDO.schemaIr.inferIr(JSON.parse(raw));
+        }
         pre.textContent = window.CDO.typeEmitters.emitTypes(ir, lang, rootName);
       } catch (err) {
         pre.textContent = `Resposta atual não é um JSON válido (${err.message}).`;
@@ -69,6 +88,7 @@
       document.getElementById('typeGenModal')?.classList.add('hidden');
     });
     document.getElementById('typeGenLangSelect')?.addEventListener('change', renderOutput);
+    document.getElementById('typeGenSourceSelect')?.addEventListener('change', renderOutput);
     document.getElementById('typeGenRootInput')?.addEventListener('input', renderOutput);
     document.getElementById('btnCopyTypeGen')?.addEventListener('click', () => {
       const text = document.getElementById('typeGenOutputPre')?.textContent || '';

@@ -93,6 +93,75 @@ function syncProfileModalControls(profile) {
   if (dbPassEl) dbPassEl.value = dbCfg.password || '';
   if (dbSslEl) dbSslEl.checked = Boolean(dbCfg.ssl);
   if (dbStatusBadge) dbStatusBadge.textContent = '';
+
+  ensureProfileNetworkSection(profile);
+}
+
+function ensureProfileNetworkSection(profile) {
+  const modalBody = document.querySelector('#profileModal .modal-body');
+  if (!modalBody) return;
+  let sec = document.getElementById('profileNetEnvSection');
+  if (!sec) {
+    sec = document.createElement('div');
+    sec.id = 'profileNetEnvSection';
+    sec.className = 'env-profile-config-card';
+    sec.style.marginTop = '10px';
+    sec.innerHTML = `
+      <div class="pane-header"><span>Arquivos .env, /etc/hosts Virtual &amp; mTLS do Profile</span></div>
+      <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
+        <input id="profileEnvFilesInput" class="kv-input" style="flex:1;" placeholder="Caminhos .env separados por vírgula" />
+        <button type="button" id="btnPickProfileEnvFile" class="btn-small">Vincular .env</button>
+      </div>
+      <textarea id="profileHostOverridesInput" class="code-textarea" rows="2" style="margin-top:6px;" placeholder="DNS Override (1 por linha): api.corp.internal -> 127.0.0.1:8443"></textarea>
+      <div style="display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;margin-top:6px;align-items:center;">
+        <label class="check-row"><input type="checkbox" id="profileMtlsEnabled" /> <span>mTLS</span></label>
+        <input id="profileMtlsCaPemPath" class="kv-input" placeholder="CA PEM path" />
+        <input id="profileMtlsCertPath" class="kv-input" placeholder="Client Cert path" />
+        <input id="profileMtlsKeyPath" class="kv-input" placeholder="Client Key path" />
+      </div>`;
+    modalBody.appendChild(sec);
+    sec.querySelector('#btnPickProfileEnvFile').addEventListener('click', async () => {
+      const p = state.profiles.find((x) => x.id === editingProfileId);
+      if (!p || !window.CDO?.envSync?.pickAndAttachEnvFile) return;
+      await window.CDO.envSync.pickAndAttachEnvFile(p.id);
+      document.getElementById('profileEnvFilesInput').value = (p.envFiles || []).join(', ');
+    });
+  }
+  document.getElementById('profileEnvFilesInput').value = Array.isArray(profile.envFiles) ? profile.envFiles.join(', ') : '';
+  document.getElementById('profileHostOverridesInput').value = Array.isArray(profile.hostOverrides)
+    ? profile.hostOverrides.map((h) => `${h.host} -> ${h.targetIp}${h.targetPort ? `:${h.targetPort}` : ''}`).join('\n')
+    : '';
+  const m = profile.mtls || {};
+  document.getElementById('profileMtlsEnabled').checked = Boolean(m.enabled);
+  document.getElementById('profileMtlsCaPemPath').value = m.caPemPath || '';
+  document.getElementById('profileMtlsCertPath').value = m.clientCertPath || '';
+  document.getElementById('profileMtlsKeyPath').value = m.clientKeyPath || '';
+}
+
+function readProfileNetworkInto(profile) {
+  if (!profile) return;
+  const envEl = document.getElementById('profileEnvFilesInput');
+  if (envEl) {
+    profile.envFiles = envEl.value.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  const ovEl = document.getElementById('profileHostOverridesInput');
+  if (ovEl) {
+    profile.hostOverrides = ovEl.value.split(/\r?\n/).map((line) => {
+      const m = /^\s*([^\s->]+)\s*->\s*([^\s:]+)(?::(\d+))?\s*$/.exec(line);
+      if (!m) return null;
+      return { host: m[1], targetIp: m[2], targetPort: m[3] ? Number(m[3]) : null, enabled: true };
+    }).filter(Boolean);
+  }
+  const mtlsEn = document.getElementById('profileMtlsEnabled');
+  if (mtlsEn) {
+    profile.mtls = {
+      ...(profile.mtls || {}),
+      enabled: mtlsEn.checked,
+      caPemPath: document.getElementById('profileMtlsCaPemPath')?.value.trim() || '',
+      clientCertPath: document.getElementById('profileMtlsCertPath')?.value.trim() || '',
+      clientKeyPath: document.getElementById('profileMtlsKeyPath')?.value.trim() || ''
+    };
+  }
 }
 
 
@@ -473,6 +542,11 @@ function openCollectionConfigModal(col) {
     key: 'Variável da Collection (ex: service_prefix)',
     value: 'Valor (viaja no arquivo .ovo da Collection)'
   });
+
+  for (const [id, key] of [['colBudgetTimeMsInput', 'timeMs'], ['colBudgetTtfbMsInput', 'ttfbMs'], ['colBudgetSizeInput', 'sizeBytes']]) {
+    const el = document.getElementById(id);
+    if (el) el.value = col.perfBudget?.[key] || '';
+  }
 
   const colPreEl = document.getElementById('colPreRequestScriptInput');
   if (colPreEl) colPreEl.value = col.preRequestScript || '';

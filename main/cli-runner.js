@@ -12,10 +12,17 @@ const { createDbEngine } = require('./db-engine');
 const { runUserScriptAsync } = require('./script-sandbox');
 const ovoSerializer = require('../renderer/lib/serializers/ovo');
 const { interpolateString, getByPath } = require('../renderer/lib/interpolate');
+const { createSeededRng } = require('../renderer/lib/prng');
 const { GENERATOR_MAP } = require('../renderer/lib/generators-br');
+const { createPersonaScope } = require('../renderer/lib/persona-br');
+const folderInheritance = require('../renderer/lib/folder-inheritance');
+const customGeneratorsLib = require('../renderer/lib/custom-generators');
+const openapiSyncLib = require('../renderer/lib/openapi-sync');
 const { evaluateAssertions, resolveResponseSourceValue } = require('../renderer/lib/assertions');
 const { applyScenarioToTabClone } = require('../renderer/lib/scenario-matrix');
 const flowEngine = require('../renderer/lib/flow-engine');
+const { createGrpcClient } = require('./services/grpc-client');
+const { withCollectionBudget } = require('../renderer/lib/perf-budget');
 
 function isOvoFile(filePath) {
   return path.extname(filePath).toLowerCase() === '.ovo';
@@ -43,7 +50,8 @@ function normalizeRequest(raw) {
       r.learnedSchemaIr && typeof r.learnedSchemaIr === 'object' && !Array.isArray(r.learnedSchemaIr)
         ? r.learnedSchemaIr
         : null,
-    scenarios: Array.isArray(r.scenarios) ? r.scenarios : []
+    scenarios: Array.isArray(r.scenarios) ? r.scenarios : [],
+    ...(r.protocol === 'grpc' ? { protocol: 'grpc', grpc: r.grpc || {} } : {})
   };
 }
 
@@ -85,7 +93,21 @@ function loadRequests(targetPath) {
     }
     if (doc.type === 'collection') {
       const items = Array.isArray(doc.collection?.items) ? doc.collection.items.map(normalizeRequest) : [];
-      return { requests: items, collection: { variables: doc.collection?.variables || [] } };
+      return {
+        requests: items,
+        collection: {
+          variables: doc.collection?.variables || [],
+          perfBudget: doc.collection?.perfBudget,
+          auth: doc.collection?.auth || { type: 'none' },
+          folderAuth: doc.collection?.folderAuth || null,
+          folderHeaders: doc.collection?.folderHeaders || null,
+          folderAssertions: doc.collection?.folderAssertions || null,
+          folderScripts: doc.collection?.folderScripts || null,
+          defaultHeaders: doc.collection?.defaultHeaders || null,
+          defaultAssertions: doc.collection?.defaultAssertions || null,
+          customGenerators: doc.collection?.customGenerators || null
+        }
+      };
     }
     return { requests: [doc.request], collection: null };
   }
@@ -97,7 +119,18 @@ function loadRequests(targetPath) {
     let metaObj = null;
     try { metaObj = JSON.parse(metaRaw); } catch {}
     if (metaObj?.type === 'collection' && metaObj.collection) {
-      collection = { variables: Array.isArray(metaObj.collection.variables) ? metaObj.collection.variables : [] };
+      collection = {
+        variables: Array.isArray(metaObj.collection.variables) ? metaObj.collection.variables : [],
+        perfBudget: metaObj.collection.perfBudget,
+        auth: metaObj.collection.auth || { type: 'none' },
+        folderAuth: metaObj.collection.folderAuth || null,
+        folderHeaders: metaObj.collection.folderHeaders || null,
+        folderAssertions: metaObj.collection.folderAssertions || null,
+        folderScripts: metaObj.collection.folderScripts || null,
+        defaultHeaders: metaObj.collection.defaultHeaders || null,
+        defaultAssertions: metaObj.collection.defaultAssertions || null,
+        customGenerators: metaObj.collection.customGenerators || null
+      };
     } else {
       collection = ovoSerializer.parseCollectionMeta(metaRaw);
     }
@@ -124,7 +157,9 @@ function loadRequests(targetPath) {
   return { requests, collection };
 }
 
-function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: externalDbEngine = null, timeoutMs = 30000, vaultPassword = null } = {}) {
+function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: externalDbEngine = null, timeoutMs = 30000, vaultPassword = null, seed = undefined } = {}) {
+  const rng = seed !== undefined && seed !== null && seed !== '' ? createSeededRng(seed) : Math.random;
+  const effectiveSeed = typeof rng.seed === 'number' ? rng.seed : null;
   const resolvedDataDir = dataDir || fs.mkdtempSync(path.join(os.tmpdir(), 'ovo-frito-cli-'));
   const storage = createStorage({ dataDir: resolvedDataDir });
   storage.ensurePortableDataDir();
@@ -141,6 +176,8 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
   httpEngine.setOAuthTokenManager(oauthTokenManager);
   const dbEngine = externalDbEngine || createDbEngine({ dataDir: resolvedDataDir });
 
+  const grpcClient = createGrpcClient({ vault });
+  let protoBaseDir = process.cwd();
   const responseCache = new Map();
   let lastResponse = null;
 
@@ -152,7 +189,7 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
   }
 
   function resolveChainRef(refExpr) {
-    const expr = String(refExpr || '').trim();
+    const expr = String(refExpr || '').trim().replace(/^@/, '');
     if (!expr) return undefined;
     const dotIdx = expr.indexOf('.');
     if (dotIdx === -1) return undefined;
@@ -171,62 +208,72 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
     return resolveResponseSourceValue(target, parsed, fieldExpr);
   }
 
-  function interpolate(value, vars) {
+  function interpolate(value, vars, extraContext = null) {
+    const colCustom = extraContext?.collectionCustomGenerators || {};
     return interpolateString(String(value ?? ''), {
       variables: variableMap(vars),
-      generators: GENERATOR_MAP,
+      generators: { ...GENERATOR_MAP, ...colCustom },
+      rng,
+      context: extraContext,
       resolveChainRef
     });
   }
 
-  function buildSpec(item, vars = {}) {
-    const headers = (item.headers || [])
+  function buildSpec(item, vars = {}, collection = null) {
+    const personaScope = createPersonaScope(rng);
+    const colCustom = collection?.customGenerators
+      ? Object.fromEntries(collection.customGenerators.map((d) => [String(d.token).startsWith('$') ? d.token : `$${d.token}`, customGeneratorsLib.createCustomGeneratorFn(d)]))
+      : {};
+    const ctx = { personaScope, collectionCustomGenerators: colCustom };
+    const effectiveHeaders = folderInheritance.resolveInheritedHeaders(item, collection);
+    const effectiveAuth = folderInheritance.resolveInheritedAuth(item, collection);
+    const headers = effectiveHeaders
       .filter((h) => h && h.enabled !== false && h.key)
-      .map((h) => ({ key: interpolate(h.key, vars), value: interpolate(h.value, vars), enabled: true }));
+      .map((h) => ({ key: interpolate(h.key, vars, ctx), value: interpolate(h.value, vars, ctx), enabled: true }));
     const body = item.body || {};
     let bodySpec = { mode: 'none' };
     if (body.mode === 'graphql') {
       bodySpec = {
         mode: 'graphql',
-        graphqlQuery: interpolate(body.graphqlQuery || '', vars),
-        graphqlVars: interpolate(body.graphqlVars || '{}', vars)
+        graphqlQuery: interpolate(body.graphqlQuery || '', vars, ctx),
+        graphqlVars: interpolate(body.graphqlVars || '{}', vars, ctx)
       };
     } else if (body.mode === 'json' || body.mode === 'raw') {
-      bodySpec = { mode: body.mode === 'json' ? 'json' : 'raw', raw: interpolate(body.raw || '', vars) };
+      bodySpec = { mode: body.mode === 'json' ? 'json' : 'raw', raw: interpolate(body.raw || '', vars, ctx) };
     } else if (body.mode === 'urlencoded') {
       bodySpec = {
         mode: 'urlencoded',
-        urlencoded: (body.urlencoded || []).map((u) => ({ key: interpolate(u.key, vars), value: interpolate(u.value, vars), enabled: u.enabled !== false }))
+        urlencoded: (body.urlencoded || []).map((u) => ({ key: interpolate(u.key, vars, ctx), value: interpolate(u.value, vars, ctx), enabled: u.enabled !== false }))
       };
     } else if (body.mode === 'formdata') {
       bodySpec = {
         mode: 'formdata',
-        formdata: (body.formdata || []).map((f) => ({ ...f, key: interpolate(f.key, vars), value: interpolate(f.value, vars) }))
+        formdata: (body.formdata || []).map((f) => ({ ...f, key: interpolate(f.key, vars, ctx), value: interpolate(f.value, vars, ctx) }))
       };
     }
 
     return {
       method: item.method || 'GET',
-      url: interpolate(item.url || '', vars),
+      url: interpolate(item.url || '', vars, ctx),
       headers,
       auth: {
-        type: item.auth?.type || 'none',
-        token: interpolate(item.auth?.token || '', vars),
-        username: interpolate(item.auth?.username || '', vars),
-        password: interpolate(item.auth?.password || '', vars),
-        keyName: interpolate(item.auth?.keyName || '', vars),
-        keyValue: interpolate(item.auth?.keyValue || '', vars),
-        addTo: item.auth?.addTo || 'header',
-        autoRefresh: item.auth?.autoRefresh === true,
-        grantType: item.auth?.grantType || 'client_credentials',
-        tokenUrl: interpolate(item.auth?.tokenUrl || '', vars),
-        clientId: interpolate(item.auth?.clientId || '', vars),
-        clientSecret: interpolate(item.auth?.clientSecret || '', vars),
-        accessKey: interpolate(item.auth?.accessKey || '', vars),
-        secretKey: interpolate(item.auth?.secretKey || '', vars),
-        region: item.auth?.region || 'us-east-1',
-        service: item.auth?.service || 'execute-api',
-        sessionToken: interpolate(item.auth?.sessionToken || '', vars)
+        type: effectiveAuth?.type || 'none',
+        token: interpolate(effectiveAuth?.token || '', vars, ctx),
+        username: interpolate(effectiveAuth?.username || '', vars, ctx),
+        password: interpolate(effectiveAuth?.password || '', vars, ctx),
+        keyName: interpolate(effectiveAuth?.keyName || '', vars, ctx),
+        keyValue: interpolate(effectiveAuth?.keyValue || '', vars, ctx),
+        addTo: effectiveAuth?.addTo || 'header',
+        autoRefresh: effectiveAuth?.autoRefresh === true,
+        grantType: effectiveAuth?.grantType || 'client_credentials',
+        tokenUrl: interpolate(effectiveAuth?.tokenUrl || '', vars, ctx),
+        clientId: interpolate(effectiveAuth?.clientId || '', vars, ctx),
+        clientSecret: interpolate(effectiveAuth?.clientSecret || '', vars, ctx),
+        accessKey: interpolate(effectiveAuth?.accessKey || '', vars, ctx),
+        secretKey: interpolate(effectiveAuth?.secretKey || '', vars, ctx),
+        region: effectiveAuth?.region || 'us-east-1',
+        service: effectiveAuth?.service || 'execute-api',
+        sessionToken: interpolate(effectiveAuth?.sessionToken || '', vars, ctx)
       },
       body: bodySpec,
       timeoutMs
@@ -366,7 +413,20 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
     return out;
   }
 
-  async function runRequests(requests, { vars = {}, database: runDb = null, stopOnFailure = false } = {}) {
+  function collectCliInheritedScripts(item, collection, phase) {
+    const out = [];
+    const field = phase === 'pre' ? 'preRequestScript' : 'postResponseScript';
+    if (collection?.folderScripts) {
+      for (const p of folderInheritance.getAncestorFolderPaths(item?.folder)) {
+        const code = collection.folderScripts[p]?.[field];
+        if (code && code.trim()) out.push(code);
+      }
+    }
+    if (item?.[field] && item[field].trim()) out.push(item[field]);
+    return out;
+  }
+
+  async function runRequests(requests, { vars = {}, database: runDb = null, stopOnFailure = false, perfBudget = null, collection = null, contractSpec = null } = {}) {
     const runtimeVars = { ...variables, ...vars };
     const activeDb = runDb || database;
     const results = [];
@@ -390,9 +450,9 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
             dbContext
           });
         }
-        if (item.preRequestScript && item.preRequestScript.trim()) {
+        for (const preCode of collectCliInheritedScripts(item, collection, 'pre')) {
           const preScriptRes = await runUserScriptAsync({
-            code: item.preRequestScript,
+            code: preCode,
             phase: 'pre',
             envVars: runtimeVars,
             request: { method: item.method || 'GET', url: item.url || '', headers: item.headers || [], body: item.body?.raw || '' },
@@ -413,7 +473,7 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
               dbContext.dbResult = { rows: lastQ.rowsPreview || [], rowCount: lastQ.rowCount || 0 };
             }
           }
-          if (preScriptRes.error) preError = preScriptRes.error;
+          if (preScriptRes.error) { preError = preScriptRes.error; break; }
         }
       } catch (err) {
         preError = err.message || String(err);
@@ -425,8 +485,9 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
         continue;
       }
 
-      const spec = buildSpec(item, itemVars);
-      const response = await httpEngine.executeHttpRequest(spec);
+      const isGrpc = item.protocol === 'grpc';
+      const spec = isGrpc ? buildGrpcSpec(item, itemVars) : buildSpec(item, itemVars, collection);
+      const response = isGrpc ? await grpcClient.invoke(spec) : await httpEngine.executeHttpRequest(spec);
       let parsed = null;
       try {
         parsed = JSON.parse(response.body || '');
@@ -444,9 +505,9 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
             dbContext
           });
         }
-        if (item.postResponseScript && item.postResponseScript.trim()) {
+        for (const postCode of collectCliInheritedScripts(item, collection, 'post')) {
           const postScriptRes = await runUserScriptAsync({
-            code: item.postResponseScript,
+            code: postCode,
             phase: 'post',
             envVars: runtimeVars,
             request: { method: spec.method, url: spec.url, headers: spec.headers, body: spec.body?.raw || '' },
@@ -487,7 +548,25 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
         }
       }
 
-      const declarativeAssertions = evaluateAssertions(item.assertions || [], response, parsed, dbContext);
+      const effectiveAssertions = folderInheritance.resolveInheritedAssertions(item, collection);
+      const declarativeAssertions = evaluateAssertions(withCollectionBudget(effectiveAssertions, perfBudget), response, parsed, dbContext);
+      if (contractSpec) {
+        const cRes = openapiSyncLib.validateResponseAgainstOpenApi(contractSpec, {
+          method: spec.method,
+          url: spec.url,
+          status: response.status,
+          body: response.body
+        });
+        if (!cRes.skipped) {
+          scriptAssertions.push({
+            source: '[OpenAPI --contract]',
+            operator: 'schema',
+            target: `${spec.method} ${response.status}`,
+            actual: cRes.ok ? 'OK' : (cRes.errors || []).join('; '),
+            passed: Boolean(cRes.ok)
+          });
+        }
+      }
       const assertions = [...declarativeAssertions, ...scriptAssertions];
       if (postError) {
         assertions.push({
@@ -509,6 +588,8 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
         status: response.status,
         ok: Boolean(response.ok && statusInRange && allPassed),
         timeMs: response.timeMs,
+        sizeBytes: response.sizeBytes,
+        timings: response.timings,
         error: response.error || postError || null,
         assertions,
         dbResult: dbContext.dbResult
@@ -519,6 +600,23 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
       if (stopOnFailure && !record.ok) break;
     }
     return results;
+  }
+
+  // Caminhos relativos do .proto partem da pasta do .ovo.
+  function buildGrpcSpec(item, vars) {
+    const cfg = item.grpc || {};
+    const absolute = (p) => (p ? path.resolve(protoBaseDir, interpolate(p, vars)) : p);
+    return {
+      method: 'GRPC',
+      url: interpolate(item.url, vars),
+      grpc: {
+        ...cfg,
+        protoPath: absolute(cfg.protoPath),
+        includeDirs: (cfg.includeDirs || []).map(absolute),
+        metadata: (cfg.metadata || []).map((m) => ({ ...m, value: interpolate(m.value, vars) })),
+        message: interpolate(cfg.message || '', vars)
+      }
+    };
   }
 
   async function runFlow(flowDoc, { requests = [], vars = {}, database: runDb = null } = {}) {
@@ -574,18 +672,50 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
     return { ...flowRes, results: stepResults };
   }
 
-  async function runFile(targetPath, options = {}) {
+  async function runFile(targetPath, { dataRows = null, folders = [], contractPath = null, ...options } = {}) {
+    let contractSpec = null;
+    if (contractPath) {
+      contractSpec = openapiSyncLib.parseOpenApiSpec(fs.readFileSync(path.resolve(contractPath), 'utf8'));
+    }
     const loaded = loadRequests(targetPath);
+    const resolvedTarget = path.resolve(targetPath);
+    protoBaseDir = fs.statSync(resolvedTarget).isDirectory() ? resolvedTarget : path.dirname(resolvedTarget);
     if (loaded.flow) {
+      if (dataRows || folders.length) process.stderr.write('Aviso: --data e --folder são ignorados em fluxos .flow.ovo.\n');
       const flowOut = await runFlow(loaded.flow, { ...options, requests: loaded.requests });
       return flowOut.results;
     }
-    const { requests, collection } = loaded;
+    const { collection } = loaded;
+    let { requests } = loaded;
+    if (folders.length) {
+      const wanted = folders.map((f) => String(f).replace(/^\/+|\/+$/g, ''));
+      const available = [...new Set(requests.map((r) => r.folder).filter(Boolean))];
+      requests = requests.filter((r) => wanted.some((p) => r.folder === p || String(r.folder || '').startsWith(`${p}/`)));
+      if (requests.length === 0) {
+        throw Object.assign(new Error(`Nenhuma request em ${wanted.join(', ')}. Pastas: ${available.join(', ') || '(nenhuma)'}`), { exitCode: 2 });
+      }
+    }
     const collectionVars = {};
     for (const v of collection?.variables || []) {
       if (v && v.enabled !== false && v.key && !v.secret) collectionVars[v.key] = v.value ?? '';
     }
-    return runRequests(requests, { ...options, vars: { ...collectionVars, ...(options.vars || {}) } });
+    const iterations = dataRows?.length ? dataRows : [null];
+    const all = [];
+    for (let i = 0; i < iterations.length; i++) {
+      // Chaining de uma iteração não pode vazar para a seguinte.
+      responseCache.clear();
+      lastResponse = null;
+      const out = await runRequests(requests, {
+        ...options,
+        collection,
+        contractSpec,
+        perfBudget: collection?.perfBudget,
+        vars: { ...collectionVars, ...variables, ...(options.vars || {}), ...(iterations[i] || {}) }
+      });
+      all.push(...(dataRows ? out.map((r) => ({ ...r, iteration: i + 1 })) : out));
+      if (options.stopOnFailure && out.some((r) => !r.ok)) break;
+    }
+    return all;
   }
 
   return {
@@ -594,6 +724,7 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
     runFlow,
     loadRequests,
     interpolate,
+    seed: effectiveSeed,
     storage,
     vault,
     oauthTokenManager
@@ -603,7 +734,7 @@ function createCliRunner({ dataDir, variables = {}, database = null, dbEngine: e
 function toJUnit(results, suiteName = 'ovo-frito') {
   const cases = results
     .map((r) => {
-      const name = `${r.method || 'REQ'} ${r.name || r.url || ''}`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const name = `${r.iteration ? `#${r.iteration} ` : ''}${r.method || 'REQ'} ${r.name || r.url || ''}`.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       if (r.ok) return `    <testcase classname="${suiteName}" name="${name}" time="${((r.timeMs || 0) / 1000).toFixed(3)}" />`;
       const msg = (r.error || r.assertions?.find((a) => !a.passed)?.actual || 'failed').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       return `    <testcase classname="${suiteName}" name="${name}" time="${((r.timeMs || 0) / 1000).toFixed(3)}"><failure message="${msg}">${msg}</failure></testcase>`;

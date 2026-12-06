@@ -47,6 +47,10 @@
     } else if (type === 'profile' || type === 'environment') {
       const idx = a.state.profiles.findIndex((p) => p.id === item.id);
       if (idx !== -1) a.state.profiles.splice(idx, 1);
+    } else if (type === 'mockExample') {
+      const target = a.state.collections.find((c) => c.id === origin.collectionId)?.items?.find((it) => it.id === origin.itemId);
+      const idx = target?.mockExamples?.findIndex((e) => e.id === item.id) ?? -1;
+      if (idx !== -1) target.mockExamples.splice(idx, 1);
     } else {
       return { ok: false, reason: 'unsupported-type' };
     }

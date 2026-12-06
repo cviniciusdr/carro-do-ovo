@@ -64,7 +64,25 @@ const ALLOWED_INVOKE_CHANNELS = new Set([
   'pm:ssh:disconnect',
   'pm:ssh:status',
   'pm:ssh:test',
-  'pm:ssh:awsLogin'
+  'pm:ssh:awsLogin',
+  'pm:grpc:loadProto',
+  'pm:grpc:invoke',
+  'pm:grpc:streamStart',
+  'pm:grpc:streamSend',
+  'pm:grpc:streamEnd',
+  'pm:grpc:streamCancel',
+  'pm:envfile:pick',
+  'pm:envfile:read',
+  'pm:envfile:watch',
+  'pm:generators:evalJs',
+  'pm:datagen:exportFile',
+  'pm:datagen:seedTable',
+  'pm:datagen:cancel',
+  'pm:ws:connect',
+  'pm:ws:send',
+  'pm:ws:close',
+  'pm:sse:connect',
+  'pm:sse:close'
 ]);
 
 const ALLOWED_SEND_CHANNELS = new Set([]);
@@ -85,7 +103,12 @@ const ALLOWED_SUBSCRIBE_CHANNELS = new Set([
   'pm:git:synced',
   'pm:fuzzer:progress',
   'pm:fuzzer:done',
-  'pm:ssh:changed'
+  'pm:ssh:changed',
+  'pm:grpc:message',
+  'pm:envfile:changed',
+  'pm:datagen:progress',
+  'pm:ws:event',
+  'pm:sse:event'
 ]);
 
 function assertAllowed(set, channel) {

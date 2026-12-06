@@ -39,6 +39,19 @@
     }));
   }
 
+  const MAX_DOC_EXAMPLE_CHARS = 20000;
+
+  function exampleBlocks(collection) {
+    return (collection.items || []).flatMap((item) =>
+      (item.mockExamples || []).map((ex) => {
+        let body = String(ex.body || '');
+        try { body = JSON.stringify(JSON.parse(body), null, 2); } catch {}
+        if (body.length > MAX_DOC_EXAMPLE_CHARS) body = `${body.slice(0, MAX_DOC_EXAMPLE_CHARS)}\n… (cortado)`;
+        return { title: `${requestPath(item)} — Exemplo: ${ex.name} (${ex.status})`, body };
+      })
+    );
+  }
+
   function collectionsToMarkdown(collections, { title = 'API Documentation' } = {}) {
     const lines = [`# ${title}`, ''];
     for (const col of collections || []) {
@@ -49,6 +62,11 @@
         lines.push(`| ${escapeMdCell(row.path)} | ${row.method} | ${escapeMdCell(row.url)} | ${row.auth} | ${row.bodyMode} | ${row.assertions} |`);
       }
       lines.push('');
+      for (const ex of exampleBlocks(col)) {
+        // cerca maior que qualquer sequência de crases dentro do body
+        const fence = '`'.repeat(Math.max(3, ...(ex.body.match(/`+/g) || []).map((m) => m.length + 1)));
+        lines.push(`### ${escapeMdCell(ex.title)}`, '', fence, ex.body, fence, '');
+      }
     }
     return `${lines.join('\n').trimEnd()}\n`;
   }
@@ -75,6 +93,7 @@
             <thead><tr><th>Request</th><th>Method</th><th>URL</th><th>Auth</th><th>Body</th><th>Assertions</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
+          ${exampleBlocks(col).map((ex) => `<h3>${escapeHtml(ex.title)}</h3><pre><code>${escapeHtml(ex.body)}</code></pre>`).join('')}
         </section>`;
       })
       .join('\n');

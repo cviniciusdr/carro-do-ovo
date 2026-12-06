@@ -678,6 +678,7 @@
             <label class="check-row is-clickable u-gap-2xs u-fs-2xs u-text-secondary" title="Buscar em todas as abas/requisições">
               <input id="histGlobalToggle" type="checkbox" /> Global
             </label>
+            <button id="btnExportHar" type="button" class="btn-small" title="Exportar o histórico como HAR (sem credenciais)">Exportar HAR</button>
             <button id="btnClearReqHistoryInline" class="btn-small btn-danger-ghost">Limpar Histórico desta Req</button>
           </div>
           <div id="requestHistoryList" class="res-tests-list">
@@ -860,7 +861,7 @@
           <span>Origem da importação</span>
           <label class="btn-small">
             Carregar Arquivo (.ovo / .json / .bru)
-            <input id="importFileInput" type="file" accept=".ovo,.json,.bru,.http,.rest,application/json,text/plain" class="hidden" />
+            <input id="importFileInput" type="file" accept=".ovo,.json,.bru,.http,.rest,.har,application/json,text/plain" class="hidden" />
           </label>
         </div>
         <p class="pane-hint">Carregue um arquivo nativo <code>.ovo</code>, comando <code>curl</code>, <code>OpenAPI 3.0</code>, <code>.bru</code> ou Collection Postman.</p>
@@ -1058,6 +1059,27 @@
             <div>
               <label for="colPostResponseScriptInput">Post-response Script da Collection:</label>
               <textarea id="colPostResponseScriptInput" class="code-textarea col-script" spellcheck="false" placeholder="// Roda após cada request da Collection"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <div class="pane-header">
+            <span><strong>Budget de performance</strong></span>
+          </div>
+          <p class="pane-hint">Vale para todas as requests da Collection. Vazio = sem limite.</p>
+          <div class="chain-grid">
+            <div>
+              <label for="colBudgetTimeMsInput">Tempo total máximo (ms):</label>
+              <input id="colBudgetTimeMsInput" type="number" min="1" class="text-input" />
+            </div>
+            <div>
+              <label for="colBudgetTtfbMsInput">TTFB máximo (ms):</label>
+              <input id="colBudgetTtfbMsInput" type="number" min="1" class="text-input" />
+            </div>
+            <div>
+              <label for="colBudgetSizeInput">Tamanho máximo (bytes):</label>
+              <input id="colBudgetSizeInput" type="number" min="1" class="text-input" />
             </div>
           </div>
         </div>
@@ -1458,6 +1480,23 @@
           <h4>8. Apagou sem querer?</h4>
           <p>Itens apagados vão para a <strong>Lixeira</strong> na barra lateral. Logo após apagar, o aviso na tela também tem <strong>Desfazer</strong>.</p>
         </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <h4>9. Metas, exemplos, HAR e gRPC</h4>
+          <p><strong>Metas:</strong> na edição da Collection, defina tempo, TTFB e tamanho máximos. O teste de carga aceita meta de p95.</p>
+          <p><strong>Exemplos:</strong> respostas salvas ficam na aba <strong>Exemplos</strong>; o Mock Server usa o marcado como padrão.</p>
+          <p><strong>HAR:</strong> importe um <code>.har</code> em Workspace → Importar; exporte pelo histórico. Tokens e cookies são removidos.</p>
+          <p><strong>gRPC:</strong> escolha gRPC ao lado da URL (<code>grpc://host:porta</code>), informe o <code>.proto</code> ou use reflection, carregue os serviços e envie.</p>
+          <p><strong>Linha de comando:</strong> <code>--data</code>, <code>--profile</code>, <code>--folder</code> e <code>--report html</code>.</p>
+        </div>
+
+        <div class="env-profile-config-card u-mt-xs">
+          <h4>10. Massa de teste, ambientes e rede</h4>
+          <p><strong>Dados BR:</strong> <code>{{$persona.nome}}</code>, <code>{{$persona.cpf}}</code>, <code>{{$randomChavePixEVP}}</code>. Crie os seus em <strong>Geradores</strong>; gere em lote em <strong>Bulk Massa</strong>.</p>
+          <p><strong>Profile:</strong> vincule um <code>.env</code>, troque o IP de um host e configure mTLS. <strong>Comparar Profiles</strong> mostra as diferenças entre dois ambientes.</p>
+          <p><strong>Contrato e rede:</strong> <strong>OpenAPI Sync</strong>, simulador de <strong>CORS</strong> e pastas com autenticação, headers e testes herdados.</p>
+          <p><strong>Captura HTTPS:</strong> exige o Cofre aberto e a lista de hosts. Instale a CA só em máquina de teste e remova depois.</p>
+        </div>
       </div>
       <div class="modal-footer">
         <span class="footer-note">Mais detalhes no <code>README.md</code> do projeto.</span>
@@ -1467,7 +1506,13 @@
   </div>
 
   <script src="lib/hooks.js"></script>
+  <script src="lib/prng.js"></script>
   <script src="lib/generators-br.js"></script>
+  <script src="lib/generators-bank-br.js"></script>
+  <script src="lib/generators-docs-br.js"></script>
+  <script src="lib/generators-logistics-br.js"></script>
+  <script src="lib/generators-time-tech.js"></script>
+  <script src="lib/persona-br.js"></script>
   <script src="lib/escape.js"></script>
   <script src="lib/interpolate.js"></script>
   <script src="lib/assertions.js"></script>
@@ -1500,6 +1545,9 @@
   <script src="lib/workspace-search.js"></script>
   <script src="lib/bug-report.js"></script>
   <script src="lib/perf-trend.js"></script>
+  <script src="lib/perf-budget.js"></script>
+  <script src="lib/mock-examples.js"></script>
+  <script src="lib/har.js"></script>
   <script src="lib/contract-drift.js"></script>
   <script src="lib/http-formats.js"></script>
   <script src="lib/profile-doctor.js"></script>
@@ -1511,6 +1559,13 @@
   <script src="lib/sql-timetravel.js"></script>
   <script src="lib/security-probes.js"></script>
   <script src="lib/flow-engine.js"></script>
+  <script src="lib/folder-inheritance.js"></script>
+  <script src="lib/custom-generators.js"></script>
+  <script src="lib/multi-profile-diff.js"></script>
+  <script src="lib/json-query.js"></script>
+  <script src="lib/cors-analyzer.js"></script>
+  <script src="lib/yaml-lite.js"></script>
+  <script src="lib/openapi-sync.js"></script>
   <!-- Core modules: ordem load-bearing. state primeiro; layout (init) por último. -->
   <script src="core/state.js"></script>
   <script src="core/profiles.js"></script>
@@ -1543,6 +1598,9 @@
   <script src="features/contract-schema.js"></script>
   <script src="features/sidebar-dnd.js"></script>
   <script src="features/mock-server-ui.js"></script>
+  <script src="features/examples-ui.js"></script>
+  <script src="features/har-ui.js"></script>
+  <script src="features/grpc-ui.js"></script>
   <script src="features/load-test.js"></script>
   <script src="features/folder-sync-ui.js"></script>
   <script src="features/git-sync-ui.js"></script>
@@ -1577,5 +1635,12 @@
   <script src="features/security-fuzzer-ui.js"></script>
   <script src="features/flow-canvas-ui.js"></script>
   <script src="features/ssh-tunnel-ui.js"></script>
+  <script src="features/env-sync-ui.js"></script>
+  <script src="features/custom-generators-ui.js"></script>
+  <script src="features/multi-profile-run-ui.js"></script>
+  <script src="features/json-query-ui.js"></script>
+  <script src="features/cors-debugger-ui.js"></script>
+  <script src="features/openapi-sync-ui.js"></script>
+  <script src="features/bulk-data-ui.js"></script>
 </body>
 </html>

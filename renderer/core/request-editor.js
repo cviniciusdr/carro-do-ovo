@@ -569,6 +569,10 @@ function resolveEffectiveTabAuth(tab) {
   if (authType === 'inherit') {
     if (tab.collectionId) {
       const col = state.collections.find((c) => c.id === tab.collectionId);
+      if (col && window.CDO?.folderInheritance?.resolveInheritedAuth) {
+        const resolved = window.CDO.folderInheritance.resolveInheritedAuth(tab, col);
+        return { ...resolved, inheritedFromCollection: col.name };
+      }
       if (col && col.auth && col.auth.type && col.auth.type !== 'none') {
         return { ...col.auth, inheritedFromCollection: col.name };
       }

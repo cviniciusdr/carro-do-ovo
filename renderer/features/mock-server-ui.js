@@ -215,20 +215,16 @@
             })
           : window.prompt('Nome do exemplo de mock:', defaultName);
         if (name === null) return;
-        const headers = Object.entries(tab.response?.headers || {})
-          .filter(([k]) => !['content-length', 'transfer-encoding', 'connection'].includes(String(k).toLowerCase()))
-          .map(([key, value]) => ({ key, value: Array.isArray(value) ? value.join(', ') : String(value), enabled: true }));
         item.mockExamples = Array.isArray(item.mockExamples) ? item.mockExamples : [];
-        item.mockExamples.push({
-          id: `mock_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          name: name.trim() || `Exemplo ${item.mockExamples.length + 1}`,
-          status: Number(tab.response?.status) || 200,
-          headers,
-          body: tab.response?.bodyEncoding === 'base64' ? '' : String(tab.response?.body || ''),
-          delayMs: 0,
-          isDefault: item.mockExamples.length === 0
-        });
+        const built = window.CDO.mockExamples.buildExample(tab.response, name, item.mockExamples);
+        if (!built.ok) {
+          window.CDO?.toast?.show({ message: built.reason, type: 'warn' });
+          return;
+        }
+        if (built.binary) window.CDO?.toast?.show({ message: 'Resposta binária: exemplo salvo sem body.', type: 'warn' });
+        item.mockExamples.push(built.example);
         await a.persistStore('collections');
+        window.CDO?.examples?.render();
         if (statusEl()) statusEl().textContent = `Exemplo de Mock salvo em "${item.name}".`;
       });
     }
