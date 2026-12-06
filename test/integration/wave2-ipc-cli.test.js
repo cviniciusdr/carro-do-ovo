@@ -36,9 +36,13 @@ describe('Wave 2 integration (CARD-05, CARD-06, CARD-07)', () => {
       const init = watcher.watchProfile('p1', [envPath]);
       assert.equal(init.ok, true);
       assert.equal(init.vars.TOKEN, 'abc1');
-      fs.writeFileSync(envPath, 'TOKEN=abc2\n');
-      await new Promise((r) => setTimeout(r, 350));
-      const changed = events.find((e) => e.ch === 'pm:envfile:changed');
+      // O fs.watch do macOS demora a armar e a avisar: regrava e espera até 5 s.
+      let changed;
+      for (let i = 0; i < 20 && !changed; i++) {
+        fs.writeFileSync(envPath, 'TOKEN=abc2\n');
+        await new Promise((r) => setTimeout(r, 250));
+        changed = events.find((e) => e.ch === 'pm:envfile:changed' && e.p.vars.TOKEN === 'abc2');
+      }
       assert.ok(changed);
       assert.equal(changed.p.vars.TOKEN, 'abc2');
     } finally {

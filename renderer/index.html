@@ -1468,7 +1468,7 @@
           <h4>7. Onde fica cada coisa</h4>
           <div class="res-headers-grid">
             <div class="res-header-row"><div class="res-header-key"><strong>Workspace</strong></div><div>Importar, gerar documentação, sincronizar com pasta e Git. Para exportar uma request, use o botão de exportar ao lado de Salvar.</div></div>
-            <div class="res-header-row"><div class="res-header-key"><strong>Ferramentas</strong></div><div>Mock Server, Cofre, Captura por proxy, Flow Canvas, WebSocket, SSE e Dev Toolbox (Base64, hash, timestamps).</div></div>
+            <div class="res-header-row"><div class="res-header-key"><strong>Ferramentas</strong></div><div>Mock Server, Cofre, Captura por proxy, Flow Canvas, WebSocket, SSE, Dev Toolbox (Base64, hash, timestamps), Geradores, Comparar Profiles, CORS, OpenAPI Sync e Bulk Massa.</div></div>
             <div class="res-header-row"><div class="res-header-key"><strong>Mais ações</strong> (na request)</div><div>Comparar entre Profiles, teste de carga, race condition, auditoria de segurança, GraphQL.</div></div>
             <div class="res-header-row"><div class="res-header-key"><strong>Resposta</strong></div><div>Buscar no corpo, ver em tabela ou árvore, copiar, baixar, gerar tipos, paginar tudo, reportar bug.</div></div>
             <div class="res-header-row"><div class="res-header-key"><strong>Authorization</strong></div><div>Bearer, Basic, API Key, OAuth 2.0 (com PKCE), AWS SigV4, Digest. Tokens JWT são decodificados ali mesmo.</div></div>
@@ -1487,7 +1487,7 @@
           <p><strong>Exemplos:</strong> respostas salvas ficam na aba <strong>Exemplos</strong>; o Mock Server usa o marcado como padrão.</p>
           <p><strong>HAR:</strong> importe um <code>.har</code> em Workspace → Importar; exporte pelo histórico. Tokens e cookies são removidos.</p>
           <p><strong>gRPC:</strong> escolha gRPC ao lado da URL (<code>grpc://host:porta</code>), informe o <code>.proto</code> ou use reflection, carregue os serviços e envie.</p>
-          <p><strong>Linha de comando:</strong> <code>--data</code>, <code>--profile</code>, <code>--folder</code> e <code>--report html</code>.</p>
+          <p><strong>Linha de comando:</strong> <code>--data</code>, <code>--profile</code>, <code>--folder</code>, <code>--report html</code>, <code>--seed</code> e <code>--contract</code>.</p>
         </div>
 
         <div class="env-profile-config-card u-mt-xs">
@@ -1496,6 +1496,7 @@
           <p><strong>Profile:</strong> vincule um <code>.env</code>, troque o IP de um host e configure mTLS. <strong>Comparar Profiles</strong> mostra as diferenças entre dois ambientes.</p>
           <p><strong>Contrato e rede:</strong> <strong>OpenAPI Sync</strong>, simulador de <strong>CORS</strong> e pastas com autenticação, headers e testes herdados.</p>
           <p><strong>Captura HTTPS:</strong> exige o Cofre aberto e a lista de hosts. Instale a CA só em máquina de teste e remova depois.</p>
+          <p><strong>Segurança:</strong> só importe e execute Collections em que você confia, pois os scripts delas podem executar comandos no seu computador.</p>
         </div>
       </div>
       <div class="modal-footer">
