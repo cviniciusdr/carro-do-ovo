@@ -107,7 +107,7 @@ Aba **Authorization**: Bearer, Basic, API Key, OAuth 2.0 (Client Credentials, Pa
 | Menu | Tem |
 | :--- | :--- |
 | **Workspace** | Importar, documentação da API, sincronizar com pasta, Git |
-| **Ferramentas** | Mock Server, Cofre, Captura por proxy, Flow Canvas, WebSocket, SSE, Dev Toolbox |
+| **Ferramentas** | Mock Server, Cofre, Captura por proxy, Flow Canvas, WebSocket, SSE, Dev Toolbox, Geradores, Comparar Profiles, CORS, OpenAPI Sync, Bulk Massa |
 | **Mais ações** (na request) | Comparar A/B, teste de carga, race condition, auditoria de segurança, GraphQL |
 | **Config** | Tema, layout, proxy, certificados (mTLS), cookies, backup |
 | **Barra de status** | Modo Offline (responde com respostas já gravadas) e zoom |
@@ -169,6 +169,8 @@ Opções para dados e relatório:
 | `--profile <nome>` | Usa as variáveis de um Profile |
 | `--folder <nome>` | Roda só uma pasta (repetível) |
 | `--report html` | Relatório em HTML (além de `json` e `junit`) |
+| `--seed <valor>` | Repete os mesmos dados falsos |
+| `--contract <arquivo>` | Valida as respostas contra um OpenAPI |
 
 Sai com código `1` se alguma request falhar.
 
@@ -179,6 +181,8 @@ Sai com código `1` se alguma request falhar.
 - Mock, proxy e túneis só escutam em `127.0.0.1`.
 - Segredos do Cofre usam AES-256-GCM. A senha mestra nunca é salva.
 - Senhas do Git e do SSH ficam só no Cofre.
+- **Só importe e execute Collections em que você confia.** Os scripts delas podem executar comandos no seu computador.
+- Nos arquivos de sincronização, tokens digitados na herança de pasta ficam em branco. Para mantê-los, use `{{vault.nome}}`. A autenticação da própria Collection é gravada como foi digitada.
 
 ---
 
@@ -214,6 +218,8 @@ Sai com código `1` se alguma request falhar.
 - **CORS:** o botão **CORS** simula a checagem do navegador.
 - **OpenAPI:** **OpenAPI Sync** atualiza a Collection a partir do contrato sem apagar seus testes. Na linha de comando, `--contract api.yaml` valida as respostas.
 - **DNS e certificado por Profile:** aponte um host para outro IP (`api.corp.internal -> 127.0.0.1:8443`) e informe os arquivos de mTLS.
+- **Captura:** o proxy repassa o tráfego como recebeu. Não troca `{{vault.*}}`, não usa os cookies do app e não segue redirecionamentos.
+- **WebSocket e SSE:** marque a opção de conexão pelo app para usar headers, certificado e DNS do Profile.
 - **Captura HTTPS:** com o Cofre aberto, marque **HTTPS MITM**, liste os hosts e baixe o certificado da CA. Instale-o só na máquina de teste e remova depois: quem tiver a chave pode ler o tráfego de quem confia nela.
 
 ---
@@ -223,6 +229,7 @@ Sai com código `1` se alguma request falhar.
 ### 1. Antes de começar
 
 - **Node.js** 22 ou mais novo (testado com `v24.21.0`).
+- O app usa **Electron 42**, instalado pelo `npm`.
 - No Windows, se o PowerShell bloquear `npm`, use `npm.cmd` e `npx.cmd`.
 
 ```powershell
